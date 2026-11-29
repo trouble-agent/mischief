@@ -629,3 +629,59 @@ ch:trace row=existing:MISCHIEF-DF-69+QA-MISCHIEF-007 spec=docs/TEST-PLANE.md#3+R
 - DUCKBRAIN: per-fire key /event/2026-11-29/mischief-dogfood-2026-11-29-05-53-32-d2 written (namespace mischief, domain event, fire-discriminated), read back after this entry's record commit sha is known.
 - ARTIFACT: docs/dogfood/2026-11-29-profile-sanctioned-run.md, .coding-hermes/evidence/mischief-dogfood-2026-11-29-05-53-32-d2/ (INDEX.md + agent arms + finding.json + profile.jsonl + shim sources + driver scripts), this entry. No product code, visibility, permissions, credentials, scheduler state, or real target data changed. No new board rows filed (filed: 0) — no defect found; the leg closed, it did not open one.
 - ch:trace row=none:delivery-2-records spec=docs/chaos/MSF-022/chaos-lane-prompt.txt#3+catalog/profiles/README.md#worked-example wave=none:dogfood test=cmd:armA-unsanctioned-rc2-5ms+armB-sanctioned-passed-182ms+armB2-timing-162ms evidence=.coding-hermes/evidence/mischief-dogfood-2026-11-29-05-53-32-d2 witness=live:agent-4e8b04d4-HEAD-6417d15ab017+finding-passed-run-934afeaddf554a05+teardown-verified verdict=sanctioned-leg-VERIFIED+DF-078-still-open
+
+2026-11-29 01:59 UTC — delivery 3: records-only close (CI green at record HEAD, d2 ledger readback proven)
+
+- TICK: mischief-dogfood-2026-11-29-05-53-32, delivery 3. Three distinct inbound-message
+  timestamps across gateway.log+agent.log for this exact label (00:53:36, 01:32:20, 01:54:02
+  host-local -05; tick-label time is UTC): delivery 1 = 00:53:36, delivery 2 = 01:32:20,
+  delivery 3 = this entry (01:54:02). Attributed dispatch count 3 — a scheduler/gateway
+  re-delivery of one label, dispatch-defect class, NOT a product defect; no board row per
+  doctrine; the inbound count is stated here for the scheduler owner.
+- TARGET: scheduler stand-in /home/kara/.hermes/stand-in/dogfood/mischief carries only a
+  hidden .coding-hermes and is not a git root; canonical product root /home/kara/mischief
+  resolved again. Working tree clean at fire start; HEAD a7ca0070846 == origin/main
+  (rev-list 0 0, fetched before and after the write).
+- NO PRODUCT DELTA: git diff --name-only a7ca007..origin/main is empty — the product bytes
+  are exactly what deliveries 1-2 measured (binary stamp mischief 6417d15ab017). Product not
+  re-driven: a third measurement of identical bytes is churn, not evidence.
+- PARITY of delivery 2's census, re-derived at this delivery: board 278 rows, 0 duplicate
+  ids, boardctl validate RESULT: OK (268 warnings / 0 errors — identical baseline); row
+  MISCHIEF-DF-078 pending P3 (README hides the shipped profile workflow — the one open
+  product edge); row QA-MISCHIEF-008 pending P3.
+- TRIAGE of delivery 2's open clauses: (a) act/ci-pass install cell → still OWNED by
+  QA-MISCHIEF-008 (pending), cited not walked; (b) OS-cache-cold timing arm → still
+  UNMEASURABLE honestly (requires clearing shared host caches — forbidden); warm numbers
+  stand, cold arm remains named-missing. (c) DELTA WALKED THIS FIRE: CI at delivery 2's
+  record commit a7ca007 — `gh run list -R trouble-agent/mischief` shows `completed success`
+  (run 46234736902, 3m3s, started 2026-11-29T06:43:08Z); delivery 1's 37cf249 also success
+  (run 46233782893). Every commit this tick produced is now CI-green — delivery 2 closed
+  before its own record commit's CI resolved, so this closes that loop.
+- DUCKBRAIN READBACK (delivery 2's pending leg, closed on disk): key
+  /event/2026-11-29/mischief-dogfood-2026-11-29-05-53-32-d2 is present in
+  ~/duckbrain/namespaces/mischief/event/2026-11/current.jsonl with attributes and a
+  712-char content naming commit a7ca007 — the ledger is MONTH-scoped, not day-scoped; the
+  day-scoped path probed first does not exist by design (probing it read as absence until
+  the namespace tree was inspected — the exact-key readback ladder worked).
+- RESIDUE CENSUS: bunker list --server bunker-mvp --status all lists 3 agents; neither
+  45dd0230 (delivery 1) nor 4e8b04d4 (delivery 2) is present — both teardowns stand.
+  Co-present agent 72c0dcef (running, 7.7 GB, created 2026-11-29T04:24:55Z — ~90 min BEFORE
+  this tick's first dispatch 05:53:36Z) is foreign residue owned by another lane; named
+  here, not touched, not filed. Local host: `ps -eo args | grep '[m]ischief'` — zero
+  matches; no serve/metrics/daemon residue from any fire of this tick.
+- TARGET HEALTH: GET /api/v1/projects mischief-dogfood enabled=true (cooldown lane,
+  259200 s). Pagination trap recorded for the next fire: the API returns 200 of 731
+  projects on the first page — mischief-* lanes are invisible on page 0; fetch offsets
+  200/400/600 before claiming a target missing or disabled.
+- PERFORMANCE: not re-measured (identical product bytes to delivery 1's measured pin:
+  version 3.1 ms ±0.4, profile list 3.1 ms ±0.2 warm, sanctioned profile run 162-182 ms
+  agent-side; all far below user-noticeable). No PERF row, no profile, deliberately.
+- INSTALL LEG: not re-spawned — delivery 1 collected it (28 merged rows / 24 agent rows,
+  /home/kara/.hermes/qa/evidence/mischief/qa-20261129T061514Z, native fresh-install/vet/
+  tests/upgrade PASS) and both fires' agents are confirmed destroyed. No SKIPPED row owed;
+  the leg genuinely ran for this tick and is not silently passed.
+- VERDICT: PROMISING-BUT-ROUGH (unchanged) — the workflow works end to end including the
+  sanctioned arm verified by delivery 2; the open edge is documentary (MISCHIEF-DF-078).
+- ARTIFACT: this log entry only (records-only). No board rows filed (filed: 0). No product
+  code, visibility, permissions, credentials, scheduler state, or real target data changed.
+- ch:trace row=none:delivery-3-records spec=docs/prd/mischief-v0.1.md#188-189 wave=none:dogfood test=cmd:gh-run-list-a7ca007+cmd:boardctl-validate+cmd:bunker-list+cmd:duckbrain-d2-readback evidence=/home/kara/duckbrain/namespaces/mischief/event/2026-11/current.jsonl witness=live:HEAD-a7ca007+ci-2x-green+parity-0-0+product-diff-empty+agents-destroyed verdict=PROMISING-BUT-ROUGH-unchanged+delivery-3-records-only
