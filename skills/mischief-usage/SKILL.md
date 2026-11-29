@@ -188,7 +188,23 @@ reverted at ~10s and restored the target byte-for-byte.
   itself from source embedded in the binary (`cc -shared -fPIC -O2 … -ldl`).
   No prebuilt `.so` AND no compiler → `capability_unavailable`, never an unfaulted run.
 
-## What exists
+## Current dogfood re-proof — 2026-11-29, tick mischief-dogfood-2026-11-29-05-53-32, HEAD 6417d15ab017
+
+The real-use report is `docs/dogfood/2026-11-29-profile-real-use.md`; diagnostics are in
+`docs/dogfood/diagnostics-2026-11-29-profile.md`. The current tree builds with `make bin`,
+and `./bin/mischief profile list --profiles-dir catalog/profiles` prints nine profile IDs and
+exits 0. The README command map still omits `profile run` and `profile list`; this is filed as
+`MISCHIEF-DF-078` with the PRD at `docs/prd/mischief-v0.1.md:188-189` as the source contract.
+
+The controller's unsanctioned profile execution correctly refused with `host_not_sanctioned`
+and wrote nothing. A sanctioned profile execution remains unverified because it must run on an
+ephemeral sanctioned host. The detached fresh-machine battery collected native install, vet,
+test and upgrade evidence at `/home/kara/.hermes/qa/evidence/mischief/qa-20261129T061514Z`;
+its SHA-256 is `ec0d162358bceffcb76a702d5c3997887f27468adda9eddca3b8408d3c2d63e4`. The act
+leg remains UNVERIFIED because the agent reported `selftest_not_green`; do not call that leg
+fully green. Version and profile-list timings were both 3.1ms mean over 20 warm runs, below
+user-noticeable latency, so no PERF row was filed.
+
 
 - `docs/prd/mischief-v0.1.md` — front door. Live-file claims about the fleet
   (the harness's bunker-qa.sh chaos cells) were verified 2026-10-02.
