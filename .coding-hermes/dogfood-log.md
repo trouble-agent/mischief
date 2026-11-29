@@ -893,3 +893,62 @@ ch:trace row=existing:MISCHIEF-DF-69+QA-MISCHIEF-007 spec=docs/TEST-PLANE.md#3+R
   test=cmd:gh-run-list-86cdf0b+cmd:jq-board-census+cmd:duckbrain-key-census+cmd:ps-residue+cmd:git-rev-list
   evidence=.coding-hermes/dogfood-log.md witness=live:HEAD-86cdf0b+ci-7x-green+parity-0-0+product-diff-empty
   verdict=PROMISING-BUT-ROUGH-unchanged+delivery-7-records-only
+
+2026-11-29 02:47 UTC — delivery 8: records-only no-op provenance (product unchanged; d7 CI green)
+
+- TICK: mischief-dogfood-2026-11-29-05-53-32 re-fired (delivery 8). Eight distinct inbound
+  timestamps across gateway.log+agent.log (identical lines carried by both families, counted
+  once; each stamp pairs its own turn_context with a per-fire model hop op→gl→de→op→op→gl→op→gl
+  in one shared gateway session): 00:53:36, 01:32:20, 01:54:02, 01:59:15, 02:13:34, 02:17:06,
+  02:30:38, 02:42:55 host-local (-05; tick-label time is UTC). Delivery 8 = this fire
+  (02:42:55 inbound). Attributed dispatch count 8 — scheduler/gateway re-delivery of one label,
+  dispatch-defect class, NOT a product defect; no board row per doctrine.
+- PARITY: HEAD 2d4ba0e == origin/main after fetch (rev-list HEAD...origin/main = 0 0); working
+  tree clean, no index.lock at write time. Product delta 86cdf0b..2d4ba0e = the log file only.
+  Product-code delta 6417d15..origin/main = docs/dogfood/*.md + skills/mischief-usage/SKILL.md
+  only (delivery 1/2 knowledge artifacts) — zero product-code files, so product bytes are still
+  delivery 1's measured pin (binary stamp mischief 6417d15ab017). Product not re-driven: an
+  eighth measurement of identical bytes is churn, not evidence.
+- DELTA WALKED THIS FIRE: CI at delivery 7's record commit 2d4ba0e — `gh run list -R
+  trouble-agent/mischief` shows completed success (run 46238725676, 1m51s, started
+  2026-11-29T07:35:48Z), closing delivery 7's own-commit CI clause. Every commit this tick
+  produced is CI-green: 37cf249 (46233782893), a7ca007 (46234736902), 583f645 (46235858592),
+  7a9a405 (46236968779), 9edf1ec (46237214669), 86cdf0b (46238062641), 2d4ba0e (46238725676),
+  on measured base 6417d15 (46179746202) — eight consecutive green hosted runs.
+- BOARD: 278 rows, 0 duplicate ids (jq sort|uniq -d empty), statuses 266 complete / 7 pending /
+  4 closed / 1 blocked (re-derived this fire). Pending set unchanged from d7: MISCHIEF-DF-078 P3,
+  QA-MISCHIEF-008 P3, QA-MISCHIEF-010 P2, QA-MISCHIEF-002-R2 P1, MISCHIEF-DF-76-R1 P3,
+  NEVER-DONE P3, RELEASE-013 P1.
+- DUCKBRAIN LEDGER: verified on disk — keys /event/2026-11-29/mischief-dogfood-2026-11-29-05-53-32
+  (base), -d2, -d3, -d4, -d5, -d6 and -d7 each present exactly once in
+  namespaces/mischief/event/2026-11/current.jsonl (delivery 7's promised -d7 write landed).
+  This delivery writes its own fire-discriminated key ...-d8 after this entry's record commit
+  sha is known.
+- TRIAGE (unchanged): OS-cache-cold perf arm UNMEASURABLE honestly (clearing shared host caches
+  is forbidden); act/ci clean-machine install cell OWNED by QA-MISCHIEF-008 (pending), cited not
+  walked. No walkable leg is left unrun by this fire.
+- RESIDUE: pgrep -af mischief — single hit = this fire's own probe shell (self-match, filtered);
+  no serve/daemon process, no mischief-owned port in ss -ltnp. FOREIGN on the shared bunker host:
+  agent 51c37e35 (created 2026-11-29T07:16:17Z, inside this tick's dispatch window) is named by
+  no committed mischief entry and no local log — co-present, not this tick's, left running and
+  named here per doctrine (a retraction against an unproven identity is forbidden). ci-e2e-01,
+  72c0dcef, cf-node remain foreign long-lived (d3 classification stands).
+- INSTALL LEG: not re-spawned — delivery 1 collected it on bunker-mvp agent 45dd0230 (28 merged
+  rows / 24 agent rows; evidence re-verified on disk this fire:
+  /home/kara/.hermes/qa/evidence/mischief/qa-20261129T061514Z, evidence.jsonl 28 rows, sha256
+  ec0d162358bceffcb76a702d5c3997887f27468adda9eddca3b8408d3c2d63e4 == d1's citation), native
+  fresh-install/vet/tests/upgrade PASS, and teardown re-proven this fire: `bunker list --server
+  bunker-mvp --status all` lists 4 agents, neither 45dd0230 (d1) nor 4e8b04d4 (d2) present —
+  both teardowns stand. No SKIPPED-install row owed: the leg genuinely ran.
+- PERFORMANCE: not re-measured (identical product bytes to delivery 1's measured pin 6417d15).
+  No PERF row.
+- VERDICT: PROMISING-BUT-ROUGH (unchanged). The workflow works end to end including the
+  sanctioned profile arm verified by delivery 2; the open edge remains documentary
+  (MISCHIEF-DF-078).
+- ARTIFACT: this log entry only (records-only delta). filed: 0 board rows. No product code, repo
+  visibility, permissions, credentials, scheduler state, or real target data changed.
+- ch:trace row=none:delivery-8-records spec=docs/prd/mischief-v0.1.md#188-189 wave=none:dogfood
+  test=cmd:gh-run-list-2d4ba0e+cmd:jq-board-census+cmd:duckbrain-key-census+cmd:pgrep-residue+cmd:bunker-list+cmd:sha256-evidence
+  evidence=.coding-hermes/dogfood-log.md
+  witness=live:HEAD-2d4ba0e+ci-8x-green+parity-0-0+product-code-diff-empty+teardown-reproven
+  verdict=PROMISING-BUT-ROUGH-unchanged+delivery-8-records-only
