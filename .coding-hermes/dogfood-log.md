@@ -685,3 +685,58 @@ ch:trace row=existing:MISCHIEF-DF-69+QA-MISCHIEF-007 spec=docs/TEST-PLANE.md#3+R
 - ARTIFACT: this log entry only (records-only). No board rows filed (filed: 0). No product
   code, visibility, permissions, credentials, scheduler state, or real target data changed.
 - ch:trace row=none:delivery-3-records spec=docs/prd/mischief-v0.1.md#188-189 wave=none:dogfood test=cmd:gh-run-list-a7ca007+cmd:boardctl-validate+cmd:bunker-list+cmd:duckbrain-d2-readback evidence=/home/kara/duckbrain/namespaces/mischief/event/2026-11/current.jsonl witness=live:HEAD-a7ca007+ci-2x-green+parity-0-0+product-diff-empty+agents-destroyed verdict=PROMISING-BUT-ROUGH-unchanged+delivery-3-records-only
+
+2026-11-29 07:12 UTC (02:12 -05) — delivery 4: records-only delta (CI green at d3 record commit, parity 0/0, teardown stands)
+
+- TICK: mischief-dogfood-2026-11-29-05-53-32, delivery 4. Raw distinct inbound-message timestamps for this
+  exact label across gateway.log* + agent.log*: 4 (00:53:36, 01:32:20, 01:54:02, 01:59:15 host-local -05;
+  the tick label's 05:53:32 is UTC = 00:53:32 -05). Attributed deliveries = 4; this entry is delivery 4
+  (dispatch 01:59:15, the fourth). The d3 entry recorded 3 at its close. Scheduler/gateway re-delivery of
+  one label is a dispatch-defect class, NOT a product defect; no product-board row per doctrine.
+- TARGET: stand-in /home/kara/.hermes/stand-in/dogfood/mischief carries only a .coding-hermes/ whose board
+  entry is a symlink to /home/kara/mischief/.coding-hermes/board; not a git root. Canonical product root
+  /home/kara/mischief, remote git@github.com:trouble-agent/mischief.git, branch main. HEAD 583f645f24c5
+  == origin/main after fetch (git rev-list --left-right --count HEAD...origin/main = 0 0); tree clean, no
+  index.lock, no rebase/merge/cherry-pick markers. Scheduler row mischief-dogfood enabled=true
+  (cooldown lane 259200 s, workdir matches, worker gpt-6-luna/commandcode-2) — fetched at offset 400,
+  past the 200-rows-per-page trap; left untouched (no new board work filed, no wake).
+- NO PRODUCT DELTA: git diff --name-only 583f645..origin/main is empty; 6417d15..origin/main lists only
+  .coding-hermes/* (board, log, evidence), docs/dogfood/* and skills/mischief-usage/SKILL.md — dogfood
+  artifacts, zero product code. The product bytes are exactly what d1 measured (binary stamp
+  mischief 6417d15ab017); the product was deliberately not re-driven: a fourth measurement of identical
+  bytes is churn, not evidence.
+- DELTA WALKED (d3's one open leg): CI on delivery 3's own record commit. d3 closed at 01:58:26 local,
+  before its record commit's CI could resolve. gh run list -R trouble-agent/mischief --commit
+  583f645f24c5cc7f1338cc3853d28e3c89cb2a91 -> run 46235858592, completed success
+  (2026-11-29T06:58:32Z -> 07:00:18Z). All four commits this tick produced are now CI-green:
+  37cf249 (run 46233782893), a7ca007 (46234736902), 583f645 (46235858592), on measured base 6417d15
+  (46179746202). Every loop this tick opened is closed.
+- BOARD: 278 rows, 0 unparsed, 0 duplicate ids (tolerant parse); boardctl -C <board> validate
+  RESULT: OK (268 warnings — identical baseline to d3). Open product rows unchanged: MISCHIEF-DF-078
+  pending P3 (README command map omits the shipped profile workflow — the one open product edge);
+  QA-MISCHIEF-008 pending P3 (owns the act/ci clean-machine battery cell — cited, not walked);
+  QA-MISCHIEF-010, QA-MISCHIEF-002-R2, MISCHIEF-DF-76-R1, RELEASE-013 and the CHAOS rows also pending.
+- TRIAGE of d3's unverified clauses: (a) OS-cache-cold perf arm — still UNMEASURABLE honestly (needs
+  clearing shared host caches, forbidden); warm numbers stand (version 3.1 ms, profile list 3.1 ms,
+  sanctioned profile run 162-182 ms agent-side; all far below user-noticeable) -> no PERF row, no
+  profile, deliberately. (b) act/ci clean-machine install cell — OWNED by QA-MISCHIEF-008, cited not
+  walked. (c) d3's own CI — walked and green (above). No walkable leg is left unrun by this fire.
+- INSTALL LEG: not re-spawned. Delivery 1 collected it (28 merged rows / 24 agent rows,
+  /home/kara/.hermes/qa/evidence/mischief/qa-20261129T061514Z, native fresh-install/vet/tests/upgrade
+  PASS) and teardown is re-proven this fire: bunker list --server bunker-mvp --status all -> 3 agents,
+  neither 45dd0230 (d1) nor 4e8b04d4 (d2) present; 72c0dcef (created 04:24:55Z, before the first
+  dispatch 05:53:36Z), cf-node and ci-e2e-01 are foreign long-lived agents — named, not touched.
+  No SKIPPED-install row owed: the leg genuinely ran for this tick and is not silently passed.
+- RESIDUE: ps -eo args | grep '[m]ischief' -> zero matches; no serve/metrics/daemon process from any fire
+  of this tick; no scheduler mutation or wake.
+- DUCKBRAIN: per-fire key /event/2026-11-29/mischief-dogfood-2026-11-29-05-53-32-d4 (namespace mischief,
+  domain event, fire-discriminated — the namespace already holds the base, -d2 and -d3 keys), written and
+  read back on disk after this entry's record commit sha is known.
+- VERDICT: PROMISING-BUT-ROUGH (unchanged). The workflow works end to end including the sanctioned
+  profile arm verified by d2; the open edge remains documentary (MISCHIEF-DF-078).
+- ARTIFACT: this log entry only (records-only delta). filed: 0 board rows. No product code, repo
+  visibility, permissions, credentials, scheduler state, or real target data changed.
+- ch:trace row=none:delivery-4-records spec=docs/prd/mischief-v0.1.md#188-189 wave=none:dogfood
+  test=cmd:gh-run-list-583f645+cmd:boardctl-validate+cmd:bunker-list+cmd:git-rev-list
+  evidence=.coding-hermes/dogfood-log.md witness=live:HEAD-583f645+ci-4x-green+parity-0-0+product-diff-empty+agents-destroyed
+  verdict=PROMISING-BUT-ROUGH-unchanged+delivery-4-records-only
