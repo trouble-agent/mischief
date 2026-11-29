@@ -1,0 +1,116 @@
+== identity ==
+Linux bunker-mvp 6.8.0-142-generic #142-Ubuntu SMP PREEMPT_DYNAMIC Wed Sep  2 14:24:27 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+Copyright (C) 2023 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+mischief stamp: mischief 6417d15ab017
+== arm A: unsanctioned control (env stripped) ==
+armA rc=2 wall_ms=5
+== arm B: sanctioned (marker + env) ==
+armB rc=0 wall_ms=182
+== target files after arms ==
+/bin/ls: cannot access '/tmp/mischief-profile-target-d2a': No such file or directory
+-rw------- 1 bunker-4e8b04d4 bunker-4e8b04d4 32 Nov 29 06:39 /tmp/mischief-profile-target-d2b
+== run dir ==
+total 12
+drwx------ 3 bunker-4e8b04d4 bunker-4e8b04d4 4096 Nov 29 06:39 .
+drwx------ 3 bunker-4e8b04d4 bunker-4e8b04d4 4096 Nov 29 06:39 ..
+drwx------ 3 bunker-4e8b04d4 bunker-4e8b04d4 4096 Nov 29 06:39 934afeaddf554a05
+== run dir contents ==
+--- /home/bunker-4e8b04d4/.mischief/runs/profile/934afeaddf554a05/finding.json
+{
+  "schema": "mischief.finding/v1",
+  "profile": "storage/short-write",
+  "profile_class": "storage",
+  "profile_version": "1.0.0",
+  "run_id": "934afeaddf554a05",
+  "run_dir": "/home/bunker-4e8b04d4/.mischief/runs/profile/934afeaddf554a05",
+  "seed": 7,
+  "target": {
+    "kind": "scratch",
+    "selector": "scratch:/tmp/mischief-profile-target-d2b",
+    "path": "/tmp/mischief-profile-target-d2b"
+  },
+  "requires": [
+    {
+      "requirement": "cc",
+      "declared": "a C compiler on PATH (the fault is an LD_PRELOAD shim, built per run)",
+      "met": true,
+      "detail": "cc -\u003e /usr/bin/cc"
+    },
+    {
+      "requirement": "scratch-target",
+      "declared": "the target must be an absolute path under the scratch base",
+      "met": true,
+      "detail": "target /tmp/mischief-profile-target-d2b is under the scratch base"
+    },
+    {
+      "requirement": "writable-target",
+      "declared": "the target's parent directory must be writable",
+      "met": true,
+      "detail": "parent dir /tmp is writable"
+    }
+  ],
+  "steps": [
+    {
+      "id": "short-write-append",
+      "fault": {
+        "id": "S-004",
+        "name": "short-write",
+        "backend": "shim",
+        "tier": "L1",
+        "params": {
+          "budget": "1",
+          "fraction": "0.5",
+          "path_substr": "mischief-profile-target"
+        }
+      },
+      "injected_at": "2026-11-29T06:39:00Z",
+      "landed": true,
+      "landed_witness": {
+        "kind": "external",
+        "source": "target child writes(2) return counts + shim counter",
+        "evidence": "the write path received 1 short write(s) (first write asked 32 got 16): attempts=2 payload=32; injector counter hits=1 at shim/shortwrite.counter; target /tmp/mischief-profile-target-d2b now holds 32 bytes"
+      },
+      "probe": {
+        "name": "payload-complete",
+        "expected": "the target's write loop lands all 32 bytes of the payload",
+        "observed": "32 of 32 bytes on disk after 2 write(2) call(s), 1 short (first write asked 32 got 16)",
+        "passed": true
+      },
+      "detached": {
+        "kind": "external",
+        "source": "control re-run with the fault env withdrawn",
+        "evidence": "the next write applied all 32 bytes in one call (shorts=0) and /tmp/mischief-profile-target-d2b holds 32 bytes — no rule survives the child"
+      },
+      "outcome": "passed",
+      "duration_ms": 172
+    }
+  ],
+  "outcome": "passed",
+  "notes": [
+    "target is an L0 scratch path: the executor spawns its own reference writer, so the probe grades mischief's reference write loop, not an external program",
+    "S-004 declares minimum tier L1; the scope ladder and the AC-19 selftest rail are NOT enforced by profile run (the selftest harness lands the same primitives on L0 scratch by the same posture)",
+    "the AC-8 load gate is not wired into profile run in this build"
+  ],
+  "started_at": "2026-11-29T06:39:00Z",
+  "finished_at": "2026-11-29T06:39:00Z",
+  "reproduce": "mischief profile run storage/short-write --target scratch:/tmp/mischief-profile-target-d2b --seed 7 --json"
+}
+--- /home/bunker-4e8b04d4/.mischief/runs/profile/934afeaddf554a05/profile.jsonl
+{"type":"run_planned","run_id":"934afeaddf554a05","seq":0,"ts":5702265160679158993,"fields":{"journal_clock":"seed-derived (ts=base+seq); wall clock: finding.json","kind":"profile","profile":"storage/short-write","profile_version":"1.0.0","seed":"7","steps":"short-write-append=S-004","target":"scratch:/tmp/mischief-profile-target-d2b","target_kind":"scratch"}}
+{"type":"fault_armed","run_id":"934afeaddf554a05","seq":1,"ts":5702265160679158994,"fields":{"primitive":"S-004","step":"short-write-append"}}
+{"type":"fault_landed","run_id":"934afeaddf554a05","seq":2,"ts":5702265160679158995,"fields":{"primitive":"S-004","proof":"the write path received 1 short write(s) (first write asked 32 got 16): attempts=2 payload=32; injector counter hits=1 at shim/shortwrite.counter; target /tmp/mischief-profile-target-d2b now holds 32 bytes","step":"short-write-append","witness_kind":"external","witness_source":"target child writes(2) return counts + shim counter"}}
+{"type":"probe_sample","run_id":"934afeaddf554a05","seq":3,"ts":5702265160679158996,"fields":{"observed":"32 of 32 bytes on disk after 2 write(2) call(s), 1 short (first write asked 32 got 16)","probe":"payload-complete","step":"short-write-append"}}
+{"type":"assertion_result","run_id":"934afeaddf554a05","seq":4,"ts":5702265160679158997,"fields":{"expected":"the target's write loop lands all 32 bytes of the payload","observed":"32 of 32 bytes on disk after 2 write(2) call(s), 1 short (first write asked 32 got 16)","passed":"true","probe":"payload-complete","step":"short-write-append"}}
+{"type":"fault_reverted","run_id":"934afeaddf554a05","seq":5,"ts":5702265160679158998,"fields":{"proof":"the next write applied all 32 bytes in one call (shorts=0) and /tmp/mischief-profile-target-d2b holds 32 bytes — no rule survives the child","step":"short-write-append","witness_kind":"external","witness_source":"control re-run with the fault env withdrawn"}}
+{"type":"finding","run_id":"934afeaddf554a05","seq":6,"ts":5702265160679158999,"fields":{"outcome":"passed","step":"short-write-append"}}
+{"type":"verdict","run_id":"934afeaddf554a05","seq":7,"ts":5702265160679159000,"verdict":"recovered","fields":{"outcome":"passed","steps":"1"}}
+{"type":"run_closed","run_id":"934afeaddf554a05","seq":8,"ts":5702265160679159001,"verdict":"recovered","fields":{"kind":"profile","outcome":"passed","profile":"storage/short-write","steps":"1"}}
+--- /home/bunker-4e8b04d4/.mischief/runs/profile/934afeaddf554a05/shim
+/bin/cat: /home/bunker-4e8b04d4/.mischief/runs/profile/934afeaddf554a05/shim: Is a directory
+== sanction marker on agent ==
+dogfood delivery 2 of tick mischief-dogfood-2026-11-29-05-53-32: sanctioned scratch profile run on ephemeral bunker agent 4e8b04d4
+== SUMMARY done ==
