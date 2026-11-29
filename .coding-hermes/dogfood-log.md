@@ -952,3 +952,87 @@ ch:trace row=existing:MISCHIEF-DF-69+QA-MISCHIEF-007 spec=docs/TEST-PLANE.md#3+R
   evidence=.coding-hermes/dogfood-log.md
   witness=live:HEAD-2d4ba0e+ci-8x-green+parity-0-0+product-code-diff-empty+teardown-reproven
   verdict=PROMISING-BUT-ROUGH-unchanged+delivery-8-records-only
+
+2026-11-29 02:54 -05 (07:54 UTC) — delivery 9: one new P2 honesty finding + one P3 selector finding, both filed after 8 records-only fires
+
+- TICK: mischief-dogfood-2026-11-29-05-53-32 re-fired (delivery 9). Nine distinct inbound
+  timestamps across gateway.log+agent.log (both families carry the same lines, counted once):
+  00:53:36, 01:32:20, 01:54:02, 01:59:15, 02:13:34, 02:17:06, 02:30:38, 02:42:55, 02:48:32
+  host-local (-05; the tick label itself is UTC, so 02:48:32 local = 07:48:32Z). Delivery 9 =
+  this fire. Dispatch-defect class (one label, nine spawns, ~115 min), NOT a product defect;
+  no board row per doctrine — the count is the evidence the scheduler owner needs.
+- PARITY at fire start: HEAD 0acf787a55469ab1ea8d96f2242f40fb6577af2c == origin/main after
+  fetch (rev-list HEAD...origin/main = 0 0), working tree clean. Product-code delta
+  6417d15..origin/main is docs/dogfood/*.md + skills/mischief-usage/SKILL.md only, so product
+  bytes are still the 6417d15 pin — confirmed live, `./bin/mischief version` = mischief
+  6417d15ab017 (the binary in bin/ is dated Nov 29 01:28, a delivery-3 artifact).
+- WHY THIS FIRE IS NOT A NO-OP (the deferral this lane owed): deliveries 3-8 declared the
+  OS-cache-cold perf arm "UNMEASURABLE honestly (clearing shared host caches is forbidden)"
+  and never re-walked the sanctioned profile path at HEAD. Both were done this fire, and the
+  use walk produced a finding the eight records-only fires had not seen.
+- FINDING 1 (filed MISCHIEF-DF-079, P2, bug) — every profile finding's notes[] still says "the
+  AC-8 load gate is not wired into profile run in this build" (hardcoded, unconditional, at
+  internal/profile/executor.go:490 via runNotes(); no test pins the string) although
+  MISCHIEF-RV-005 wired the gate at cmd/mischief/profile.go:46-63 with its own test. A/B on ONE
+  binary in one session: 12 refusals "profile run: rails: load_gate: host saturated, fault
+  refused — measured loadavg 1m 12.02/12.35/12.06 >= gate 12.00" (rc=2, 0.00-0.02s), and 10
+  passing findings (rc=0, outcome=passed) each still carrying the false note. Blast radius: the
+  repo's own record repeats it as a product disclosure at
+  docs/dogfood/2026-11-29-profile-sanctioned-run.md:46-51.
+- FINDING 2 (filed MISCHIEF-DF-080, P3, bug) — `scratch:<path>` means a DIRECTORY for `arm`
+  (skills/mischief-usage/SKILL.md:76) and a regular FILE for `profile run`
+  (executor opens it: "control run: exit status 3: open <path>: Is a directory", rc=3
+  inconclusive), and the declared requirement ("the target must be an absolute path under the
+  scratch base") plus catalog/profiles/README.md:113/259-261 do not say which. A file path grades
+  rc=0 passed. The verdict is honest; the requirement text is not.
+- REAL USE RE-PROVED on the sanctioned path: 10/10 `profile run storage/short-write` rc=0
+  outcome=passed (step landed=true, duration_ms=123) with a target at
+  /mnt/ssd/tmp/mischief-d9/mischief-profile-target/payload.dat — the same command refused 12/12
+  times while ambient loadavg 1m sat at 12.02-13.60 (gate 12.00), i.e. the AC-8 rail is real and
+  the host, not the product, is the variable.
+- PERFORMANCE (Step 2b): headline `profile run` warm 0.130/0.130/0.120/0.120/0.110 s (mean
+  122 ms) vs cold 0.140/0.120/0.140/0.140/0.150 s (mean 138 ms), `/usr/bin/time` real, 5 runs
+  each, loadavg 1m 10.03, all rc=0. Non-landing verbs (hyperfine warm 20 runs / cold 10 runs with
+  FADV_DONTNEED before each): version 4.2±0.8 vs 17.6±1.3 ms, profile list 4.5±0.8 vs 16.8±0.6 ms,
+  doctor --json 7.1±0.8 vs 19.5±0.8 ms. The cold arm is MEASURABLE after all, without touching the
+  host: scoped posix_fadvise(FADV_DONTNEED) on our own files, proven by mincore
+  (bin/mischief pages=3101 resident=1716/55.3% -> 0/0.0%). The ~18 ms cold delta is a 12.7 MB
+  static binary faulting in and the ~120 ms headline is the per-run S-004 shim compile. NOTHING
+  user-noticeable -> NO PERF row, no profile; the felt cost remains the ~5s watchdog fold owned by
+  MISCHIEF-DF-59.
+- BOARD: 280 rows (was 278), 0 duplicate ids (jq sort|uniq -d empty), statuses 266 complete /
+  9 pending / 4 closed / 1 blocked; pending set = the prior 7 plus MISCHIEF-DF-079 P2 and
+  MISCHIEF-DF-080 P3. `boardctl -C .coding-hermes/board validate` RESULT: OK (268 warnings, all
+  pre-existing legacy-shape). Rows created through boardctl with ids from
+  ~/.hermes/scripts/board_next_id.py (MISCHIEF-DF-079, then -080), each with its paired
+  task_created event (619, 620) and a grep-proven-free id first.
+- CI: delivery 8's record commit 0acf787 is green — gh run 46239636643, CI, success, 1m39s,
+  started 2026-11-29T07:48:02Z. Every commit this label produced is CI-green (9 consecutive).
+- DUCKBRAIN LEDGER on disk: keys /event/2026-11-29/mischief-dogfood-2026-11-29-05-53-32 and
+  -d2..-d8 present exactly once each (delivery 8's promised -d8 write landed). This delivery
+  writes ...-d9 after the record commit sha is known, then reads it back.
+- INSTALL LEG: not re-spawned (delivery 1 collected it; the product bytes are identical). Evidence
+  re-verified on disk this fire: /home/kara/.hermes/qa/evidence/mischief/qa-20261129T061514Z,
+  evidence.jsonl 28 rows, sha256 ec0d162358bceffcb76a702d5c3997887f27468adda9eddca3b8408d3c2d63e4
+  == delivery 1's cited digest; `bunker list --server bunker-mvp --status all` shows 4 agents and
+  neither 45dd0230 (d1) nor 4e8b04d4 (d2) — both teardowns stand. No SKIPPED-install row owed:
+  the leg genuinely ran.
+- RESIDUE: pgrep -af "mischief" (self-filtered) empty, no mischief-owned listener in ss -ltnp;
+  the probe's own shells exited. Faults landed this fire only on sanctioned scratch targets under
+  /mnt/ssd/tmp/mischief-d9 (never on a real daemon), and the 12-gate refusals applied nothing.
+  FOREIGN on the shared bunker host, unchanged and left running per doctrine: agents 51c37e35,
+  72c0dcef, cf-node.
+- VERDICT: PROMISING-BUT-ROUGH (unchanged). The product does the promised thing end to end on a
+  sanctioned host (rc=0 passed, 130 ms) and its rails refuse honestly under load; the open edges
+  are honesty and documentation, not capability: MISCHIEF-DF-078 (README front door), -079 (false
+  load-gate note in every finding), -080 (file/dir selector asymmetry).
+- ARTIFACTS: docs/dogfood/2026-11-29-load-gate-note.md (the A/B, the structural proof, the
+  scoped-cold-arm recipe), skills/mischief-usage/SKILL.md (sanctioned arm marked verified with
+  today's numbers, plus three dated profile-run pitfalls), 2 board rows + 2 events, this entry.
+- ch:trace row=MISCHIEF-DF-079+MISCHIEF-DF-080 spec=docs/prd/mischief-v0.1.md#188 wave=none:dogfood
+  test=cmd:profile-run-sanctioned+cmd:profile-run-load-gate-refusal+cmd:hyperfine-warm-cold+cmd:mincore-residency+cmd:boardctl-validate+cmd:bunker-list
+  evidence=docs/dogfood/2026-11-29-load-gate-note.md+~/.hermes/cache/scratch/mischief-d9/perf/
+  witness=live:HEAD-0acf787+binary-6417d15ab017+10x-rc0-passed+12x-load-gate-refusal+mincore-0pct
+  verdict=PROMISING-BUT-ROUGH-unchanged+delivery-9-two-findings
+- READ-ONLY LANE: no product code touched, no pre-existing row/event edited, no repo visibility or
+  permissions changed, no credential minted, no scheduler state changed, no real target faulted.

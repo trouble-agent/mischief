@@ -197,13 +197,36 @@ exits 0. The README command map still omits `profile run` and `profile list`; th
 `MISCHIEF-DF-078` with the PRD at `docs/prd/mischief-v0.1.md:188-189` as the source contract.
 
 The controller's unsanctioned profile execution correctly refused with `host_not_sanctioned`
-and wrote nothing. A sanctioned profile execution remains unverified because it must run on an
-ephemeral sanctioned host. The detached fresh-machine battery collected native install, vet,
-test and upgrade evidence at `/home/kara/.hermes/qa/evidence/mischief/qa-20261129T061514Z`;
+and wrote nothing. A sanctioned profile execution IS verified — delivery 2 ran it on an
+ephemeral sanctioned agent (`docs/dogfood/2026-11-29-profile-sanctioned-run.md`, rc=0 in 182 ms /
+162 ms), and delivery 9 re-ran it live on this host at HEAD 0acf787: 10/10 runs rc=0 `passed`
+(warm 0.11-0.13 s, cold 0.12-0.15 s; the ~120 ms is the per-run S-004 shim compile). The detached
+fresh-machine battery collected native install, vet, test and upgrade evidence at
+`/home/kara/.hermes/qa/evidence/mischief/qa-20261129T061514Z`;
 its SHA-256 is `ec0d162358bceffcb76a702d5c3997887f27468adda9eddca3b8408d3c2d63e4`. The act
 leg remains UNVERIFIED because the agent reported `selftest_not_green`; do not call that leg
 fully green. Version and profile-list timings were both 3.1ms mean over 20 warm runs, below
 user-noticeable latency, so no PERF row was filed.
+
+### `profile run` — three things the docs did not tell you (verified 2026-11-29, delivery 9)
+
+- **The target is a FILE, not a directory.** `--target scratch:<dir>` grades rc=3 inconclusive
+  (`control run: exit status 3: open <dir>: Is a directory`) because the executor's scenario
+  writer opens the target path itself. The SAME `scratch:` selector means a directory for `arm`
+  (its inverse names the file inside). Passing a file path: `--target
+  scratch:/mnt/ssd/tmp/<x>/mischief-profile-target/payload.dat` → rc=0 `passed`. Filed as
+  `MISCHIEF-DF-080`.
+- **The scratch base is `/mnt/ssd/tmp` or `/tmp` only.** A target under
+  `~/.hermes/cache/scratch` (the agent's own scratch dir) is refused by the `scratch-target`
+  requirement with a message naming both accepted bases — honest, but it means "use a scratch
+  dir" is wrong unless it is one of those two.
+- **`notes[]` currently lies about the load gate.** Every finding still carries
+  `the AC-8 load gate is not wired into profile run in this build` although the gate IS wired
+  and refuses at loadavg 12.00 (`profile run: rails: load_gate: host saturated, fault refused`)
+  with rc=2 before any step. Trust the refusal text, not that note, until `MISCHIEF-DF-079`
+  closes. A saturated host (loadavg 1m ≥ 12) therefore makes the headline un-runnable, and 12/12
+  attempts cost 0.00 s each.
+
 
 
 - `docs/prd/mischief-v0.1.md` — front door. Live-file claims about the fleet
