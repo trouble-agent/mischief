@@ -220,12 +220,14 @@ user-noticeable latency, so no PERF row was filed.
   `~/.hermes/cache/scratch` (the agent's own scratch dir) is refused by the `scratch-target`
   requirement with a message naming both accepted bases — honest, but it means "use a scratch
   dir" is wrong unless it is one of those two.
-- **`notes[]` currently lies about the load gate.** Every finding still carries
+- **`notes[]` no longer lie about the load gate (fixed).** Findings used to carry
   `the AC-8 load gate is not wired into profile run in this build` although the gate IS wired
   and refuses at loadavg 12.00 (`profile run: rails: load_gate: host saturated, fault refused`)
-  with rc=2 before any step. Trust the refusal text, not that note, until `MISCHIEF-DF-079`
-  closes. A saturated host (loadavg 1m ≥ 12) therefore makes the headline un-runnable, and 12/12
-  attempts cost 0.00 s each.
+  with rc=2 before any step. That stale note was removed and the emitted notes pinned at the
+  executor and CLI seams by MISCHIEF-DF-079 (closed 2026-11-30; fix commit 156ec0e, merged as
+  2f36bfe). The refusal text is now the only signal, as it always should have been. A saturated
+  host (loadavg 1m ≥ 12) still makes the headline un-runnable, and 12/12 attempts cost 0.00 s
+  each.
 
 
 
