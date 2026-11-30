@@ -428,6 +428,49 @@ func TestRunJournalIsReplacedOnRerun(t *testing.T) {
 	}
 }
 
+// ── notes ──────────────────────────────────────────────────────────────────
+
+// TestRunNotesNeverClaimTheLoadGateIsMissing pins runNotes' emitted text. The
+// honest-disclosure list names the executor-local scenario and any unenforced
+// tier rail, and NOTHING about the AC-8 load gate: the gate IS wired into
+// `profile run` (cmd/mischief/profile.go's profileLoadGateCheck, landed by
+// MISCHIEF-RV-005 at the doctor's 12.0/50.0 thresholds), so a note claiming it
+// is absent tells a reader a safety rail is missing when it is present
+// (MISCHIEF-DF-079). The exact slice is pinned: a replacement note must be a
+// deliberate edit to this list, not an incidental string.
+func TestRunNotesNeverClaimTheLoadGateIsMissing(t *testing.T) {
+	act := &fakeActuator{landed: true, detach: okDetach(),
+		obs: Observation{PayloadLen: 32, OnDisk: 32, Attempts: 2, ShortWrites: 1}}
+	body := `schema: mischief.profile/v1
+name: fixture
+class: test
+version: 1.0.0
+steps:
+  - id: s1
+    fault: S-004
+    probe: payload-complete
+`
+	f := runFixture(t, body, Options{Actuators: map[string]FaultActuator{"S-004": act}})
+
+	want := []string{
+		"target is an L0 scratch path: the executor spawns its own reference writer, so the probe grades mischief's reference write loop, not an external program",
+		"S-004 declares minimum tier L1; the scope ladder and the AC-19 selftest rail are NOT enforced by profile run (the selftest harness lands the same primitives on L0 scratch by the same posture)",
+	}
+	if len(f.Notes) != len(want) {
+		t.Fatalf("notes = %q (want exactly %d declared disclosures: %q)", f.Notes, len(want), want)
+	}
+	for i := range want {
+		if f.Notes[i] != want[i] {
+			t.Fatalf("notes[%d] = %q, want %q", i, f.Notes[i], want[i])
+		}
+	}
+	for _, n := range f.Notes {
+		if strings.Contains(n, "load gate") || strings.Contains(n, "not wired") {
+			t.Fatalf("a finding note claims the AC-8 load gate is absent, but it is wired into profile run: %q", n)
+		}
+	}
+}
+
 // ── helpers ─────────────────────────────────────────────────────────────────
 
 func readJournal(t *testing.T, runDir string) []journal.Record {

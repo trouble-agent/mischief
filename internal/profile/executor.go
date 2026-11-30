@@ -487,7 +487,6 @@ func runNotes(o Options, unmet []string) []string {
 				d.ID, tierString(d)))
 		}
 	}
-	notes = append(notes, "the AC-8 load gate is not wired into profile run in this build")
 	if len(unmet) > 0 {
 		notes = append(notes, "requirements not met: "+strings.Join(unmet, "; "))
 	}
