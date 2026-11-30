@@ -1,0 +1,65 @@
+{
+  "tick_id": "mischief-foreman-2026-11-30-18-42-34",
+  "created_at_utc": "2026-11-30T23:58:00Z",
+  "wave_budget": 12,
+  "wave_size": 3,
+  "base": "origin/main",
+  "base_sha": "0f3fed9d4cba25c4a5e465b573ddaf0f2c4f659e",
+  "dispatch_transport": "cli",
+  "foreman_session": "8789d51a-7cd6-4e7c-88ea-1b7dac4733e4",
+  "plan_review": "COS reviewer spawned in background (proc_e34106f3ac0b); ruling read before worker launch — see tick report",
+  "tasks": [
+    {
+      "task": "QA-MISCHIEF-010",
+      "title": "P2 — clean-machine full battery: profile CLI tests fail (jsonschema + Permission denied)",
+      "worktree": "/home/kara/worktrees/mischief-QA-MISCHIEF-010",
+      "branch": "wt/QA-MISCHIEF-010",
+      "base_sha": "0f3fed9d4cba25c4a5e465b573ddaf0f2c4f659e",
+      "brief": "/home/kara/.hermes/cache/scratch/mf-20261130-184234/brief-QA-MISCHIEF-010.md",
+      "model": "glm-5.3-flash",
+      "provider": "zai-glm",
+      "gitreins_task": "QA-MISCHIEF-010",
+      "gitreins_status": "in_progress",
+      "status": "dispatched"
+    },
+    {
+      "task": "MISCHIEF-DF-078",
+      "title": "P3 — README command map omits the shipped profile workflow",
+      "worktree": "/home/kara/worktrees/mischief-MISCHIEF-DF-078",
+      "branch": "wt/MISCHIEF-DF-078",
+      "base_sha": "0f3fed9d4cba25c4a5e465b573ddaf0f2c4f659e",
+      "brief": "/home/kara/.hermes/cache/scratch/mf-20261130-184234/brief-MISCHIEF-DF-078.md",
+      "model": "glm-5.3-flash",
+      "provider": "zai-glm",
+      "gitreins_task": "MISCHIEF-DF-078",
+      "gitreins_status": "in_progress",
+      "status": "dispatched"
+    },
+    {
+      "task": "MISCHIEF-DF-080",
+      "title": "P3 — scratch:<path> FILE vs DIRECTORY semantics undocumented; refuse dirs up front",
+      "worktree": "/home/kara/worktrees/mischief-MISCHIEF-DF-080",
+      "branch": "wt/MISCHIEF-DF-080",
+      "base_sha": "0f3fed9d4cba25c4a5e465b573ddaf0f2c4f659e",
+      "brief": "/home/kara/.hermes/cache/scratch/mf-20261130-184234/brief-MISCHIEF-DF-080.md",
+      "model": "glm-5.3-flash",
+      "provider": "zai-glm",
+      "gitreins_task": "MISCHIEF-DF-080",
+      "gitreins_status": "in_progress",
+      "status": "dispatched"
+    }
+  ],
+  "routed_off_wave": [
+    {
+      "task": "QA-MISCHIEF-008",
+      "reason": "deferred -> qa/bunker-qa lane: ui-probe detector lives at ~/.hermes/scripts/bunker-qa.sh:4566 (host-level shared harness), not in-repo; gate arm premise (go test ./internal/battery) does not match reality; 3 prior worker legs zero-diff",
+      "outcome": "deferred"
+    },
+    {
+      "task": "MISCHIEF-DF-76-R1",
+      "reason": "deferred -> chaos/bunker lane: AC needs fault armed + reverted-not-landed on an ephemeral scratch host; sanction rails forbid it on the scheduler host",
+      "outcome": "deferred"
+    }
+  ],
+  "single_owner_gates": "workers run focused package tests only; foreman runs env -u GOTMPDIR go build ./... && go vet ./... && go test ./... -count=1 per serial merge"
+}
