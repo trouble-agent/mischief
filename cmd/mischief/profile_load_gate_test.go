@@ -80,8 +80,9 @@ func TestProfileRunHealthyLoadProceedsPastTheGate(t *testing.T) {
 		t.Fatalf("stdout is not one JSON document:\n%s", stdout)
 	}
 	var f struct {
-		Outcome string `json:"outcome"`
-		RunDir  string `json:"run_dir"`
+		Outcome string   `json:"outcome"`
+		RunDir  string   `json:"run_dir"`
+		Notes   []string `json:"notes"`
 	}
 	if err := json.Unmarshal([]byte(stdout), &f); err != nil {
 		t.Fatal(err)
@@ -91,5 +92,12 @@ func TestProfileRunHealthyLoadProceedsPastTheGate(t *testing.T) {
 	}
 	if _, err := os.Stat(f.RunDir); err != nil {
 		t.Fatalf("run dir %s missing after a healthy-load run (the landing machinery must proceed): %v", f.RunDir, err)
+	}
+	// MISCHIEF-DF-079: the healthy path just PROVED the AC-8 load gate admitted
+	// the run, so no emitted note may claim that gate is absent.
+	for _, n := range f.Notes {
+		if strings.Contains(n, "load gate") || strings.Contains(n, "not wired") {
+			t.Fatalf("healthy-load finding note claims the AC-8 load gate is absent, but this run passed it: %q", n)
+		}
 	}
 }

@@ -43,12 +43,26 @@ agent. This note records that arm, run live this delivery.
 
 ## What the run itself discloses (in-band, honest)
 
-finding.json carries three notes worth an operator's attention: the scratch
-target grades mischief's own reference writer (not an external program); the
-scope ladder and AC-19 selftest rail are not enforced by `profile run`; the AC-8
-load gate is not wired into `profile run` in this build. These are disclosed by
-the product at runtime, and load-gate work is already tracked on the board —
-noted here, not re-filed.
+finding.json carried three notes at the time of this run: the scratch target
+grades mischief's own reference writer (not an external program); the scope
+ladder and AC-19 selftest rail are not enforced by `profile run`; and a stale
+note claiming the AC-8 load gate was absent. The first two are accurate
+disclosures of this build's limits. The third was wrong: it came from an
+unconditional hardcoded string in `internal/profile/executor.go`'s `runNotes()`,
+not from the product's runtime behaviour.
+
+**Correction (2026-11-30, MISCHIEF-DF-079):** the AC-8 load gate IS wired into
+`profile run` — `cmd/mischief/profile.go` calls `profileLoadGateCheck` at the
+doctor's thresholds (`LoadThreshold` 12.0 / `PSIThreshold` 50.0) before any run
+dir is created or fault landed, pinned by
+`cmd/mischief/profile_load_gate_test.go` (landed by MISCHIEF-RV-005). A
+saturated host is refused with the rails' `load_gate` refusal and exit 2,
+nothing written; a healthy host proceeds past the gate. The stale note is now
+removed from `runNotes()`, and the emitted notes list is pinned by
+`internal/profile/executor_test.go`'s
+`TestRunNotesNeverClaimTheLoadGateIsMissing`. The 2026-11-29 `finding.json`
+sample under the evidence directory remains what that run actually emitted;
+this correction records that the shipped gate was present at the same time.
 
 ## Verdict impact
 
