@@ -18,12 +18,14 @@
       "provider": "zai-glm",
       "gitreins_task": "QA-MISCHIEF-002-R2",
       "gitreins_status": "in_progress (reused existing lifecycle record)",
-      "status": "running",
+      "status": "merged",
       "dispatched_at_utc": "2026-11-30T08:28:35Z",
       "worker_session_id": "363dcf0e-0607-4594-b30",
       "dispatch_evidence": "state.db sessions row source=api_server, title 'Produce JIT-agent battery evidence', api_call_count=1 tools=2 at 08:30Z",
-      "commit": null,
-      "verdict": null
+      "commit": "9b28798",
+      "verdict": "PASS/COMPLETE run db1a6a70 at graded tip 2f36bfe (judge re-verified evidence sha256s, reverter suite rc=0, agent teardown)",
+      "merge_sha": "94c55b1",
+      "recovered_by_tick": "mischief-foreman-2026-11-30-17-44-00"
     },
     {
       "task": "MISCHIEF-DF-079",
@@ -37,15 +39,17 @@
       "provider": "zai-glm",
       "gitreins_task": "MISCHIEF-DF-079",
       "gitreins_status": "in_progress (created this tick)",
-      "status": "running",
+      "status": "merged",
       "dispatched_at_utc": "2026-11-30T08:28:10Z",
       "worker_session_id": "edf6d398-7304-4de3-9b5",
       "dispatch_evidence": "state.db sessions row source=api_server, title 'Remove hardcoded variable invalidity claim', api_call streaming at 08:30Z",
-      "commit": null,
-      "verdict": null
+      "commit": "156ec0e+bdbf65c",
+      "verdict": "PASS/COMPLETE run a57f8d2a at graded tip 2f36bfe (grep rc=1, note pins pass, both-arms live evidence)",
+      "merge_sha": "2f36bfe",
+      "recovered_by_tick": "mischief-foreman-2026-11-30-17-44-00"
     }
   ],
-  "finished_at": null,
-  "plan_review": "plan-unreviewed — COS ruling unobtainable: two `hermes chat` spawns exited 1 with 'Gateway did not answer session.create' (08:00Z, 08:17Z) and a third lane probe failed 'Gateway connection failed; no local fallback'. Gateway loop starvation corroborated: gateway-hang-* dumps 01:06-02:53 local, api_server turns at 340-360s, /v1/responses smoke test 79s for a 2-token reply. Plan executed as drafted per foreman doctrine (retry once, then proceed with disclosure).",
-  "notes": "Wave of 2 mutually independent ready rows (no depends_on edges between them; disjoint surfaces: leg A evidence-only battery orchestration, leg B internal/profile + docs). Prep commit 676dbed pushed before any worker launch. Workers dispatched via gateway HTTP (/v1/responses) because CLI session.create was unavailable; each worker got an absolute-worktree preamble since HTTP sessions carry no cwd. Workers commit on their own branches only; foreman merges serially at closeout. If this tick ends before commits land, the next tick reconciles from these branch names — do NOT re-dispatch these two rows."
+  "finished_at": "2026-11-30T18:12:00Z",
+  "plan_review": "plan-unreviewed \u2014 COS ruling unobtainable: two `hermes chat` spawns exited 1 with 'Gateway did not answer session.create' (08:00Z, 08:17Z) and a third lane probe failed 'Gateway connection failed; no local fallback'. Gateway loop starvation corroborated: gateway-hang-* dumps 01:06-02:53 local, api_server turns at 340-360s, /v1/responses smoke test 79s for a 2-token reply. Plan executed as drafted per foreman doctrine (retry once, then proceed with disclosure).",
+  "notes": "Wave of 2 mutually independent ready rows (no depends_on edges between them; disjoint surfaces: leg A evidence-only battery orchestration, leg B internal/profile + docs). Prep commit 676dbed pushed before any worker launch. Workers dispatched via gateway HTTP (/v1/responses) because CLI session.create was unavailable; each worker got an absolute-worktree preamble since HTTP sessions carry no cwd. Workers commit on their own branches only; foreman merges serially at closeout. If this tick ends before commits land, the next tick reconciles from these branch names \u2014 do NOT re-dispatch these two rows. RECOVERY 2026-11-30T18:12Z (tick mischief-foreman-2026-11-30-17-44-00): both workers had died after committing on their branches (manifest legs were stale 'running'/commit:null). No re-dispatch; branches verified clean + task-specific, merged serially into main (94c55b1 leg A, 2f36bfe leg B), full gate env -u GOTMPDIR go build/vet/test -count=1 GREEN after each merge, pushed with parity 0, CI success on both merge shas. GitReins: standalone async judges PASS/COMPLETE (db1a6a70 R2, a57f8d2a DF-079) at graded tip 2f36bfe; boardctl closes bound those run ids. R2's evidence commit 9b28798/merge 94c55b1 is an ancestor of the graded tip 2f36bfe."
 }
