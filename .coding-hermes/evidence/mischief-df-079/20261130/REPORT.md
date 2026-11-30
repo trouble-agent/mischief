@@ -3,14 +3,16 @@
 - Row: MISCHIEF-DF-079 (P2)
 - Worker branch: `wt/MISCHIEF-DF-079`
 - Worktree: `/home/kara/worktrees/mischief-MISCHIEF-DF-079`
-- Base: `6559c38` (origin/main was one docs/board-only commit ahead; not rebased,
-  per the worker contract)
+- Base: `6559c38`; origin/main advanced by docs/board-only commits during this
+  run (board/waves only, no code overlap; not rebased, per the worker contract)
 - Date: 2026-11-30 (probes at 08:4x–08:52Z)
-- Fixing commit: `e9f14f2f89374c64cd69eebe5f1a0a1365739041`
+- Fixing commit: `156ec0ec438411838e19032edd95177caca1f238`
 
-`e9f14f2f89374c64cd69eebe5f1a0a1365739041` is the first commit carrying the fix. The branch tip is that
-commit amended solely to embed this sha in the report (a commit cannot contain
-its own hash); the code/test/doc tree is identical between the two.
+`156ec0ec438411838e19032edd95177caca1f238` carries the code, test, doc
+correction and this evidence report. Because a commit cannot contain its own
+hash, a follow-up provenance commit backfills that exact sha into this line at
+the branch tip; `git merge-base --is-ancestor 156ec0e HEAD` is 0, and that
+commit is the tree to grade.
 
 ## What changed
 
