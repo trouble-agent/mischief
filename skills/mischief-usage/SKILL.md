@@ -212,12 +212,14 @@ user-noticeable latency, so no PERF row was filed.
 
 ### `profile run` — three things the docs did not tell you (verified 2026-11-29, delivery 9)
 
-- **The target is a FILE, not a directory.** `--target scratch:<dir>` grades rc=3 inconclusive
-  (`control run: exit status 3: open <dir>: Is a directory`) because the executor's scenario
-  writer opens the target path itself. The SAME `scratch:` selector means a directory for `arm`
-  (its inverse names the file inside). Passing a file path: `--target
-  scratch:/mnt/ssd/tmp/<x>/mischief-profile-target/payload.dat` → rc=0 `passed`. Filed as
-  `MISCHIEF-DF-080`.
+- **The target is a FILE, not a directory.** `--target
+  scratch:/tmp/mischief-profile-target` names the regular FILE the scenario writer creates at
+  that path (absent is fine); any `scratch:<path>` under the scratch base behaves the same. The
+  SAME `scratch:` selector means a directory for `arm` (its inverse names the file inside) —
+  do NOT hand `profile run` the directory-shaped arm example. A directory target is refused up
+  front as an unmet `scratch-target` requirement (rc=3 inconclusive, before any step lands),
+  e.g. `scratch target must name a regular FILE for profile run (arm uses directories): <path>`;
+  a file target grades rc=0 `passed` in ~130 ms (verified live 2026-11-30).
 - **The scratch base is `/mnt/ssd/tmp` or `/tmp` only.** A target under
   `~/.hermes/cache/scratch` (the agent's own scratch dir) is refused by the `scratch-target`
   requirement with a message naming both accepted bases — honest, but it means "use a scratch

@@ -59,7 +59,7 @@ vocabulary and is resolved against the host at run time:
 | token | met when |
 |---|---|
 | `cc` | a C compiler is on `PATH` (the shim is generated and built per run). |
-| `scratch-target` | the target is an absolute path under the scratch base (`$TMPDIR` or `/tmp`). |
+| `scratch-target` | the target is an absolute path under the scratch base (`$TMPDIR` or `/tmp`) and names a regular FILE — the file the scenario writer creates (absent is fine). A directory target is unmet: `arm`'s `scratch:<path>` names a directory, `profile run`'s names a file. |
 | `durability-target` | the target is a `dbdurability:<fsync|none>:<path>` selector — an absolute database path under the scratch base, and a commit discipline this build ships (`fsync` or `none`). The executor builds and spawns the controlled commit-log database child with that discipline at that path (the `database/durability` profile). |
 | `writable-target` | the target's parent directory is writable. |
 
@@ -89,7 +89,7 @@ version: 1.0.0
 seed: 7
 requires:
   - cc: a C compiler on PATH (the fault is an LD_PRELOAD shim, built per run)
-  - scratch-target: the target must be an absolute path under the scratch base
+  - scratch-target: the target must be an absolute path under the scratch base and name a regular FILE (the file the scenario writer creates); a directory target is refused (arm's scratch selector names a DIRECTORY, profile run's names a file)
   - writable-target: the target's parent directory must be writable
 steps:
   - id: short-write-append
@@ -109,6 +109,10 @@ cause_classes:
 Run it:
 
 ```sh
+# scratch:/tmp/mischief-profile-target names the regular FILE the scenario
+# writer creates (it does not have to exist first). A DIRECTORY here is
+# refused up front with an unmet scratch-target requirement — arm's
+# scratch:<path> names a directory, profile run's names a file.
 mischief profile run storage/short-write \
   --target scratch:/tmp/mischief-profile-target \
   --json --seed 7
@@ -256,6 +260,9 @@ keep the before-run and the after-run apart with two `--dir` roots.
 ## Compare (`mischief profile compare`)
 
 ```sh
+# scratch:/tmp/t names the regular FILE the scenario writer creates (a
+# directory target is refused up front; arm's scratch:<path> is the one that
+# names a directory).
 mischief profile run  storage/short-write --target scratch:/tmp/t --json --seed 7 --dir .runs/before
 # ... fix the code ...
 mischief profile run  storage/short-write --target scratch:/tmp/t --json --seed 7 --dir .runs/after

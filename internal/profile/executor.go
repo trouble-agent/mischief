@@ -515,6 +515,8 @@ func checkRequirements(reqs []Requirement, tgt Target) []RequirementResult {
 				res.Detail = fmt.Sprintf("target path %q is not absolute", tgt.Path)
 			case !underScratchBase(tgt.Path):
 				res.Detail = fmt.Sprintf("target path %q is outside the scratch base (%s, /tmp)", tgt.Path, os.TempDir())
+			case scratchPathIsDir(tgt.Path):
+				res.Detail = fmt.Sprintf("scratch target must name a regular FILE for profile run (arm uses directories): %s", tgt.Path)
 			default:
 				res.Met, res.Detail = true, "target "+tgt.Path+" is under the scratch base"
 			}
@@ -566,6 +568,17 @@ func underScratchBase(p string) bool {
 		}
 	}
 	return false
+}
+
+// scratchPathIsDir reports whether the target path already exists on disk as a
+// DIRECTORY — the shape arm's scratch:<path> selector wants (the directory the
+// inverse names files inside), while profile run's scenario writer opens the
+// path itself as a FILE. Catching the shape here refuses the run up front,
+// naming the file/directory distinction, instead of after the shim build with
+// a control run that can only say "open <path>: Is a directory".
+func scratchPathIsDir(p string) bool {
+	info, err := os.Stat(p)
+	return err == nil && info.IsDir()
 }
 
 // paramMismatch names the first step param the primitive does not declare (or

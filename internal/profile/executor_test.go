@@ -398,6 +398,54 @@ func TestRequirementChecks(t *testing.T) {
 	}
 }
 
+// TestScratchTargetRequiresRegularFileShape pins the file/directory contract:
+// profile run's scratch:<path> names the regular FILE the scenario writer
+// creates (the executor creates it if absent), while arm's scratch:<path>
+// names a DIRECTORY. A directory target is refused up front — an unmet
+// scratch-target requirement naming the distinction — instead of a mid-shim
+// control run grading inconclusive with "open <path>: Is a directory".
+func TestScratchTargetRequiresRegularFileShape(t *testing.T) {
+	check := func(t *testing.T, path string) RequirementResult {
+		t.Helper()
+		res := checkRequirements([]Requirement{{Token: ReqScratchTarget}}, Target{Kind: "scratch", Path: path})
+		if len(res) != 1 {
+			t.Fatalf("results = %+v", res)
+		}
+		return res[0]
+	}
+
+	// A directory-shaped target is refused with the distinction named.
+	dir := filepath.Join(t.TempDir(), "target-dir")
+	if err := os.Mkdir(dir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	res := check(t, dir)
+	if res.Met {
+		t.Fatalf("a directory target must be refused (got met, detail %q)", res.Detail)
+	}
+	for _, want := range []string{"regular FILE", "arm uses directories", dir} {
+		if !strings.Contains(res.Detail, want) {
+			t.Fatalf("refusal %q must name the file/directory distinction (%q)", res.Detail, want)
+		}
+	}
+
+	// A regular file target proceeds.
+	file := filepath.Join(t.TempDir(), "target-file")
+	if err := os.WriteFile(file, []byte("x"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if res := check(t, file); !res.Met {
+		t.Fatalf("a regular file target must be met (detail %q)", res.Detail)
+	}
+
+	// A path that does not exist yet proceeds: the scenario writer creates
+	// the file, so absence is the normal shape of a fresh target.
+	absent := filepath.Join(t.TempDir(), "not-created-yet")
+	if res := check(t, absent); !res.Met {
+		t.Fatalf("an absent target must be met — the executor creates the file (detail %q)", res.Detail)
+	}
+}
+
 // TestRunJournalIsReplacedOnRerun pins the content-addressed run dir: the same
 // profile bytes + seed reuse the dir and REPLACE the journal, so a reader never
 // folds two runs (with restarted seqs) out of one file.
