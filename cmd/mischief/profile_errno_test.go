@@ -1,13 +1,14 @@
 package main
 
 import (
-	"bytes"
 	"encoding/json"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 	"testing"
 
+	"github.com/trouble-agent/mischief/internal/profile/findingschema"
 	"github.com/trouble-agent/mischief/internal/sanction"
 )
 
@@ -45,12 +46,22 @@ func TestProfileErrnoCLI(t *testing.T) {
 	if f.Schema != "mischief.finding/v1" || f.Profile != "linux/error-handling" || f.Outcome != "failed" || f.Cause != "error-handling:errno-swallowed" || len(f.Steps) != 5 {
 		t.Fatalf("finding=%+v", f)
 	}
-	// The schema validator in the project's existing profile tests implements
-	// the schema vocabulary; run that gate separately in the package suite.
-	schema := filepath.Join("..", "..", "catalog", "profiles", "finding-schema.v1.json")
-	validator := exec.Command("python3", "-c", `import json,sys; import jsonschema; jsonschema.Draft7Validator(json.load(open(sys.argv[1]))).validate(json.load(sys.stdin))`, schema)
-	validator.Stdin = bytes.NewBufferString(stdout)
-	if out, err := validator.CombinedOutput(); err != nil {
-		t.Fatalf("schema validation: %v: %s", err, out)
+	// The finding document must satisfy the shipped JSON Schema
+	// (catalog/profiles/finding-schema.v1.json). The gate is the
+	// repository's own in-Go validator (internal/profile/findingschema) —
+	// the identical gate internal/profile's schema tests run — so the test
+	// needs no ambient python+jsonschema install, which no clean machine is
+	// promised to have. The validator enforces the same schema document
+	// (draft-07, required/types/const/enum/$ref), so coverage is unchanged.
+	doc, err := findingschema.Load()
+	if err != nil {
+		t.Fatalf("load finding schema: %v", err)
+	}
+	violations, err := findingschema.ValidateJSON(doc, []byte(stdout))
+	if err != nil {
+		t.Fatalf("schema validation: %v", err)
+	}
+	if len(violations) > 0 {
+		t.Fatalf("finding violates the schema: %s", strings.Join(violations, "; "))
 	}
 }
