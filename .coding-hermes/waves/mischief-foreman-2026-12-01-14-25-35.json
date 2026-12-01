@@ -1,0 +1,67 @@
+{
+  "tick_id": "mischief-foreman-2026-12-01-14-25-35",
+  "created_at_utc": "2026-12-01T14:46:29Z",
+  "resumes_wave": "mischief-foreman-2026-11-30-18-42-34",
+  "resume_reason": "prior wave tick died on gateway connection refusal (SCHED-GAP-17038 delivered-once); COS forensics committed at 1d1f6fc left per-row resume instructions",
+  "wave_budget": 12,
+  "wave_size": 2,
+  "base": "origin/main",
+  "base_sha": "1d1f6fc007c58f14b4acc532436a32f44a517940",
+  "dispatch_transport": "cli",
+  "foreman_session": "754ecec4-2cb1-446b-a5be-c78544306bcd",
+  "plan_review": "COS reviewer spawned background proc_69e4c246c576 (query-file cos-review-brief.md, skills coding-hermes-cos,coding-hermes-writing); ruling read before worker launch",
+  "tasks": [
+    {
+      "task": "QA-MISCHIEF-010",
+      "title": "P2 — clean-machine full battery: profile CLI tests fail (jsonschema + Permission denied)",
+      "mode": "resume-in-place",
+      "worktree": "/home/kara/worktrees/mischief-QA-MISCHIEF-010",
+      "branch": "wt/QA-MISCHIEF-010",
+      "base_sha": "0f3fed9d4cba25c4a5e465b573ddaf0f2c4f659e",
+      "prior_state": "partial uncommitted: untracked internal/profile/findingschema/; 0 ahead",
+      "brief": "/home/kara/.hermes/cache/scratch/mischief-foreman-2026-12-01-14-25-35/att1/brief-QA-MISCHIEF-010.md",
+      "model": "glm-5.3-flash",
+      "provider": "zai-glm",
+      "gitreins_task": "QA-MISCHIEF-010",
+      "gitreins_status": "in_progress",
+      "status": "dispatched"
+    },
+    {
+      "task": "MISCHIEF-DF-080",
+      "title": "P3 — scratch:<path> FILE vs DIRECTORY semantics undocumented; refuse dirs up front",
+      "mode": "resume-in-place",
+      "worktree": "/home/kara/worktrees/mischief-MISCHIEF-DF-080",
+      "branch": "wt/MISCHIEF-DF-080",
+      "base_sha": "0f3fed9d4cba25c4a5e465b573ddaf0f2c4f659e",
+      "prior_state": "partial uncommitted: 11 dirty files (executor.go, executor_test.go, catalog/profiles/README.md, 7 yamls, skills/mischief-usage/SKILL.md); 0 ahead",
+      "brief": "/home/kara/.hermes/cache/scratch/mischief-foreman-2026-12-01-14-25-35/att1/brief-MISCHIEF-DF-080.md",
+      "model": "glm-5.3-flash",
+      "provider": "zai-glm",
+      "gitreins_task": "MISCHIEF-DF-080",
+      "gitreins_status": "in_progress",
+      "status": "dispatched"
+    }
+  ],
+  "land_legs": [
+    {
+      "task": "MISCHIEF-DF-078",
+      "mode": "land-finished-worker-commit",
+      "worktree": "/home/kara/worktrees/mischief-MISCHIEF-DF-078",
+      "branch": "wt/MISCHIEF-DF-078",
+      "commit": "63fd0f18cc7f07ba67da63d82f65033c7f224f61",
+      "precheck": "diff origin/main...wt/MISCHIEF-DF-078 = README.md +1 line; main README still has no profile command-map lines (grep rc=1) — no sibling equivalent landed",
+      "plan": "merge --no-ff, full gate on merged tree, push+verify, close order: gitreins judge -> boardctl complete --evidence-run-id --commit-hash -> gitreins task complete, board commit, push",
+      "gitreins_task": "MISCHIEF-DF-078",
+      "gitreins_status": "in_progress",
+      "status": "pending-land"
+    }
+  ],
+  "routed_off_wave": [
+    {"task": "RELEASE-013", "reason": "releng sweep row: bounded recheck only; lane-value rule — skip board commit if product subtree unchanged since pass-3 candidate c63d9c4, record in DuckBrain", "outcome": "foreman-direct-bounded"},
+    {"task": "QA-MISCHIEF-008", "reason": "deferred -> qa/bunker-qa lane (host-level ui-probe detector, not in-repo)", "outcome": "deferred"},
+    {"task": "MISCHIEF-DF-76-R1", "reason": "deferred -> chaos/bunker lane (needs ephemeral scratch host)", "outcome": "deferred"},
+    {"task": "QA-MISCHIEF-CHAOS-4", "reason": "blocked status: phantom scheduler target path", "outcome": "blocked"}
+  ],
+  "single_owner_gates": "workers run focused package tests only; foreman runs env -u GOTMPDIR go build ./... && go vet ./... && go test ./... -count=1 per serial merge",
+  "ci_health_at_dispatch": "green — gh run list trouble-agent/mischief last 3 all completed/success (latest 46491731328-class run on 1d1f6fc at 14:14Z)"
+}
