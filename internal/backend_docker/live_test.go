@@ -3,6 +3,7 @@ package backend_docker
 import (
 	"os"
 	"os/exec"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -203,69 +204,75 @@ func TestLiveJournalExecutedInverseFromDetachedShape(t *testing.T) {
 	}
 }
 
-// TestLivePrefixedNamespacesClean: the suite leaks no scratch containers —
-// the cleanup contract the L0 discipline demands (best-effort check, runs
-// after all cleanups via the t.Cleanup order).
+// TestLiveNoScratchLeak: the suite leaks no scratch containers — the cleanup
+// contract the L0 discipline demands. Two arms (MISCHIEF-DF-082):
+//  1. a stale leftover on the recycled-pid scheme (embedded PID is a live pid
+//     recycled from a dead run, NANOS an old mint) is swept and never adopted
+//     as this run's leak — exit 0;
+//  2. a genuine this-run leak (minted after this process started, exited,
+//     past the grace window) is still reported — the audit-core test fails if
+//     it is not.
 func TestLiveNoScratchLeak(t *testing.T) {
-	c, err := NewCLI()
-	if err != nil {
-		t.Skipf("capability_unavailable: %v", err)
+	c, image := liveCapable(t)
+	if !c.ImagePresent(image) {
+		t.Skipf("capability_unavailable: no local image %s (the selftest never pulls)", image)
 	}
-	out, errOut, err := c.run("ps", "-a", "--format", "{{.Names}}")
-	if err != nil {
-		t.Skipf("docker ps unavailable: %v: %s", err, out+errOut)
+	snapshot := func() ([]string, map[string]bool) {
+		t.Helper()
+		out, errOut, err := c.run("ps", "-a", "--format", "{{.Names}}")
+		if err != nil {
+			t.Skipf("docker ps unavailable: %v: %s", err, out+errOut)
+		}
+		running, _, _ := c.run("ps", "--format", "{{.Names}}")
+		active := map[string]bool{}
+		for _, n := range strings.Fields(running) {
+			active[n] = true
+		}
+		return strings.Fields(out), active
 	}
-	running, _, _ := c.run("ps", "--format", "{{.Names}}")
-	active := map[string]bool{}
-	for _, n := range strings.Fields(running) {
-		active[n] = true
+	plant := func(name string) {
+		t.Helper()
+		if _, errOut, err := c.run("run", "--name", name, image, "true"); err != nil {
+			t.Fatalf("plant %s: %v: %s", name, err, errOut)
+		}
+		t.Cleanup(func() { _ = c.RemoveScratch(name) })
 	}
-	// Sweep leftovers from previous (possibly interrupted) runs: scratch
-	// containers carrying a pid other than ours that no longer has a live
-	// process are stale and must be removed, best effort, so they never
-	// red this run and a future run can reclaim them.
-	currentPID := os.Getpid()
-	for _, n := range strings.Fields(out) {
-		if !strings.HasPrefix(n, ScratchNamePrefix) {
-			continue
-		}
-		if scratchNamePID(n) == currentPID {
-			continue
-		}
-		if pid := scratchNamePID(n); pid != 0 && !pidAlive(pid) {
-			_ = c.RemoveScratch(n)
+
+	// ARMs both need a real docker daemon + local image: liveCapable above
+	// already skipped without a daemon, ImagePresent without the image.
+
+	// Arm 1 (AC-2): stale leftover adopted through pid recycling. The name
+	// embeds THIS process's pid (alive) with a mint stamp that predates this
+	// process's start — exactly the shape a dead interrupted run leaves when
+	// the OS recycles its pid into the current test process.
+	stale := ScratchNamePrefix + strconv.Itoa(os.Getpid()) + "-" + strconv.FormatInt(time.Now().Add(-2*time.Hour).UnixNano(), 10)
+	plant(stale)
+
+	names, active := snapshot()
+	a := defaultScratchAudit(names, active)
+	for _, n := range a.stale() {
+		_ = c.RemoveScratch(n)
+	}
+	after, activeAfter := snapshot()
+	if leaks := defaultScratchAudit(after, activeAfter).leaked(); len(leaks) > 0 {
+		t.Errorf("scratch containers leaked past cleanup: %v", leaks)
+	}
+	for _, n := range after {
+		if n == stale {
+			t.Errorf("stale recycled-pid leftover %q survived the sweep and was adopted", n)
 		}
 	}
-	// re-snapshot after sweep
-	out, errOut, err = c.run("ps", "-a", "--format", "{{.Names}}")
-	if err != nil {
-		t.Skipf("docker ps unavailable: %v: %s", err, out+errOut)
-	}
-	running, _, _ = c.run("ps", "--format", "{{.Names}}")
-	active = map[string]bool{}
-	for _, n := range strings.Fields(running) {
-		active[n] = true
-	}
-	leaked := []string{}
-	const mintGrace = 5 * time.Minute
-	for _, n := range strings.Fields(out) {
-		if !strings.HasPrefix(n, ScratchNamePrefix) {
-			continue
-		}
-		// only scratch containers created by THIS run can be leaks
-		if scratchNamePID(n) != currentPID {
-			continue
-		}
-		if active[n] {
-			continue
-		}
-		if mint := scratchNameMintTime(n); !mint.IsZero() && time.Since(mint) < mintGrace {
-			continue
-		}
-		leaked = append(leaked, n)
-	}
-	if len(leaked) > 0 {
-		t.Errorf("scratch containers leaked past cleanup: %v", leaked)
+
+	// Arm 2 (AC-3): a genuine this-run leak is still reported. Plant a
+	// container minted AFTER this process started (provably ours), exited, and
+	// audit with a clock past the grace window.
+	genuine := MintScratchName()
+	plant(genuine)
+	names2, active2 := snapshot()
+	future := defaultScratchAudit(names2, active2)
+	future.now = time.Now().Add(10 * time.Minute)
+	if !contains(future.leaked(), genuine) {
+		t.Errorf("genuine this-run leak %q not reported (leaked=%v)", genuine, future.leaked())
 	}
 }
 
