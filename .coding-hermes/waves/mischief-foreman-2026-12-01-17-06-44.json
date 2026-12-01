@@ -1,0 +1,35 @@
+{
+  "tick_id": "mischief-foreman-2026-12-01-17-06-44",
+  "created_at_utc": "2026-12-01T22:20:00Z",
+  "wave_budget": 12,
+  "wave_size": 1,
+  "base": "origin/main",
+  "base_sha": "be988d04eb7e30d371f84c34c727c5c13d990ba3",
+  "dispatch_transport": "foreman-direct (worker dispatch transport BLOCKED: `hermes -z` → 'Error: Gateway connection failed; no local fallback' twice, exit 1, 22:14Z and 22:18Z; hermes chat front-end dead per 14-25-35 handoff; HTTP fallback needs an approval-gated credential-file chain on this unattended surface — clause: every dispatch path concretely blocked, implementation done in the isolated worktree, canonical tree untouched)",
+  "plan_review": "plan-unreviewed: COS reviewer spawn failed twice with 'Error: Gateway connection failed; no local fallback' (proc_53093fdd177f 22:14Z, proc_14dbcb8fa4b1 22:18Z). Doctrine fallback applied (execute as drafted, stamp plan-unreviewed). Reviewer brief: /home/kara/.hermes/cache/scratch/mischief-tick-20261201-170644/cos-review-brief.md",
+  "foreman_session": "b1d18418-b6d6-4a8a-ae03-02a2f39b90fa",
+  "tasks": [
+    {
+      "task": "MISCHIEF-DF-082",
+      "title": "P3 — TestLiveNoScratchLeak pid-reuse adoption (judge-uncovered failure path, verdicts 4d79b18d/00b301b0)",
+      "mode": "foreman-direct-in-worktree",
+      "worktree": "/home/kara/worktrees/mischief-MISCHIEF-DF-082",
+      "branch": "wt/MISCHIEF-DF-082",
+      "base_sha": "be988d04eb7e30d371f84c34c727c5c13d990ba3",
+      "brief": "/home/kara/.hermes/cache/scratch/mischief-tick-20261201-170644/brief-MISCHIEF-DF-082.md",
+      "model": "foreman-direct (worker seat glm-5.3-flash@zai-glm unreachable — transport blocked before any session existed)",
+      "gitreins_task": "MISCHIEF-DF-082",
+      "gitreins_status": "in_progress (created+started 22:12Z)",
+      "status": "dispatched"
+    }
+  ],
+  "routed_off_wave": [
+    {"task": "RELEASE-013", "reason": "releng bounded-recheck pass 4 (row's own pass-3 precedent: commands + artifact + row note only, no sweep re-execution, no CI traffic manufactured); foreman-plane verification, not worktree coding; product delta measured from pass-2 certified candidate 5497e244 (22 product/doc paths incl. internal/profile executor, internal/backend_docker df-081, catalog profiles docs) — candidate re-binds to post-merge tip; NO-CUT stands, cut owner-gated", "outcome": "foreman-direct-bounded"},
+    {"task": "QA-MISCHIEF-008", "reason": "deferred -> qa/bunker-qa lane (host-level ui-probe detector, not in-repo)", "outcome": "deferred"},
+    {"task": "MISCHIEF-DF-76-R1", "reason": "deferred -> chaos/bunker lane (needs ephemeral scratch host)", "outcome": "deferred"},
+    {"task": "QA-MISCHIEF-CHAOS-4", "reason": "blocked status: phantom scheduler target path /home/kara/wojons/mischief-chaos", "outcome": "blocked"}
+  ],
+  "pre_dispatch_hygiene": "removed stale planted container mischief-l0-1-1796139921111111111 (created 16:52Z by the DF-081 verification window, ~20 min before this tick; unowned residue per handoff item 6). .gitreins/config.yaml written repo-local (guards.hook_timeout=1500s > test_timeout 1200s; validator named top-level key `guards` after `guard:`/`evaluator.tier2` WARNs).",
+  "single_owner_gates": "implementation in worktree; focused package tests only in worktree (env -u GOTMPDIR go test ./internal/backend_docker -count=1); foreman runs env -u GOTMPDIR go build ./... && go vet ./... && go test ./... -count=1 on the merged tree",
+  "ci_health_at_dispatch": "green — gh run list trouble-agent/mischief last 5 all completed/success (latest 17:01Z on be988d0)"
+}
