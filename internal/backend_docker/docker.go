@@ -124,7 +124,35 @@ func CheckScratch(name string) error {
 	return nil
 }
 
-// MintScratchName derives a unique L0 scratch container name (pid + nanos —
+// scratchNamePID parses the pid segment from an L0 scratch container name
+// (mischief-l0-<pid>-<unixnano>). Returns 0 for names that do not carry
+// the shape (foreign/legacy) — callers treat 0 as "not this run".
+func scratchNamePID(name string) int {
+	if !strings.HasPrefix(name, ScratchNamePrefix) {
+		return 0
+	}
+	rest := strings.TrimPrefix(name, ScratchNamePrefix)
+	// rest = <pid>-<unixnano>
+	idx := strings.Index(rest, "-")
+	if idx < 0 {
+		return 0
+	}
+	pid, err := strconv.Atoi(rest[:idx])
+	if err != nil {
+		return 0
+	}
+	return pid
+}
+
+// pidAlive reports whether a process with the given pid is still alive.
+func pidAlive(pid int) bool {
+	if pid <= 0 {
+		return false
+	}
+	_, err := os.Stat("/proc/" + strconv.Itoa(pid))
+	return err == nil
+}
+
 // the selftest harness's token shape).
 func MintScratchName() string {
 	return fmt.Sprintf("%s%d-%d", ScratchNamePrefix, os.Getpid(), time.Now().UnixNano())

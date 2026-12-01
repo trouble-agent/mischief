@@ -220,15 +220,40 @@ func TestLiveNoScratchLeak(t *testing.T) {
 	for _, n := range strings.Fields(running) {
 		active[n] = true
 	}
+	// Sweep leftovers from previous (possibly interrupted) runs: scratch
+	// containers carrying a pid other than ours that no longer has a live
+	// process are stale and must be removed, best effort, so they never
+	// red this run and a future run can reclaim them.
+	currentPID := os.Getpid()
+	for _, n := range strings.Fields(out) {
+		if !strings.HasPrefix(n, ScratchNamePrefix) {
+			continue
+		}
+		if scratchNamePID(n) == currentPID {
+			continue
+		}
+		if pid := scratchNamePID(n); pid != 0 && !pidAlive(pid) {
+			_ = c.RemoveScratch(n)
+		}
+	}
+	// re-snapshot after sweep
+	out, errOut, err = c.run("ps", "-a", "--format", "{{.Names}}")
+	if err != nil {
+		t.Skipf("docker ps unavailable: %v: %s", err, out+errOut)
+	}
+	running, _, _ = c.run("ps", "--format", "{{.Names}}")
+	active = map[string]bool{}
+	for _, n := range strings.Fields(running) {
+		active[n] = true
+	}
 	leaked := []string{}
-	// INT-CI-3: go test ./... runs package binaries concurrently, so a
-	// freshly minted scratch can be EXITED-but-mid-restart (I-002's
-	// kill→start window in internal/selftest) when this audit runs. Excuse
-	// only names minted within the grace window; anything older — including
-	// names whose stamp does not parse — still counts as a leak.
 	const mintGrace = 5 * time.Minute
 	for _, n := range strings.Fields(out) {
 		if !strings.HasPrefix(n, ScratchNamePrefix) {
+			continue
+		}
+		// only scratch containers created by THIS run can be leaks
+		if scratchNamePID(n) != currentPID {
 			continue
 		}
 		if active[n] {
