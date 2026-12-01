@@ -1,0 +1,23 @@
+{
+  "tick_id": "mischief-foreman-2026-12-01-22-55-26",
+  "created_at": "2026-12-01T23:17:20Z",
+  "mode": "serial",
+  "wave_budget": 12,
+  "serial_reason": "One non-deferred dispatchable row. Rejected candidates: QA-MISCHIEF-008 deferred=true (detector lives in host-level ~/.hermes/scripts/bunker-qa.sh; owner qa/bunker-qa harness; defer_review_by 2026-12-15); MISCHIEF-DF-76-R1 deferred=true (needs arm+revert on an ephemeral scratch host, sanction rails forbid it here; owner chaos/bunker plane; defer_review_by 2026-12-15); RELEASE-013 owner-gated NO-CUT with closed preconditions (blocked_reason: owner cut authorization not granted, product tree byte-identical to certified candidate); NEVER-DONE is a perpetual audit fixture, never complete; QA-MISCHIEF-CHAOS-4 status=blocked (lane target path defect).",
+  "base": "origin/main",
+  "base_sha": "fa9a44f",
+  "tasks": [
+    {
+      "task_id": "INT-CI-13",
+      "title": "TestDaemonRefoldArmsAfterBootTTL flake recurs on hosted CI — harden the fixed 15s poll deadline",
+      "worktree": "/home/kara/worktrees/mischief-INT-CI-13",
+      "branch": "wt/INT-CI-13",
+      "base_sha": "fa9a44f",
+      "brief": "/home/kara/.hermes/cache/scratch/intci13-brief-20261201T2255Z.md",
+      "model": "glm-5.3-flash",
+      "provider": "zai-glm",
+      "status": "prepared",
+      "commit": null
+    }
+  ]
+}
