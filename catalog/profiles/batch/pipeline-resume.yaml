@@ -39,7 +39,7 @@ summary: >
 
 requires:
   - cc: a C compiler on PATH (profile-family shims are built per run)
-  - scratch-target: the target must be an absolute path under the scratch base
+  - scratch-target: the target must be an absolute path under the scratch base and name a regular FILE (the file the scenario writer creates); a directory target is refused (arm's scratch selector names a DIRECTORY, profile run's names a file)
   - writable-target: the target's parent directory must be writable
 
 steps:
