@@ -357,8 +357,13 @@ func TestDaemonRefoldArmsAfterBootTTL(t *testing.T) {
 	store2.Close()
 
 	// AC1: the SAME, never-restarted daemon reverts it at TTL — poll the
-	// measured file (the daemon owns the timing; the test asserts outcome)
-	deadline := time.Now().Add(15 * time.Second)
+	// measured file (the daemon owns the timing; the test asserts outcome).
+	// The bound is generous (INT-CI-13): the revert lands on the daemon's
+	// heartbeat tick after a 2*HeartbeatInterval arm TTL, so a slow hosted
+	// runner can legally exceed a short absolute deadline (two hosted reds
+	// died at exactly 15.0s). The bound stays FINITE so a genuinely broken
+	// daemon still fails rather than hanging the job.
+	deadline := time.Now().Add(90 * time.Second)
 	for {
 		b, _ := os.ReadFile(live)
 		if string(b) == "GOOD\n" {
