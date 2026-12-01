@@ -193,8 +193,10 @@ reverted at ~10s and restored the target byte-for-byte.
 The real-use report is `docs/dogfood/2026-11-29-profile-real-use.md`; diagnostics are in
 `docs/dogfood/diagnostics-2026-11-29-profile.md`. The current tree builds with `make bin`,
 and `./bin/mischief profile list --profiles-dir catalog/profiles` prints nine profile IDs and
-exits 0. The README command map still omits `profile run` and `profile list`; this is filed as
-`MISCHIEF-DF-078` with the PRD at `docs/prd/mischief-v0.1.md:188-189` as the source contract.
+exits 0. The README command map used to omit `profile run` and `profile list`; that gap was
+filed as `MISCHIEF-DF-078` (closed 2026-12-01; fix commit 63fd0f1, merged as 5a672ef;
+README.md:48 now documents the workflow) with the PRD at `docs/prd/mischief-v0.1.md:188-189`
+as the source contract.
 
 The controller's unsanctioned profile execution correctly refused with `host_not_sanctioned`
 and wrote nothing. A sanctioned profile execution IS verified — delivery 2 ran it on an
