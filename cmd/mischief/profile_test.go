@@ -94,7 +94,11 @@ func TestProfileRunJSONIsTheOnlyStdoutByte(t *testing.T) {
 	sanctionEnv(t)
 	writeHealthyLoad(t) // MISCHIEF-RV-005: the AC-8 gate reads the injected posture, not the box's /proc
 	dir := t.TempDir()
-	target := filepath.Join(os.TempDir(), "mischief-profile-target-cli")
+	// Per-process target name: a fixed name under the shared scratch base
+	// collides with leftovers from other battery cells (a root-owned one
+	// made the control writer's open fail EACCES on clean machines) — same
+	// uniqueness rule as the cmp/durability targets below.
+	target := filepath.Join(os.TempDir(), fmt.Sprintf("mischief-profile-target-cli-%d", os.Getpid()))
 	code, stdout := captureStdout(t, func() int {
 		return run([]string{"profile", "run", "storage/short-write", "--target", "scratch:" + target, "--json", "--seed", "7", "--dir", dir})
 	})
@@ -173,7 +177,7 @@ steps:
 	}
 	code, stdout := captureStdout(t, func() int {
 		return run([]string{"profile", "run", "storage/missing-primitive",
-			"--target", "scratch:/tmp/mischief-profile-target-neg", "--json",
+			"--target", fmt.Sprintf("scratch:/tmp/mischief-profile-target-neg-%d", os.Getpid()), "--json",
 			"--dir", t.TempDir(), "--profiles-dir", pdir})
 	})
 	if code != 3 {
@@ -226,7 +230,7 @@ func TestProfileRunUnattachableTargetIsInconclusive(t *testing.T) {
 func TestProfileRunTextMode(t *testing.T) {
 	sanctionEnv(t)
 	writeHealthyLoad(t) // MISCHIEF-RV-005: the AC-8 gate reads the injected posture, not the box's /proc
-	target := filepath.Join(os.TempDir(), "mischief-profile-target-text")
+	target := filepath.Join(os.TempDir(), fmt.Sprintf("mischief-profile-target-text-%d", os.Getpid()))
 	code, stdout := captureStdout(t, func() int {
 		return run([]string{"profile", "run", "storage/short-write", "--target", "scratch:" + target, "--dir", t.TempDir()})
 	})
