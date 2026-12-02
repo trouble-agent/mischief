@@ -23,8 +23,12 @@
       "model": "glm-5.3-flash",
       "provider": "zai-glm",
       "gitreins_task": "QA-MISCHIEF-010",
-      "gitreins_status": "in_progress",
-      "status": "dispatched"
+      "gitreins_status": "complete (board reconciled at closeout)",
+      "status": "merged",
+      "impl_commit": "5e920ec",
+      "merge_commit": "2b9128c",
+      "row_commit": "583c5ca",
+      "closeout_note": "Landed 5e920ec, merged 2b9128c; board row complete, commit_hash 583c5ca. Ancestry proven 2026-12-02: all three ancestors of origin/main."
     },
     {
       "task": "MISCHIEF-DF-080",
@@ -38,8 +42,12 @@
       "model": "glm-5.3-flash",
       "provider": "zai-glm",
       "gitreins_task": "MISCHIEF-DF-080",
-      "gitreins_status": "in_progress",
-      "status": "dispatched"
+      "gitreins_status": "complete (board reconciled at closeout)",
+      "status": "merged",
+      "impl_commit": "150f515",
+      "merge_commit": "3b29b80",
+      "row_commit": "3b29b80",
+      "closeout_note": "Landed 150f515, merged 3b29b80; board row complete. Ancestry proven 2026-12-02: both ancestors of origin/main."
     }
   ],
   "land_legs": [
@@ -52,8 +60,11 @@
       "precheck": "diff origin/main...wt/MISCHIEF-DF-078 = README.md +1 line; main README still has no profile command-map lines (grep rc=1) — no sibling equivalent landed",
       "plan": "merge --no-ff, full gate on merged tree, push+verify, close order: gitreins judge -> boardctl complete --evidence-run-id --commit-hash -> gitreins task complete, board commit, push",
       "gitreins_task": "MISCHIEF-DF-078",
-      "gitreins_status": "in_progress",
-      "status": "pending-land"
+      "gitreins_status": "complete (board reconciled at closeout)",
+      "status": "merged",
+      "merge_commit": "5a672ef",
+      "row_commit": "5a672ef",
+      "closeout_note": "Landed as merge 5a672ef; board row complete. Ancestry proven 2026-12-02: 63fd0f1/5a672ef ancestors of origin/main."
     }
   ],
   "routed_off_wave": [
@@ -63,5 +74,9 @@
     {"task": "QA-MISCHIEF-CHAOS-4", "reason": "blocked status: phantom scheduler target path", "outcome": "blocked"}
   ],
   "single_owner_gates": "workers run focused package tests only; foreman runs env -u GOTMPDIR go build ./... && go vet ./... && go test ./... -count=1 per serial merge",
-  "ci_health_at_dispatch": "green — gh run list trouble-agent/mischief last 3 all completed/success (latest 46491731328-class run on 1d1f6fc at 14:14Z)"
+  "ci_health_at_dispatch": "green — gh run list trouble-agent/mischief last 3 all completed/success (latest 46491731328-class run on 1d1f6fc at 14:14Z)",
+  "finished_at": "2026-12-02T09:20:00Z",
+  "closed_by": "mischief-foreman-2026-12-02-09-08-53",
+  "outcome": "3 legs merged and closed (QA-MISCHIEF-010, MISCHIEF-DF-078, MISCHIEF-DF-080); 0 failed. Rows complete on the board; landed commits proven ancestors of origin/main.",
+  "closeout_note": "Retroactive manifest closeout: legs sat at dispatched/pending-land with no finished_at although their rows closed 2026-12-01. Per-leg ancestry re-proven 2026-12-02. No re-dispatch, re-merge, or board change performed by this closeout."
 }

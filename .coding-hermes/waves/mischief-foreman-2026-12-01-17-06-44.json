@@ -19,8 +19,13 @@
       "brief": "/home/kara/.hermes/cache/scratch/mischief-tick-20261201-170644/brief-MISCHIEF-DF-082.md",
       "model": "foreman-direct (worker seat glm-5.3-flash@zai-glm unreachable — transport blocked before any session existed)",
       "gitreins_task": "MISCHIEF-DF-082",
-      "gitreins_status": "in_progress (created+started 22:12Z)",
-      "status": "dispatched"
+      "gitreins_status": "complete (board reconciled at closeout)",
+      "status": "merged",
+      "impl_commit": "49dceaa",
+      "merge_commit": "c5c21b8",
+      "row_commit": "c5c21b8",
+      "verdict": "17acdc83 (judged PASS at c5c21b8, local store)",
+      "closeout_note": "Landed 49dceaa, merged c5c21b8; board row complete, commit_hash c5c21b8. Ancestry proven 2026-12-02: both ancestors of origin/main."
     }
   ],
   "routed_off_wave": [
@@ -31,5 +36,9 @@
   ],
   "pre_dispatch_hygiene": "removed stale planted container mischief-l0-1-1796139921111111111 (created 16:52Z by the DF-081 verification window, ~20 min before this tick; unowned residue per handoff item 6). .gitreins/config.yaml written repo-local (guards.hook_timeout=1500s > test_timeout 1200s; validator named top-level key `guards` after `guard:`/`evaluator.tier2` WARNs).",
   "single_owner_gates": "implementation in worktree; focused package tests only in worktree (env -u GOTMPDIR go test ./internal/backend_docker -count=1); foreman runs env -u GOTMPDIR go build ./... && go vet ./... && go test ./... -count=1 on the merged tree",
-  "ci_health_at_dispatch": "green — gh run list trouble-agent/mischief last 5 all completed/success (latest 17:01Z on be988d0)"
+  "ci_health_at_dispatch": "green — gh run list trouble-agent/mischief last 5 all completed/success (latest 17:01Z on be988d0)",
+  "finished_at": "2026-12-02T09:22:00Z",
+  "closed_by": "mischief-foreman-2026-12-02-09-08-53",
+  "outcome": "1 leg merged and closed (MISCHIEF-DF-082); 0 failed. Row complete; verdict 17acdc83 PASS bound; landed commits proven ancestors of origin/main.",
+  "closeout_note": "Retroactive manifest closeout: leg sat at status=dispatched with no finished_at although the row closed 2026-12-01 (merge c5c21b8, board commit 39b9b06). Per-leg ancestry re-proven 2026-12-02. No re-dispatch, re-merge, or board change performed by this closeout."
 }

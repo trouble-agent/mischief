@@ -19,8 +19,13 @@
       "model": "glm-5.3-flash",
       "provider": "zai-glm",
       "gitreins_task": "QA-MISCHIEF-010",
-      "gitreins_status": "in_progress",
-      "status": "dispatched"
+      "gitreins_status": "complete (board reconciled at closeout)",
+      "status": "superseded_resumed",
+      "resumed_in": "mischief-foreman-2026-12-01-14-25-35",
+      "impl_commit": "5e920ec",
+      "merge_commit": "2b9128c",
+      "row_commit": "583c5ca",
+      "closeout_note": "This tick died on a gateway connection refusal before the leg committed; 12-01-14-25-35 resumed the worktree in place and landed it. Ancestry proven 2026-12-02: 5e920ec/2b9128c/583c5ca all ancestors of origin/main."
     },
     {
       "task": "MISCHIEF-DF-078",
@@ -32,8 +37,12 @@
       "model": "glm-5.3-flash",
       "provider": "zai-glm",
       "gitreins_task": "MISCHIEF-DF-078",
-      "gitreins_status": "in_progress",
-      "status": "dispatched"
+      "gitreins_status": "complete (board reconciled at closeout)",
+      "status": "merged",
+      "worker_commit": "63fd0f1",
+      "merge_commit": "5a672ef",
+      "row_commit": "5a672ef",
+      "closeout_note": "Worker delivered 63fd0f1 before this tick died; 12-01-14-25-35 landed it as a land_leg (merge 5a672ef). Board row complete. Ancestry proven 2026-12-02: 63fd0f1/5a672ef ancestors of origin/main."
     },
     {
       "task": "MISCHIEF-DF-080",
@@ -45,8 +54,13 @@
       "model": "glm-5.3-flash",
       "provider": "zai-glm",
       "gitreins_task": "MISCHIEF-DF-080",
-      "gitreins_status": "in_progress",
-      "status": "dispatched"
+      "gitreins_status": "complete (board reconciled at closeout)",
+      "status": "superseded_resumed",
+      "resumed_in": "mischief-foreman-2026-12-01-14-25-35",
+      "impl_commit": "150f515",
+      "merge_commit": "3b29b80",
+      "row_commit": "3b29b80",
+      "closeout_note": "This tick died on a gateway connection refusal leaving 11 dirty files uncommitted; 12-01-14-25-35 resumed the worktree in place and landed it. Ancestry proven 2026-12-02: 150f515/3b29b80 ancestors of origin/main."
     }
   ],
   "routed_off_wave": [
@@ -61,5 +75,9 @@
       "outcome": "deferred"
     }
   ],
-  "single_owner_gates": "workers run focused package tests only; foreman runs env -u GOTMPDIR go build ./... && go vet ./... && go test ./... -count=1 per serial merge"
+  "single_owner_gates": "workers run focused package tests only; foreman runs env -u GOTMPDIR go build ./... && go vet ./... && go test ./... -count=1 per serial merge",
+  "finished_at": "2026-12-02T09:18:00Z",
+  "closed_by": "mischief-foreman-2026-12-02-09-08-53",
+  "outcome": "3 legs closed: 1 merged from this tick's worker (DF-078 @ 63fd0f1), 2 superseded and resumed by mischief-foreman-2026-12-01-14-25-35 (QA-MISCHIEF-010, MISCHIEF-DF-080) and landed there; 0 failed. All landed commits proven ancestors of origin/main.",
+  "closeout_note": "Retroactive manifest closeout: legs sat at status=dispatched with no finished_at since the tick died on a gateway refusal; successor manifest 12-01-14-25-35 names this wave as resumes_wave. Per-leg ancestry re-proven 2026-12-02 (git merge-base --is-ancestor <sha> origin/main rc=0 for every landed commit). No re-dispatch, re-merge, or board change performed by this closeout."
 }
