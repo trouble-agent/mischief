@@ -6,6 +6,8 @@
   "serial_reason": "One non-deferred dispatchable row. Rejected candidates: QA-MISCHIEF-008 deferred=true (detector lives in host-level ~/.hermes/scripts/bunker-qa.sh; owner qa/bunker-qa harness; defer_review_by 2026-12-15); MISCHIEF-DF-76-R1 deferred=true (needs arm+revert on an ephemeral scratch host, sanction rails forbid it here; owner chaos/bunker plane; defer_review_by 2026-12-15); RELEASE-013 owner-gated NO-CUT with closed preconditions (blocked_reason: owner cut authorization not granted, product tree byte-identical to certified candidate); NEVER-DONE is a perpetual audit fixture, never complete; QA-MISCHIEF-CHAOS-4 status=blocked (lane target path defect).",
   "base": "origin/main",
   "base_sha": "fa9a44f",
+  "finished_at": "2026-12-02T00:20:00Z",
+  "outcome": "1 leg merged and closed with a passing verdict; 0 failed",
   "tasks": [
     {
       "task_id": "INT-CI-13",
@@ -16,8 +18,10 @@
       "brief": "/home/kara/.hermes/cache/scratch/intci13-brief-20261201T2255Z.md",
       "model": "glm-5.3-flash",
       "provider": "zai-glm",
-      "status": "prepared",
-      "commit": null
+      "status": "merged",
+      "commit": "c959292",
+      "worker_commit": "b273c05",
+      "notes": "First dispatch (hermes chat --query-file) died at session.create after 192s; second dispatch (-z) died with 'Gateway connection failed; no local fallback'. Lane re-probed RC=0 OK; third attempt via the proven -z form delivered b273c05. Served seat verified from session_model_usage: glm-5.3-flash / https://api.z.ai/api/coding/paas/v4. Focused -count=3 green in worktree (45.192s); merged-tree gate build=0 vet=0 test=0 at c959292; hosted CI run on c959292 completed/success."
     }
   ]
 }

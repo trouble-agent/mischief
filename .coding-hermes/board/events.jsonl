@@ -723,3 +723,4 @@
 {"id":638,"actor":"project-manager","created_at":null,"detail":"{\"worker_status\":\"complete\"}","event_type":"task_updated","marker":null,"task_id":"MISCHIEF-DF-082","tick":"mischief-pm-2026-12-01-17-20-34","timestamp":"2026-12-01T18:49:00Z"}
 {"id":639,"actor":"foreman","created_at":null,"detail":"{\"id\":\"INT-CI-13\",\"status\":\"pending\"}","event_type":"task_created","marker":null,"task_id":"INT-CI-13","tick":null,"timestamp":"2026-12-01T19:07:41Z"}
 {"id":640,"actor":"foreman","created_at":null,"detail":"{\"status\":\"in_progress\"}","event_type":"task_updated","marker":null,"task_id":"INT-CI-13","tick":null,"timestamp":"2026-12-01T23:20:07Z"}
+{"id":641,"actor":"foreman","created_at":null,"detail":"{\"status\":\"complete\",\"evidence_run_id\":\"d2129d80\"}","event_type":"task_completed","marker":null,"task_id":"INT-CI-13","tick":null,"timestamp":"2026-12-02T00:16:52Z"}
