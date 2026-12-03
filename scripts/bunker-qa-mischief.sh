@@ -53,5 +53,27 @@ fi
 export BUNKER_QA_INSTALL_CMD="${BUNKER_QA_INSTALL_CMD:-make bin && ./scripts/install-check.sh}"
 export QA_EXPECTED_ARTIFACT="${QA_EXPECTED_ARTIFACT:-mischief}"
 
+# ── ui-probe contract (QA-MISCHIEF-008) ────────────────────────────────────
+# The harness derives a go.mod repo's start command as `go run ./cmd/<module>`
+# — no subcommand — so `go run ./cmd/mischief` printed its usage banner and
+# exited 2; the ui-probe cell could only record "start command is not a
+# long-running server" and never exercised the documented serve daemon. These
+# knobs are inherited by the harness this script execs (it resets BIN, so
+# exporting BIN would not survive):
+#
+#   MISCHIEF_QA_SERVE=1      no-arg CLI runs `serve` (cmd/mischief/qa_serve.go;
+#                            unset keeps usage + exit 2, the operator surface)
+#   MISCHIEF_QA_RUN_DIR      isolated run dir — the probe never touches ~/.mischief
+#   MISCHIEFD_METRICS_ADDR   the daemon's only HTTP surface (Prometheus text)
+#   BUNKER_QA_UI_PORTS       the ports the harness probes
+#
+# The product surface is /metrics (text/plain) plus health.json as a FILE on
+# purpose, so an honest battery records the exact HTTP status observed on the
+# declared port instead of asserting an HTML page that does not exist.
+export MISCHIEF_QA_SERVE="${MISCHIEF_QA_SERVE:-1}"
+export MISCHIEF_QA_RUN_DIR="${MISCHIEF_QA_RUN_DIR:-$root/.mischief-qa-run}"
+export MISCHIEFD_METRICS_ADDR="${MISCHIEFD_METRICS_ADDR:-127.0.0.1:${MISCHIEF_QA_PORT:-7699}}"
+export BUNKER_QA_UI_PORTS="${BUNKER_QA_UI_PORTS:-${MISCHIEF_QA_PORT:-7699} 7661 9464}"
+
 echo "bunker-qa-mischief: harness=$qa install=[$BUNKER_QA_INSTALL_CMD] artifact=$QA_EXPECTED_ARTIFACT (repo $root)" >&2
 exec "$qa" "$@"

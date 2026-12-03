@@ -349,6 +349,27 @@ metrics surface is a separately bound listener exposing Prometheus text at
   including a systemd unit example and the full `mischiefd_*` metric-family
   table.
 
+### MISCHIEF_QA_SERVE / MISCHIEF_QA_RUN_DIR — QA battery contract (not read on the operator surface)
+
+- **Purpose:** arms the repo-declared QA contract the fleet QA battery needs
+  (QA-MISCHIEF-008). The battery derives a go.mod repo's start command from
+  its shape and runs `go run ./cmd/mischief` with NO subcommand, which is the
+  usage banner and exit 2 — so the ui-probe cell could only record "start
+  command is not a long-running server" and never exercised the documented
+  daemon. With `MISCHIEF_QA_SERVE=1`, a no-argument invocation routes to the
+  `serve` verb (`qaServeArgs`, `cmd/mischief/qa_serve.go`) against
+  `MISCHIEF_QA_RUN_DIR` (default `<cwd>/.mischief-qa-run`), so the probe starts
+  the real daemon with an isolated run dir and an HTTP surface to measure.
+- **Who sets it:** `scripts/bunker-qa-mischief.sh` — it exports both plus
+  `MISCHIEFD_METRICS_ADDR` and `BUNKER_QA_UI_PORTS` before it execs the
+  harness (the harness resets `BIN`, so exporting `BIN` would not survive).
+- **Default / absence:** unset — the operator surface is unchanged: `mischief`
+  with no arguments prints usage and exits 2. A real verb is never rewritten.
+- **Honest grading:** the product surface is `GET /metrics` (Prometheus text)
+  and `health.json` as a FILE, so the battery records the exact HTTP status it
+  observes on the declared port (`/` answers 404 text/plain, `/metrics` 200
+  text/plain) rather than asserting an HTML page that does not exist.
+
 ### MISCHIEFD_TEST_OWNER_CHILD_DIR — tests-only (not read by the shipped binary)
 
 - **Purpose:** makes the daemon package's TEST binary behave as a real daemon

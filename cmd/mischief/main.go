@@ -66,6 +66,18 @@ func main() {
 
 func run(args []string) int {
 	if len(args) == 0 {
+		// QA-MISCHIEF-008: the fleet QA battery derives its start command from
+		// the repo shape — for a go.mod repo with cmd/<module> it runs
+		// `go run ./cmd/mischief` with NO subcommand, so before this branch the
+		// probe only ever saw a usage banner and exit 2 and recorded "start
+		// command is not a long-running server", grading nothing about the
+		// documented daemon. scripts/bunker-qa-mischief.sh exports
+		// MISCHIEF_QA_SERVE=1 for exactly that child; with the variable unset
+		// the CLI keeps its unchanged usage/exit-2 behaviour.
+		if qaArgs, ok := qaServeArgs(nil, os.Getenv, os.Getwd); ok {
+			args = qaArgs
+			return cmdServe(args[1:])
+		}
 		usage(os.Stderr)
 		return 2
 	}
