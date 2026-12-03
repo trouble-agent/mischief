@@ -38,3 +38,6 @@ dagger.db-wal
 tools/__pycache__/
 __pycache__/
 doc3check_main
+
+# foreman tick delivery records — archived under .coding-hermes/audits/ticks/, never left at the repo root
+.tick-report-*.md
