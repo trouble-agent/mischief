@@ -1,0 +1,55 @@
+{
+  "tick_id": "mischief-foreman-2026-12-03-10-18-34",
+  "project": "mischief",
+  "created_utc": "2026-12-03T10:20:56Z",
+  "base_sha": "099120de782617ba924edbe61abc58a2e05a3af5",
+  "base_ref": "origin/main",
+  "worker_model": "glm-5.3-flash",
+  "worker_provider": "zai-glm",
+  "wave_budget": 12,
+  "legs": [
+    {
+      "task_id": "QA-MISCHIEF-008",
+      "kind": "worker",
+      "worktree": "/home/kara/worktrees/mischief-QA-MISCHIEF-008",
+      "branch": "wt/QA-MISCHIEF-008",
+      "brief": "/home/kara/.hermes/cache/scratch/mischief-tick-2026-12-03-10-18/brief-QA-MISCHIEF-008.md",
+      "state": "prepared",
+      "independent_of": ["MISCHIEF-OPS-003"]
+    },
+    {
+      "task_id": "MISCHIEF-OPS-003",
+      "kind": "worker",
+      "worktree": "/home/kara/worktrees/mischief-MISCHIEF-OPS-003",
+      "branch": "wt/MISCHIEF-OPS-003",
+      "brief": "/home/kara/.hermes/cache/scratch/mischief-tick-2026-12-03-10-18/brief-MISCHIEF-OPS-003.md",
+      "state": "prepared",
+      "independent_of": ["QA-MISCHIEF-008"]
+    }
+  ],
+  "rejected_candidates": [
+    {
+      "task_id": "RELEASE-013",
+      "priority": "P1",
+      "reason": "NO-CUT releng sweep row: arms 1 and 3 require a fresh JIT-agent bunker QA battery (ci-pass + chaos-resource cells) and candidate-bound GitReins/dogfood evidence; the cut itself is owner-gated and not authorized. Not a coding-worker row. Prior releng passes recorded NO-CUT and explicitly asked the lane to idle on an unchanged product-subtree hash instead of committing another bookkeeping pass."
+    },
+    {
+      "task_id": "MISCHIEF-DF-76-R1",
+      "priority": "P3",
+      "reason": "Acceptance criterion 1 requires arming a real fault against a live scratch target on a scratch/ephemeral host, explicitly never the scheduler host. Out of scope for a shared-host foreman tick; keep open for a scratch-host lane."
+    },
+    {
+      "task_id": "MISCHIEF-CHAOS-4",
+      "priority": "P3",
+      "reason": "status=blocked: the QA target path named by the row does not exist; blocked row is not dispatchable."
+    },
+    {
+      "task_id": "NEVER-DONE",
+      "priority": "P3",
+      "reason": "Perpetual audit fixture, never complete by design; it already produced MISCHIEF-OPS-003 (in this wave)."
+    }
+  ],
+  "canonical_residue": [
+    ".tick-report-2026-12-03.md (untracked; dispositioned by MISCHIEF-OPS-003 leg; foreman deletes the canonical copy after merge)"
+  ]
+}
