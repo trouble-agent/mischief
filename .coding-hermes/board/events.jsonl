@@ -731,3 +731,6 @@
 {"id":646,"actor":"foreman","created_at":null,"detail":"{\"id\":\"MISCHIEF-OPS-003\",\"status\":\"pending\"}","event_type":"task_created","marker":null,"task_id":"MISCHIEF-OPS-003","tick":null,"timestamp":"2026-12-03T04:13:55Z"}
 {"id":647,"actor":"foreman","created_at":null,"detail":"{\"status\":\"complete\",\"evidence_run_id\":\"f0ba5801\"}","event_type":"task_completed","marker":null,"task_id":"MISCHIEF-OPS-003","tick":null,"timestamp":"2026-12-03T10:42:05Z"}
 {"id":648,"actor":"foreman","created_at":null,"detail":"{\"status\":\"in_progress\"}","event_type":"task_updated","marker":null,"task_id":"QA-MISCHIEF-008","tick":null,"timestamp":"2026-12-03T10:43:17Z"}
+{"id":649,"actor":"foreman","created_at":null,"detail":"{\"status\":\"review\"}","event_type":"task_updated","marker":null,"task_id":"QA-MISCHIEF-008","tick":null,"timestamp":"2026-12-03T10:56:54Z"}
+{"id":650,"actor":"foreman","created_at":null,"detail":"{\"id\":\"QA-MISCHIEF-008-R1\",\"status\":\"pending\"}","event_type":"task_created","marker":null,"task_id":"QA-MISCHIEF-008-R1","tick":null,"timestamp":"2026-12-03T10:57:01Z"}
+{"id":651,"actor":"foreman","created_at":null,"detail":"{\"status\":\"pending\"}","event_type":"task_updated","marker":null,"task_id":"QA-MISCHIEF-008-R1","tick":null,"timestamp":"2026-12-03T10:57:05Z"}
