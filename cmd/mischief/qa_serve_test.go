@@ -88,6 +88,10 @@ func TestBunkerQAWrapperDeclaresServeContract(t *testing.T) {
 		"MISCHIEF_QA_RUN_DIR=",
 		"MISCHIEFD_METRICS_ADDR=",
 		"BUNKER_QA_UI_PORTS=",
+		// The port must be ALLOCATED, not assumed: a fixed default collides on
+		// a busy agent, and a metrics-bind refusal is deliberately non-fatal in
+		// the daemon, so a collision leaves a live process with no HTTP surface.
+		"mischief_qa_free_port",
 	} {
 		if !strings.Contains(text, want) {
 			t.Fatalf("%s does not export %q (QA-MISCHIEF-008 contract)", path, want)

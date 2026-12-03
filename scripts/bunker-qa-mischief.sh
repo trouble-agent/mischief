@@ -70,10 +70,31 @@ export QA_EXPECTED_ARTIFACT="${QA_EXPECTED_ARTIFACT:-mischief}"
 # The product surface is /metrics (text/plain) plus health.json as a FILE on
 # purpose, so an honest battery records the exact HTTP status observed on the
 # declared port instead of asserting an HTML page that does not exist.
+#
+# The port is ALLOCATED, never assumed: a fixed default collides on a busy
+# agent, and a metrics-bind refusal is deliberately non-fatal in the daemon
+# (containment must keep running), which would leave a live process with no
+# HTTP surface for the probe to grade. MISCHIEF_QA_PORT pins one explicitly.
+mischief_qa_free_port() {
+  local p
+  for p in $(seq "${1:-7670}" "${2:-7699}"); do
+    if ! (exec 3<>"/dev/tcp/127.0.0.1/$p") 2>/dev/null; then
+      printf '%s' "$p"
+      return 0
+    fi
+    exec 3<&- 2>/dev/null || true
+  done
+  return 1
+}
+
 export MISCHIEF_QA_SERVE="${MISCHIEF_QA_SERVE:-1}"
 export MISCHIEF_QA_RUN_DIR="${MISCHIEF_QA_RUN_DIR:-$root/.mischief-qa-run}"
-export MISCHIEFD_METRICS_ADDR="${MISCHIEFD_METRICS_ADDR:-127.0.0.1:${MISCHIEF_QA_PORT:-7699}}"
-export BUNKER_QA_UI_PORTS="${BUNKER_QA_UI_PORTS:-${MISCHIEF_QA_PORT:-7699} 7661 9464}"
+if [ -z "${MISCHIEF_QA_PORT:-}" ]; then
+  MISCHIEF_QA_PORT="$(mischief_qa_free_port 7670 7699 || true)"
+fi
+export MISCHIEF_QA_PORT="${MISCHIEF_QA_PORT:-7699}"
+export MISCHIEFD_METRICS_ADDR="${MISCHIEFD_METRICS_ADDR:-127.0.0.1:$MISCHIEF_QA_PORT}"
+export BUNKER_QA_UI_PORTS="${BUNKER_QA_UI_PORTS:-$MISCHIEF_QA_PORT 7661 9464}"
 
 echo "bunker-qa-mischief: harness=$qa install=[$BUNKER_QA_INSTALL_CMD] artifact=$QA_EXPECTED_ARTIFACT (repo $root)" >&2
 exec "$qa" "$@"
