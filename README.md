@@ -88,11 +88,26 @@ mkdir -p ~/.local/bin && install -m 0755 mischief ~/.local/bin/
 ```
 
 Then check the release binary. These are the supported immediate checks for a
-tarball-only install, including a fresh `$HOME`:
+tarball-only install, including a fresh `$HOME`. **Release boundary:** the
+`state: absent` + exit-1 contract described below is post-v0.1.0 (commit
+d51d65e; v0.1.1+). The published v0.1.0 asset
+(`mischief_v0.1.0_linux_amd64.tar.gz`, sha256
+`f07e790582e7d9fc8abaed3d9ffecf868439580a5d1c86ac60e184143b801a32`) instead
+prints a minted boot id, exits 0, and writes `.mischief/runs/default/boot.json`
+plus `reverter.jsonl` on a fresh host — observed directly against that asset:
+
+```
+$ HOME=<fresh> mischief status
+run_dir: <fresh>/.mischief/runs/default
+boot_id: 13ce1930d6d165d3
+holds: 0
+proofs: 0
+status_exit=0
+```
 
 ```sh
 mischief version   # mischief v0.1.0 (a release stamps the tag; `make bin` stamps the git sha)
-mischief status    # folds the run dir's journal: armed/stuck holds + TTL remaining, proofs; a terminal revert_failed hold (fault may still be live) reads as exit 1 + a counter (on a fresh host: `state: absent`, exit 1 — nothing written)
+mischief status    # folds the run dir's journal: armed/stuck holds + TTL remaining, proofs; a terminal revert_failed hold (fault may still be live) reads as exit 1 + a counter (on a fresh host with v0.1.1+: `state: absent`, exit 1 — nothing written; v0.1.0 mints a boot id and exits 0)
 ```
 
 `mischief doctor` is a checkout/catalog check, not a tarball-only install check.
@@ -105,8 +120,11 @@ mischief doctor
 mischief doctor --catalog-dir /path/to/mischief/catalog/faults
 ```
 
-On a clean box `mischief status` is the first command that reads state — and the
-state is not there yet. It prints exactly
+On a clean box with v0.1.1+ (commit d51d65e or later), `mischief status` is the
+first command that reads state — and the state is not there yet. It prints
+exactly
+
+<!-- ch:trace row=README-14 spec=README.md#install wave=none:foreman-direct test=docs-triple-gate doc=README.md prompt=~/.hermes/skills/coding-hermes/coding-hermes-readme/SKILL.md evidence=.coding-hermes/audits/mischief-readme-2026-12-03-10-35-14/audit-evidence.md witness=release:v0.1.0 verdict=none:open-finding commit=none:open memory=/project/mischief/readme-audit/2026-12-03-10-35-14-R2 -->
 
 ```
 run_dir: /home/you/.mischief/runs/default
@@ -117,7 +135,9 @@ and exits 1, having written nothing (no run dir, no boot id minted). That
 refusal is deliberate: an absent run dir is a **state, not a count** — minting
 a boot id over invented clean state would make a typo'd `--dir`
 indistinguishable from a verified-clean kill switch. `state: absent` + exit 1
-means *no run dir yet*, not a broken install.
+means *no run dir yet*, not a broken install. On the published v0.1.0 asset,
+this contract does not exist yet: as shown above, the same command mints a boot
+id, exits 0, and writes the run dir — see the release-boundary note in Option A.
 
 **Run an experiment end-to-end (plan).** From a checkout, `plan` is the
 zero-side-effects preview of an experiment: it resolves the target and every
