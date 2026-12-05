@@ -14,8 +14,10 @@
       "worktree": "/home/kara/worktrees/mischief-QA-MISCHIEF-008",
       "branch": "wt/QA-MISCHIEF-008",
       "brief": "/home/kara/.hermes/cache/scratch/mischief-tick-2026-12-03-10-18/brief-QA-MISCHIEF-008.md",
-      "state": "prepared",
-      "independent_of": ["MISCHIEF-OPS-003"]
+      "state": "superseded_foreman_direct",
+      "independent_of": [
+        "MISCHIEF-OPS-003"
+      ]
     },
     {
       "task_id": "MISCHIEF-OPS-003",
@@ -23,8 +25,10 @@
       "worktree": "/home/kara/worktrees/mischief-MISCHIEF-OPS-003",
       "branch": "wt/MISCHIEF-OPS-003",
       "brief": "/home/kara/.hermes/cache/scratch/mischief-tick-2026-12-03-10-18/brief-MISCHIEF-OPS-003.md",
-      "state": "prepared",
-      "independent_of": ["QA-MISCHIEF-008"]
+      "state": "superseded_foreman_direct",
+      "independent_of": [
+        "QA-MISCHIEF-008"
+      ]
     }
   ],
   "rejected_candidates": [
@@ -51,5 +55,9 @@
   ],
   "canonical_residue": [
     ".tick-report-2026-12-03.md (untracked; dispositioned by MISCHIEF-OPS-003 leg; foreman deletes the canonical copy after merge)"
-  ]
+  ],
+  "finished_at": "2026-12-05T15:45:00Z",
+  "closed_by": "mischief-foreman-2026-12-05-14-42-37 (retroactive close)",
+  "closeout_note": "Dangling manifest retired 2026-12-05: wave collapsed to foreman-direct in tick mischief-foreman-2026-12-03-11-25-49 (COS pre-review unavailable). Per-leg ancestry proof at retirement: MISCHIEF-OPS-003 complete, product commit 20d343a1 is on origin/main (closed by tick d7e50e6, verdict 2f41862 PASS); QA-MISCHIEF-008 leg landed to review by that tick and its residual closed via QA-MISCHIEF-008-R1 (86030192, named skip verdict 0c5cfb89). No worker ever launched from these prepared legs (worker front-ends refused session.create that day).",
+  "retired_at": "2026-12-05T15:45:00Z"
 }

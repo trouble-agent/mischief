@@ -14,8 +14,11 @@
       "worktree": "/home/kara/worktrees/mischief-DOC-046",
       "branch": "wt/DOC-046",
       "brief": "/home/kara/.hermes/cache/scratch/mischief-foreman-2026-12-05-14-42-37/DOC-046-brief.md",
-      "state": "prepared",
-      "independent_of": ["QA-MISCHIEF-011"]
+      "state": "complete",
+      "independent_of": [
+        "QA-MISCHIEF-011"
+      ],
+      "outcome": "merged+judged"
     },
     {
       "task_id": "QA-MISCHIEF-011",
@@ -23,8 +26,11 @@
       "worktree": "/home/kara/worktrees/mischief-QA-MISCHIEF-011",
       "branch": "wt/QA-MISCHIEF-011",
       "brief": "/home/kara/.hermes/cache/scratch/mischief-foreman-2026-12-05-14-42-37/QA-MISCHIEF-011-brief.md",
-      "state": "prepared",
-      "independent_of": ["DOC-046"]
+      "state": "complete",
+      "independent_of": [
+        "DOC-046"
+      ],
+      "outcome": "merged+judged"
     }
   ],
   "rejected_candidates": [
@@ -48,5 +54,8 @@
       "priority": "P3",
       "reason": "Blocked on scheduler.db mischief-chaos lane registrations (owner: scheduler/lane-config owner); blocked_reason re-probed live by PM 2026-11-29, still blocked."
     }
-  ]
+  ],
+  "finished_at": "2026-12-05T15:45:00Z",
+  "closed_by": "mischief-foreman-2026-12-05-14-42-37",
+  "outcome": "both legs landed: DOC-046 merge ef6de66 (worker b19f0ae, verdict fc9983d3 passed/degraded), QA-MISCHIEF-011 merge bc0ca20 (worker 0838d77, verdict f59b4ddc passed/degraded)"
 }
