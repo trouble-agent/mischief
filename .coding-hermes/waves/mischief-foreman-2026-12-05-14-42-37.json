@@ -1,0 +1,52 @@
+{
+  "tick_id": "mischief-foreman-2026-12-05-14-42-37",
+  "project": "mischief",
+  "created_utc": "2026-12-05T19:55:00Z",
+  "base_sha": "5d67565",
+  "base_ref": "origin/main",
+  "worker_model": "morph-kimik31",
+  "worker_provider": "morph",
+  "wave_budget": 12,
+  "legs": [
+    {
+      "task_id": "DOC-046",
+      "kind": "worker",
+      "worktree": "/home/kara/worktrees/mischief-DOC-046",
+      "branch": "wt/DOC-046",
+      "brief": "/home/kara/.hermes/cache/scratch/mischief-foreman-2026-12-05-14-42-37/DOC-046-brief.md",
+      "state": "prepared",
+      "independent_of": ["QA-MISCHIEF-011"]
+    },
+    {
+      "task_id": "QA-MISCHIEF-011",
+      "kind": "worker",
+      "worktree": "/home/kara/worktrees/mischief-QA-MISCHIEF-011",
+      "branch": "wt/QA-MISCHIEF-011",
+      "brief": "/home/kara/.hermes/cache/scratch/mischief-foreman-2026-12-05-14-42-37/QA-MISCHIEF-011-brief.md",
+      "state": "prepared",
+      "independent_of": ["DOC-046"]
+    }
+  ],
+  "rejected_candidates": [
+    {
+      "task_id": "RELEASE-013",
+      "priority": "P1",
+      "reason": "Owner-gated NO-CUT releng sweep row: v0.2.0 cut authorization still not granted (review 2026-12-08 per latest handoff); not a coding-worker row. Premise re-probed this tick: v0.2.0 tag absent, QA-MISCHIEF-002-R2 complete (commit 360f044), RELEASE-018 toolchain bump landed today as its precondition fix."
+    },
+    {
+      "task_id": "MISCHIEF-DF-76-R1",
+      "priority": "P3",
+      "reason": "Deferred row (defer_review_by 2026-12-15, owner: bunker/chaos plane owner; PM 2026-12-01 explicitly NOT un-deferred). Execution belongs to the ephemeral bunker plane satellite, not a foreman worktree worker."
+    },
+    {
+      "task_id": "QA-MISCHIEF-008",
+      "priority": "P3",
+      "reason": "Status review, parked to the bunker-qa harness owner (ui-probe classifier at ~/.hermes/scripts/bunker-qa.sh, review 2026-12-15); buildable unblock action names a harness-side knob, not mischief repo code."
+    },
+    {
+      "task_id": "QA-MISCHIEF-CHAOS-4",
+      "priority": "P3",
+      "reason": "Blocked on scheduler.db mischief-chaos lane registrations (owner: scheduler/lane-config owner); blocked_reason re-probed live by PM 2026-11-29, still blocked."
+    }
+  ]
+}
