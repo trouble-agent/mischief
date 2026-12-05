@@ -1,8 +1,8 @@
 package backend_net
 
 import (
-	"bytes"
 	"context"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"sync"
@@ -17,6 +17,64 @@ func bodyOf(n int) []byte {
 		b[i] = byte('a' + i%26)
 	}
 	return b
+}
+
+// newTestClient returns an HTTP client whose transport owns its connection
+// pool. The global http.DefaultTransport shares keep-alive connections
+// across every server of the process: under memory pressure or on a busy
+// host (shared port space) a stale idle connection can outlive the
+// httptest.Server it was opened against, and Server.Close then waits on a
+// connection that never goes idle. Disabling keep-alives pins each request
+// to its own connection, so Close has nothing left to wait for.
+func newTestClient() *http.Client {
+	return &http.Client{
+		Timeout: 30 * time.Second,
+		Transport: &http.Transport{
+			DisableKeepAlives: true,
+		},
+	}
+}
+
+// closeServer shuts the test server down with a bounded wait. httptest's
+// Server.Close blocks until every connection is closed; under memory
+// pressure that wait has no ceiling and the whole suite deadlocks. The
+// helper gives it 10 seconds, then force-closes the client connections and
+// reports if the graceful close never completed.
+func closeServer(t *testing.T, srv *httptest.Server) {
+	t.Helper()
+	done := make(chan struct{})
+	go func() {
+		srv.Close()
+		close(done)
+	}()
+	select {
+	case <-done:
+	case <-time.After(10 * time.Second):
+		srv.CloseClientConnections()
+		select {
+		case <-done:
+			t.Errorf("server close needed force-closing client connections (bounded shutdown tripped)")
+		case <-time.After(5 * time.Second):
+			t.Errorf("server close hung even after CloseClientConnections")
+		}
+	}
+}
+
+// getAndRead performs one GET through the proxy and reads the whole body
+// before closing it: an undrained body leaves the connection in an
+// ambiguous state that Server.Close can wait on forever.
+func getAndRead(t *testing.T, client *http.Client, url string) (*http.Response, []byte) {
+	t.Helper()
+	resp, err := client.Get(url)
+	if err != nil {
+		t.Fatalf("GET %s: %v", url, err)
+	}
+	body, err := io.ReadAll(resp.Body)
+	resp.Body.Close()
+	if err != nil {
+		t.Fatalf("read body %s: %v", url, err)
+	}
+	return resp, body
 }
 
 // handler wraps the proxy the way the production HTTP surface does: the
@@ -36,6 +94,7 @@ func handler(p *Proxy) http.Handler {
 // through the SAME proxy with no fault (counters move, response whole).
 func TestProxyFaultInjection(t *testing.T) {
 	t.Parallel()
+	client := newTestClient()
 	cases := []struct {
 		name        string
 		fault       ProxyFault
@@ -90,30 +149,22 @@ func TestProxyFaultInjection(t *testing.T) {
 		tc := tc
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
-			upstream := httptest.NewServer(handler(nil)) // placeholder replaced below
-			upstream.Close()
 			// The proxy itself is the served surface: one httptest server
 			// whose handler is the faulting proxy (loopback, ephemeral).
 			p := NewProxy("http://127.0.0.1:1") // upstream unreachable: the proxy owns the response shape
 			p.Arm(tc.fault)
 			srv := httptest.NewServer(handler(p))
-			defer srv.Close()
+			defer closeServer(t, srv)
 
 			start := time.Now()
-			resp, err := http.Get(srv.URL)
-			if err != nil {
-				t.Fatalf("GET through proxy: %v", err)
-			}
-			defer resp.Body.Close()
-			var got bytes.Buffer
-			_, _ = got.ReadFrom(resp.Body)
+			resp, got := getAndRead(t, client, srv.URL)
 			elapsed := time.Since(start)
 
 			if resp.StatusCode != tc.wantStatus {
 				t.Errorf("status: got %d, want %d", resp.StatusCode, tc.wantStatus)
 			}
-			if got.Len() != tc.wantBodyLen {
-				t.Errorf("body len: got %d, want %d", got.Len(), tc.wantBodyLen)
+			if len(got) != tc.wantBodyLen {
+				t.Errorf("body len: got %d, want %d", len(got), tc.wantBodyLen)
 			}
 			if tc.fault.Kind == FaultStall && elapsed < tc.fault.Delay {
 				t.Errorf("stall: response arrived in %s, fault delays %s — not landed", elapsed, tc.fault.Delay)
@@ -140,26 +191,19 @@ func TestProxyFaultInjection(t *testing.T) {
 // counter moves. Two runs never contaminate each other's fault.
 func TestProxyControlAfterFaultDisarm(t *testing.T) {
 	t.Parallel()
+	client := newTestClient()
 	p := NewProxy("http://127.0.0.1:1")
 	p.Arm(ProxyFault{Kind: FaultHTTP429})
 	srv := httptest.NewServer(handler(p))
-	defer srv.Close()
+	defer closeServer(t, srv)
 
-	resp, err := http.Get(srv.URL)
-	if err != nil {
-		t.Fatal(err)
-	}
-	resp.Body.Close()
+	resp, _ := getAndRead(t, client, srv.URL)
 	if resp.StatusCode != 429 {
 		t.Fatalf("faulted hit: got %d, want 429", resp.StatusCode)
 	}
 
 	p.Disarm()
-	resp2, err := http.Get(srv.URL)
-	if err != nil {
-		t.Fatal(err)
-	}
-	resp2.Body.Close()
+	resp2, _ := getAndRead(t, client, srv.URL)
 	if resp2.StatusCode != http.StatusOK {
 		t.Fatalf("control hit after disarm: got %d, want 200", resp2.StatusCode)
 	}
@@ -175,10 +219,11 @@ func TestProxyControlAfterFaultDisarm(t *testing.T) {
 // manufactures proof).
 func TestProxyConcurrentCounterIntegrity(t *testing.T) {
 	t.Parallel()
+	client := newTestClient()
 	p := NewProxy("http://127.0.0.1:1")
 	p.Arm(ProxyFault{Kind: FaultTruncate, TruncateTo: 10})
 	srv := httptest.NewServer(handler(p))
-	defer srv.Close()
+	defer closeServer(t, srv)
 
 	const n = 32
 	var wg sync.WaitGroup
@@ -186,11 +231,12 @@ func TestProxyConcurrentCounterIntegrity(t *testing.T) {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			resp, err := http.Get(srv.URL)
+			resp, err := client.Get(srv.URL)
 			if err != nil {
 				t.Errorf("concurrent GET: %v", err)
 				return
 			}
+			_, _ = io.Copy(io.Discard, resp.Body)
 			resp.Body.Close()
 		}()
 	}
