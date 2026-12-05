@@ -26,6 +26,18 @@ GitHub Release (DRAFT — a human reviews the archives, then publishes)
 so the ordinary gate battery runs on the tag's commit even if the release
 workflow is disabled; the release job itself is what packages and uploads.
 
+## v0.2.0 toolchain security blocker (RELEASE-018)
+
+The v0.2.0 archives MUST be built with Go 1.26.11 or newer. `go.mod` pins
+`toolchain go1.26.11`: GO-2026-6859 (`net/http`, fixed in 1.26.11) and
+GO-2026-6809 (`crypto/x509`, fixed in 1.26.10) are reachable from the
+published v0.1.0 tree. The release gate is
+`GOTOOLCHAIN=go1.26.11 govulncheck ./...` exiting 0 on the tagged commit.
+
+The already-published v0.1.0 archives were built with Go 1.24.13 and scan
+with 43 standard-library findings. Rebuilding or retracting that published
+surface is owner-gated; it is not changed by this blocker.
+
 ## The shim .so — decided path
 
 The shim is a **release artifact per architecture**, not a build-time
