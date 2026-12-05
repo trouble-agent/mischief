@@ -739,3 +739,4 @@
 {"id":654,"actor":"foreman","created_at":null,"detail":"{\"status\":\"complete\",\"evidence_run_id\":\"4d3cf8e2\"}","event_type":"task_completed","marker":null,"task_id":"README-14","tick":null,"timestamp":"2026-12-03T11:55:52Z"}
 {"id":655,"actor":"foreman","created_at":null,"detail":"{\"status\":\"complete\",\"evidence_run_id\":\"0c5cfb89\"}","event_type":"task_completed","marker":null,"task_id":"QA-MISCHIEF-008-R1","tick":null,"timestamp":"2026-12-03T11:57:31Z"}
 {"id":656,"actor":"foreman","created_at":null,"detail":"{\"id\":\"DOC-046\",\"status\":\"pending\"}","event_type":"task_created","marker":null,"task_id":"DOC-046","tick":null,"timestamp":"2026-12-04T00:49:56Z"}
+{"id":657,"actor":"foreman","created_at":null,"detail":"{\"id\":\"RELEASE-018\",\"status\":\"pending\"}","event_type":"task_created","marker":null,"task_id":"RELEASE-018","tick":null,"timestamp":"2026-12-05T05:18:55Z"}
