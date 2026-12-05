@@ -86,7 +86,13 @@ def render(md: str) -> str:
         # GFM table: a header row followed by a separator row
         if "|" in line and i + 1 < len(lines) and re.match(r"^\s*\|?[\s:|-]+\|[\s:|-]*$", lines[i + 1]):
             def cells(row):
-                return [c.strip() for c in row.strip().strip("|").split("|")]
+                # GFM: "\|" is an escaped pipe — it must not split the cell.
+                # Split on unescaped pipes only, then unescape each cell so the
+                # inline renderer sees a plain "|".
+                return [
+                    c.strip().replace("\\|", "|")
+                    for c in re.split(r"(?<!\\)\|", row.strip().strip("|"))
+                ]
             head = cells(line)
             i += 2
             body = []
