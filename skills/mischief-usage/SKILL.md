@@ -292,6 +292,7 @@ sudo ip netns del mc-probe-ns                      # revert proven
 
 ## Pitfalls
 
+- On every ops/audit tick, run `python3 tools/check_registry_drift.py` or `make registry-drift`; exit 2 means file a drift row after distinguishing drift from an input error.
 - The probe's landed-proof counter path is `/tmp/mc-fault-hits.<pid>` (constant in
   the shim source), not the working directory — the RESULTS.md layout suggests cwd.
 - Don't read `maturity: L1-only` on catalog rows as broken — it is the ladder state
