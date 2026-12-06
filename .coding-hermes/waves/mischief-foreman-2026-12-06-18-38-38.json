@@ -1,0 +1,20 @@
+{
+  "tick_id": "mischief-foreman-2026-12-06-18-38-38",
+  "wave_budget": 12,
+  "wave_size": 1,
+  "mode": "serial-singleton (total_ready=1)",
+  "worker_model": "morph-kimik31",
+  "worker_provider": "morph",
+  "legs": [
+    {
+      "task": "MISCHIEF-OPS-004",
+      "worktree": "/home/kara/worktrees/mischief-MISCHIEF-OPS-004",
+      "branch": "wt/MISCHIEF-OPS-004",
+      "base": "origin/main",
+      "base_sha": "9e4acc6",
+      "brief": "/home/kara/.hermes/cache/scratch/mischief-foreman-2026-12-06-18-38-38-MISCHIEF-OPS-004-brief.md",
+      "gitreins_task": "MISCHIEF-OPS-004",
+      "status": "dispatching"
+    }
+  ]
+}
