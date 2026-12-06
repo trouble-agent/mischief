@@ -1,0 +1,40 @@
+{
+  "tick_id": "mischief-foreman-2026-12-06-05-09-17",
+  "project": "mischief",
+  "composed_at": "2026-12-06T05:15:00Z",
+  "wave_budget": 12,
+  "workers": [
+    {
+      "task_id": "SANCTION-001",
+      "priority": "P2",
+      "title": "Stale empty sanction-marker residue at $HOME + doctor re-detect guard",
+      "worktree": "/home/kara/worktrees/mischief-SANCTION-001",
+      "branch": "wt/SANCTION-001",
+      "model": "morph-kimik31",
+      "provider": "morph",
+      "independent_of": ["RELEASE-013", "MISCHIEF-DF-76-R1"]
+    },
+    {
+      "task_id": "RELEASE-013",
+      "priority": "P1",
+      "title": "Release-readiness sweep pass: v0.2.0 proposal, gate recheck at current tip, NO-CUT posture",
+      "worktree": "/home/kara/worktrees/mischief-RELEASE-013",
+      "branch": "wt/RELEASE-013",
+      "model": "morph-kimik31",
+      "provider": "morph",
+      "independent_of": ["SANCTION-001", "MISCHIEF-DF-76-R1"]
+    },
+    {
+      "task_id": "MISCHIEF-DF-76-R1",
+      "priority": "P3",
+      "title": "Prove not_landed hold grade end to end on a scratch host",
+      "worktree": "/home/kara/worktrees/mischief-MISCHIEF-DF-76-R1",
+      "branch": "wt/MISCHIEF-DF-76-R1",
+      "model": "morph-kimik31",
+      "provider": "morph",
+      "independent_of": ["SANCTION-001", "RELEASE-013"]
+    }
+  ],
+  "merge_order": ["SANCTION-001", "RELEASE-013", "MISCHIEF-DF-76-R1"],
+  "notes": "All three rows have satisfied depends_on and no edges between them. Fixture row NEVER-DONE handled by foreman (foreman_note update at close)."
+}
