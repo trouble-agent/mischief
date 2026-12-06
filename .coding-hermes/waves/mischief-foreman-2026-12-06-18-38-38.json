@@ -14,7 +14,8 @@
       "base_sha": "9e4acc6",
       "brief": "/home/kara/.hermes/cache/scratch/mischief-foreman-2026-12-06-18-38-38-MISCHIEF-OPS-004-brief.md",
       "gitreins_task": "MISCHIEF-OPS-004",
-      "status": "dispatching"
+      "status": "recovered-completed",
+      "recovery": "tick mischief-foreman-2026-12-06-22-49-17: worker died post-implementation pre-commit; -z resume worker (morph-kimik31@morph, seat verified session_model_usage) committed d6711c2; merged cfa8259, full go gate green (2 reverter timing flakes solo-green on re-roll, zero-Go diff)"
     }
   ]
 }
