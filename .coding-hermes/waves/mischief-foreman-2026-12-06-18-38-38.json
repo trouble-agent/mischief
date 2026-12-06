@@ -1,5 +1,7 @@
 {
   "tick_id": "mischief-foreman-2026-12-06-18-38-38",
+  "finished_at": "2026-12-06T23:45:00Z",
+  "closure_note": "finished_at stamped by tick mischief-foreman-2026-12-06-23-39-05; wave recovered/closed by tick mischief-foreman-2026-12-06-22-49-17 (MISCHIEF-OPS-004 merged cfa8259, judge PASS, rows closed)",
   "wave_budget": 12,
   "wave_size": 1,
   "mode": "serial-singleton (total_ready=1)",
