@@ -7,6 +7,8 @@ package doctor
 
 import (
 	"bytes"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -215,5 +217,112 @@ func TestRailsSanctionFailPlainRefusalNoHint(t *testing.T) {
 	}
 	if strings.Contains(san.Detail, sanction.HomeMarkerSuggestion) {
 		t.Fatalf("plain refusal must not carry the placement hint: %s", san.Detail)
+	}
+}
+
+// TestRailsSanctionFailNamesHomeMarkerResidue (SANCTION-001, positive
+// arm): on an unsanctioned host whose $HOME carries a marker-shaped file,
+// the sanction row's finding NAMES the file's exact path — the re-detect
+// guard over the residue class the gate deliberately ignores (SPEC-13
+// probes /etc or the MISCHIEF_SANCTION_FILE override only). The render
+// carries the path too.
+//
+// ch:trace row=SANCTION-001 spec=docs/SPEC-PLAN.md (SPEC-13 marker contract) test=TestRailsSanctionFailNamesHomeMarkerResidue evidence=internal/doctor/rails_test.go witness=none:no-sanctioned-host-run-possible-in-worktree
+func TestRailsSanctionFailNamesHomeMarkerResidue(t *testing.T) {
+	restore := pinSanction(t, errSanctionRefusal)
+	defer restore()
+	restoreResidue := pinHomeResidue(t, "/home/agent/.mischief-sanction")
+	defer restoreResidue()
+	restoreLoad := pinLoad(t, railsReading{load1: 0.5, load5: 0.4, psi: 1})
+	defer restoreLoad()
+
+	rep := &Report{}
+	RunRailsSelfChecks(rep, railsCatalog(t))
+	san := rep.Rails[0]
+	if san.OK || san.Check != "sanction_marker" {
+		t.Fatalf("sanction row must FAIL and come first: %+v", san)
+	}
+	for _, want := range []string{"/home/agent/.mischief-sanction", "out-of-agent", "marker-shaped"} {
+		if !strings.Contains(san.Detail, want) {
+			t.Fatalf("residue finding must name %q: %s", want, san.Detail)
+		}
+	}
+	if out := Render(rep); !bytes.Contains(out, []byte("/home/agent/.mischief-sanction")) {
+		t.Fatalf("render drops the residue path:\n%s", out)
+	}
+}
+
+// TestRailsSanctionFailNoResidueFindingOnCleanHome (SANCTION-001, negative
+// arm): the SAME unsanctioned host with no marker-shaped file in $HOME
+// carries NO residue finding — the guard reports only what it actually
+// saw, never a generic nag.
+//
+// ch:trace row=SANCTION-001 spec=docs/SPEC-PLAN.md (SPEC-13 marker contract) test=TestRailsSanctionFailNoResidueFindingOnCleanHome evidence=internal/doctor/rails_test.go witness=none:no-sanctioned-host-run-possible-in-worktree
+func TestRailsSanctionFailNoResidueFindingOnCleanHome(t *testing.T) {
+	restore := pinSanction(t, errSanctionRefusal)
+	defer restore()
+	restoreResidue := pinHomeResidue(t)
+	defer restoreResidue()
+	restoreLoad := pinLoad(t, railsReading{load1: 0.5, load5: 0.4, psi: 1})
+	defer restoreLoad()
+
+	rep := &Report{}
+	RunRailsSelfChecks(rep, railsCatalog(t))
+	san := rep.Rails[0]
+	if san.OK || san.Check != "sanction_marker" {
+		t.Fatalf("sanction row must FAIL and come first: %+v", san)
+	}
+	for _, banned := range []string{"out-of-agent", "marker-shaped"} {
+		if strings.Contains(san.Detail, banned) {
+			t.Fatalf("clean home must carry no residue finding, got %q in: %s", banned, san.Detail)
+		}
+	}
+}
+
+// TestRailsSanctionedHostNoResidueFinding (SANCTION-001, admission
+// unchanged): a SANCTIONED host's sanction row stays OK and names no
+// residue even when the scan finds one — the guard rides the unsanctioned
+// FAIL arm only and never touches admission.
+//
+// ch:trace row=SANCTION-001 spec=docs/SPEC-PLAN.md (SPEC-13 marker contract) test=TestRailsSanctionedHostNoResidueFinding evidence=internal/doctor/rails_test.go witness=none:no-sanctioned-host-run-possible-in-worktree
+func TestRailsSanctionedHostNoResidueFinding(t *testing.T) {
+	restore := pinSanction(t, nil)
+	defer restore()
+	restoreResidue := pinHomeResidue(t, "/home/agent/.mischief-sanction")
+	defer restoreResidue()
+	restoreLoad := pinLoad(t, railsReading{load1: 0.5, load5: 0.4, psi: 1})
+	defer restoreLoad()
+
+	rep := &Report{}
+	RunRailsSelfChecks(rep, railsCatalog(t))
+	san := rep.Rails[0]
+	if !san.OK || san.Check != "sanction_marker" {
+		t.Fatalf("sanctioned host's sanction row must be OK: %+v", san)
+	}
+	if strings.Contains(san.Detail, "marker-shaped") {
+		t.Fatalf("sanctioned host must carry no residue finding: %s", san.Detail)
+	}
+}
+
+// TestDoctorSeamComposesSanctionScan (SANCTION-001): the doctor's
+// production seam resolves THROUGH sanction.HomeResidue's own seams —
+// injecting a t.TempDir home via sanction Options makes the doctor's
+// default seam report the exact path. This is the composition the CLI
+// runs on the real host, exercised without touching the real HOME.
+//
+// ch:trace row=SANCTION-001 spec=docs/SPEC-PLAN.md (SPEC-13 marker contract) test=TestDoctorSeamComposesSanctionScan evidence=internal/doctor/rails_test.go witness=none:no-sanctioned-host-run-possible-in-worktree
+func TestDoctorSeamComposesSanctionScan(t *testing.T) {
+	home := t.TempDir()
+	marker := filepath.Join(home, ".mischief-sanction")
+	if err := os.WriteFile(marker, nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	restoreResidue := pinHomeResidue(t, sanction.HomeResidue(sanction.Options{
+		HomeDir: func() (string, error) { return home, nil },
+	})...)
+	defer restoreResidue()
+	got := HomeResidue()
+	if len(got) != 1 || got[0] != marker {
+		t.Fatalf("doctor seam resolved %v, want exactly [%s]", got, marker)
 	}
 }
