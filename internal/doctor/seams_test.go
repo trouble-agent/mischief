@@ -48,6 +48,16 @@ func pinLoad(t *testing.T, r railsReading) func() {
 	return func() { ReadLoad = old }
 }
 
+// pinHomeResidue pins the HomeResidue seam to the given exact paths (none
+// = the clean-home negative arm) and returns the restore func. The paths
+// are fixture strings — the real HOME is never read.
+func pinHomeResidue(t *testing.T, paths ...string) func() {
+	t.Helper()
+	old := HomeResidue
+	HomeResidue = func() []string { return paths }
+	return func() { HomeResidue = old }
+}
+
 // osWriteFile is the test file writer (named so the fixtures helper stays
 // one indirection away from the ambient os use).
 func osWriteFile(path string, body []byte) error {

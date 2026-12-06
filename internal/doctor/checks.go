@@ -19,6 +19,14 @@ const (
 // live env, default marker path).
 var SanctionCheck = func() error { return sanction.Check(sanction.Options{}) }
 
+// HomeResidue is the out-of-agent marker residue scan seam (SANCTION-001):
+// package-level so tests pin both arms — a marker-shaped file present,
+// naming its exact path, and the clean-home negative control — without
+// touching the test process's real HOME. Production = sanction.HomeResidue
+// under its zero-value Options (real os.UserHomeDir, real os.Stat; the
+// injectable HomeDir/StatFile seams live in the sanction package).
+var HomeResidue = func() []string { return sanction.HomeResidue(sanction.Options{}) }
+
 // ReadLoad is the live /proc read seam: package-level so tests can point it
 // at a stub instead of the real box's numbers (the ambient-filesystem
 // discipline: a test never depends on, or perturbs, the live host's load).

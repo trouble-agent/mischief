@@ -136,7 +136,10 @@ func Run(dir string, reg catalog.CapabilityRegistry) (*Report, error) {
 //   - sanction_marker: the SPEC-13/MSF-020 fail-closed gate. Production
 //     resolution (zero-value Options: live hostname, live env, default
 //     marker path) — on the unsanctioned main host this row FAILS, and the
-//     failure is the report's most important line.
+//     failure is the report's most important line. On that FAIL the row
+//     also names any out-of-agent marker-shaped file found at $HOME
+//     (SANCTION-001): residue the gate deliberately ignores, but the
+//     operator should hear about.
 //   - load_gate: the live /proc reading (rails.ReadLoad) against the same
 //     thresholds mischief's own run path uses (load1 12, PSI io 50%).
 //   - scope_ladder: every descriptor's declared tier parses and sits inside
@@ -166,6 +169,17 @@ func RunRailsSelfChecks(rep *Report, cat *catalog.Catalog) {
 				"; the marker's directory %q is not writable on this host — the sanctioned-run recipe for an L1 container is a reason-bearing marker at %s plus %s=%s pointing at it",
 				filepath.Dir(sd.Inspect.MarkerPath), sanction.HomeMarkerSuggestion, sanction.EnvSanctionFile,
 				"$HOME/mischief-sanction")
+		}
+		// Out-of-agent marker residue (SANCTION-001): a marker-shaped
+		// file in $HOME explains a refusal the operator may believe
+		// they already satisfied — the gate never probes $HOME, so the
+		// file sanctions nothing, and an EMPTY one is itself the refusal
+		// (SPEC-13). The finding names the file's exact path; it rides
+		// the FAIL row only and never changes the refusal itself.
+		for _, p := range HomeResidue() {
+			detail += fmt.Sprintf(
+				"; out-of-agent marker-shaped file present at %q — a marker there is NOT a sanction (the gate probes only %s, or the %s override) and an empty marker is itself a refusal; delete the stale file or provision the reason-bearing marker at the path the gate probes",
+				p, sanction.DefaultMarkerPath, sanction.EnvSanctionFile)
 		}
 		rep.Rails = append(rep.Rails, RailsRow{Check: "sanction_marker", OK: false, Detail: detail})
 	} else {

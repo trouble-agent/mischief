@@ -94,6 +94,19 @@ const DefaultMarkerPath = "/etc/mischief-sanction"
 // gate's real default so the fail-closed semantics never move.
 const HomeMarkerSuggestion = "$HOME/mischief-sanction"
 
+// HomeMarkerNames are the marker-shaped file names out-of-agent residue
+// takes in $HOME — the sanctioned-run recipe's file name and its dotfile
+// twin (SANCTION-001: hand-made or half-remembered provisioning tends to
+// arrive as ~/.mischief-sanction, the recipe as ~/mischief-sanction).
+// NEITHER name at $HOME is a sanction input: the gate probes the resolved
+// marker path (DefaultMarkerPath, or the EnvSanctionFile override) ONLY,
+// so a marker-shaped file found at $HOME sanctions nothing — stale residue
+// at best, and an EMPTY one is itself the refusal an operator may have
+// already "fixed" in their own mind. HomeResidue surfaces the paths for
+// the doctor's rails finding; the admission gate deliberately stays blind
+// to them (SPEC-13's input set does not grow).
+var HomeMarkerNames = []string{".mischief-sanction", "mischief-sanction"}
+
 // Options carries the check's inputs; the zero value checks the real host
 // (os.LookupEnv, os.Hostname, one marker read). Tests inject the seams —
 // the package never mutates the process environment to stage a scenario.
@@ -109,6 +122,14 @@ type Options struct {
 	// "the marker did not probe" — unreadable counts as absent (fail
 	// closed), with the probe failure named in the refusal text.
 	MarkerRead func(path string) (string, error)
+	// HomeDir resolves the home directory the out-of-agent residue scan
+	// (HomeResidue) looks in; nil uses os.UserHomeDir. Injected so tests
+	// point the scan at a t.TempDir and never at the test process's real
+	// HOME.
+	HomeDir func() (string, error)
+	// StatFile probes whether a path exists; nil uses os.Stat. An error
+	// is "not there" — the residue scan reports only what it can see.
+	StatFile func(path string) error
 }
 
 // Inspect is the check's evidence: what the host carries, in the order the
@@ -161,6 +182,37 @@ func InspectWith(opts Options) Inspect {
 		reason = parseReasonLine(body)
 	}
 	return Inspect{EnvSanctioned: envSanctioned, MarkerPath: path, MarkerFound: found, Reason: reason}
+}
+
+// HomeResidue reports the out-of-agent marker-shaped files PRESENT in the
+// user's home directory — exact absolute paths, in HomeMarkerNames' fixed
+// order — so a diagnostic can name residue the admission gate deliberately
+// ignores (SANCTION-001: the gate probes the resolved marker path only; a
+// marker at $HOME sanctions nothing, and an EMPTY one is itself the refusal
+// per SPEC-13, never an admission). Read-only: one existence probe per
+// name, no content reads, no writes — the check's writes-nothing property
+// extends to this scan. When the home directory cannot be resolved, or a
+// name's probe fails, that name is silently skipped: the scan is
+// diagnostic evidence and must never fail an admission that does not
+// depend on it.
+func HomeResidue(opts ...Options) []string {
+	o := Options{}
+	if len(opts) > 0 {
+		o = opts[0]
+	}
+	home, err := o.homeDir()()
+	if err != nil || home == "" {
+		return nil
+	}
+	stat := o.statFile()
+	var found []string
+	for _, name := range HomeMarkerNames {
+		p := filepath.Join(home, name)
+		if stat(p) == nil {
+			found = append(found, p)
+		}
+	}
+	return found
 }
 
 // Details wraps a sanction refusal with the placement evidence the check
@@ -330,6 +382,23 @@ func (o Options) markerRead() func(string) (string, error) {
 	return func(path string) (string, error) {
 		b, err := os.ReadFile(path)
 		return string(b), err
+	}
+}
+
+func (o Options) homeDir() func() (string, error) {
+	if o.HomeDir != nil {
+		return o.HomeDir
+	}
+	return os.UserHomeDir
+}
+
+func (o Options) statFile() func(path string) error {
+	if o.StatFile != nil {
+		return o.StatFile
+	}
+	return func(path string) error {
+		_, err := os.Stat(path)
+		return err
 	}
 }
 
