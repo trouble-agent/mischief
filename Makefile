@@ -16,7 +16,7 @@ BIN := bin/mischief
 # release-dry` is the config-only check (no build).
 DIST := dist/release
 
-.PHONY: bin test vet build clean shim dist tags release-dry row-drift docs-check \
+.PHONY: bin test vet build clean shim dist tags release-dry row-drift registry-drift docs-check \
         toolchain-check artifact-check
 
 # bin (MISCHIEF-DF-69): the documented fresh-machine build. scripts/build-bin.sh
@@ -58,6 +58,10 @@ test:
 # exempt (dated history may record a row as open at the time of the run).
 row-drift:
 	python3 tools/check_row_drift.py
+
+# registry-drift: compare active registry tasks with terminal board rows.
+registry-drift:
+	python3 tools/check_registry_drift.py
 
 # docs-check: bounded, read-only documentation freshness gate. It checks the
 # generated HTML twins and current-status references without modifying files,
