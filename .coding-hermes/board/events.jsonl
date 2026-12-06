@@ -748,3 +748,5 @@
 {"id":663,"actor":"foreman","created_at":null,"detail":"{\"id\":\"SANCTION-001\",\"status\":\"pending\"}","event_type":"task_created","marker":null,"task_id":"SANCTION-001","tick":null,"timestamp":"2026-12-05T17:50:30Z"}
 {"id":664,"actor":"foreman","created_at":null,"detail":"{\"status\":\"complete\",\"evidence_run_id\":\"6ed2621e\"}","event_type":"task_completed","marker":null,"task_id":"SANCTION-001","tick":null,"timestamp":"2026-12-06T06:21:18Z"}
 {"id":665,"actor":"foreman","created_at":null,"detail":"{\"status\":\"complete\",\"evidence_run_id\":\"80430f74\"}","event_type":"task_completed","marker":null,"task_id":"MISCHIEF-DF-76-R1","tick":null,"timestamp":"2026-12-06T06:21:18Z"}
+{"id":666,"actor":"foreman","created_at":null,"detail":"{\"status\":\"complete\",\"evidence_run_id\":\"c739f037\"}","event_type":"task_completed","marker":null,"task_id":"SANCTION-001","tick":null,"timestamp":"2026-12-06T06:58:45Z"}
+{"id":667,"actor":"foreman","created_at":null,"detail":"{\"status\":\"complete\",\"evidence_run_id\":\"7c58a8c6\"}","event_type":"task_completed","marker":null,"task_id":"MISCHIEF-DF-76-R1","tick":null,"timestamp":"2026-12-06T06:58:45Z"}
