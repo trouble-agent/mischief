@@ -16,7 +16,7 @@
       "base_sha": "04150be",
       "brief": "/home/kara/.hermes/cache/scratch/mischief-tick-20261207-1748/mischief-foreman-2026-12-07-17-17-48-MISCHIEF-OPS-007-brief.md",
       "gitreins_task": "MISCHIEF-OPS-007",
-      "status": "dispatched"
+      "status": "review-closed 2026-12-07T18:00Z: worker commit ae5d9c0 merged (e446b74), foreman CI wiring 234b13b, graded tip 234b13b clean. Three judge verdicts (00267691 e3f455c; 45dbad70/de4bf093 234b13b) each proved the criterion band PASS (mutation control failures=5 vs pre-fix 8e07753; CI wiring verified) with overall FAIL via fix-verification resolution artifacts + a hypothetical future-field path; retry cap spent. Row closed review (guard PASS, ci GREEN) per judge-and-gate-recovery unobtainable-arm recipe; residual MISCHIEF-OPS-007-R1 filed. Worker seat: morph 2 calls then silent fallback to hf:zai-org/GLM-5.3-Flash@synthetic, disclosed. gitreins lifecycle OPEN by design."
     },
     {
       "task": "RELEASE-013-DOGFOOD",
@@ -26,7 +26,9 @@
       "base_sha": "04150be",
       "brief": "/home/kara/.hermes/cache/scratch/mischief-tick-20261207-1748/mischief-foreman-2026-12-07-17-17-48-RELEASE-013-DOGFOOD-brief.md",
       "gitreins_task": "RELEASE-013-DOGFOOD",
-      "status": "dispatched"
+      "status": "review-closed 2026-12-07T18:02Z: worker commit 1086b77 merged (e3f455c), graded tip 234b13b clean. Judge 45dbad70 proved the doc truthful (byte-identical reproduction, 49-path delta reconciled at named base 04150be, zero sanction artifacts, vet/gen-docs/focused tests ok) with overall FAIL via judge-echo + the bunker-plane-only sanctioned live-run arm; row closed review (guard PASS, ci GREEN), residual RELEASE-013-DOGFOOD-R1 filed. Worker seat: dispatched via -z after chat session.create refusal; served hf:zai-org/GLM-5.3-Flash@synthetic from first call (no morph row), disclosed. gitreins lifecycle OPEN by design."
     }
-  ]
+  ],
+  "finished_at": "2026-12-07T18:02Z",
+  "board_close_commits": ["bbdc4d3", "44286ee"]
 }
