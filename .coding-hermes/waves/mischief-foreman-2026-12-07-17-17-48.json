@@ -1,0 +1,32 @@
+{
+  "tick_id": "mischief-foreman-2026-12-07-17-17-48",
+  "wave_budget": 12,
+  "wave_size": 2,
+  "mode": "wave-2 (total_ready=2: MISCHIEF-OPS-007 pending+no-deps premise-confirmed at 04150be; RELEASE-013-DOGFOOD new row split from RELEASE-013 remainder; QA-MISCHIEF-008=review, QA-MISCHIEF-CHAOS-4=blocked owner-decision, RELEASE-013=owner-gated NO-CUT hold, NEVER-DONE=standing fixture)",
+  "worker_model": "morph-kimik31",
+  "worker_provider": "morph",
+  "plan_review": "mechanical-exempt for both legs (foreman skill step 0.5): MISCHIEF-OPS-007 is extract-only checker coverage with explicit ACs (same class as MISCHIEF-OPS-005/006 mechanical-exempt rulings); RELEASE-013-DOGFOOD is a dated dogfood doc drop (same class as prior docs/dogfood drops, read-only-context rule). No design surface, no cross-system change.",
+  "cos_plane": "boardctl direction not re-run this tick: 2 ready rows derived from board census + premise probes at 04150be; standing rows unchanged since previous tick's 16:08Z direction read",
+  "legs": [
+    {
+      "task": "MISCHIEF-OPS-007",
+      "worktree": "/home/kara/worktrees/mischief-MISCHIEF-OPS-007",
+      "branch": "wt/MISCHIEF-OPS-007",
+      "base": "origin/main",
+      "base_sha": "04150be",
+      "brief": "/home/kara/.hermes/cache/scratch/mischief-tick-20261207-1748/mischief-foreman-2026-12-07-17-17-48-MISCHIEF-OPS-007-brief.md",
+      "gitreins_task": "MISCHIEF-OPS-007",
+      "status": "dispatched"
+    },
+    {
+      "task": "RELEASE-013-DOGFOOD",
+      "worktree": "/home/kara/worktrees/mischief-RELEASE-013-DOGFOOD",
+      "branch": "wt/RELEASE-013-DOGFOOD",
+      "base": "origin/main",
+      "base_sha": "04150be",
+      "brief": "/home/kara/.hermes/cache/scratch/mischief-tick-20261207-1748/mischief-foreman-2026-12-07-17-17-48-RELEASE-013-DOGFOOD-brief.md",
+      "gitreins_task": "RELEASE-013-DOGFOOD",
+      "status": "dispatched"
+    }
+  ]
+}
