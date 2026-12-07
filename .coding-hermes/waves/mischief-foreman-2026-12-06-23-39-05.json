@@ -16,7 +16,7 @@
       "base_sha": "b8707b6",
       "brief": "/home/kara/.hermes/cache/scratch/mf-20261206-2339/mischief-foreman-2026-12-06-23-39-05-MISCHIEF-OPS-005-brief.md",
       "gitreins_task": "MISCHIEF-OPS-005",
-      "status": "prepared"
+      "status": "recovered-by mischief-foreman-2026-12-07-06-06-15 (worker blocked pre-commit on a real premise defect: gitignored .gitreins/tasks.yaml absent in fresh checkouts makes the census exit 2; recovery worker finishes census tolerance + commits)"
     }
   ]
 }

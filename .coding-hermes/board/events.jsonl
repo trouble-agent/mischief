@@ -757,3 +757,4 @@
 {"id":672,"actor":"foreman","created_at":null,"detail":"{\"id\":\"MISCHIEF-OPS-005\",\"status\":\"pending\"}","event_type":"task_created","marker":null,"task_id":"MISCHIEF-OPS-005","tick":null,"timestamp":"2026-12-06T23:18:20Z"}
 {"id":673,"actor":"foreman","created_at":null,"detail":"{\"status\":\"complete\",\"evidence_run_id\":\"ccf12be6\"}","event_type":"task_completed","marker":null,"task_id":"MISCHIEF-OPS-004","tick":null,"timestamp":"2026-12-06T23:24:46Z"}
 {"id":674,"actor":"foreman","created_at":null,"detail":"{\"status\":\"in_progress\"}","event_type":"task_updated","marker":null,"task_id":"MISCHIEF-OPS-005","tick":null,"timestamp":"2026-12-06T23:47:39Z"}
+{"id":675,"actor":"foreman","created_at":null,"detail":"{\"status\":\"complete\",\"evidence_run_id\":\"ccf00cb1\"}","event_type":"task_completed","marker":null,"task_id":"MISCHIEF-OPS-005","tick":null,"timestamp":"2026-12-07T06:23:07Z"}

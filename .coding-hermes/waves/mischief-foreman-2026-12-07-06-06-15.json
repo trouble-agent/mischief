@@ -1,0 +1,26 @@
+{
+  "tick_id": "mischief-foreman-2026-12-07-06-06-15",
+  "wave_budget": 12,
+  "wave_size": 1,
+  "mode": "serial-singleton recovery (total_ready=1; RELEASE-013 owner-gated deferred, QA-MISCHIEF-CHAOS-4 blocked, NEVER-DONE fixture)",
+  "worker_model": "morph-kimik31",
+  "worker_provider": "morph",
+  "plan_review": "mechanical-exempt carried from tick mischief-foreman-2026-12-06-23-39-05 (trivial CI wiring) + minimal census-tolerance amendment the prior worker's blocked report proved necessary",
+  "recovery_of": "mischief-foreman-2026-12-06-23-39-05",
+  "legs": [
+    {
+      "task": "MISCHIEF-OPS-005",
+      "worktree": "/home/kara/worktrees/mischief-MISCHIEF-OPS-005",
+      "branch": "wt/MISCHIEF-OPS-005",
+      "base": "origin/main",
+      "base_sha": "b8707b6",
+      "brief": "/home/kara/.hermes/cache/scratch/mf-20261207-0611/MISCHIEF-OPS-005-recovery-brief.md",
+      "gitreins_task": "MISCHIEF-OPS-005 (already in_progress, created 2026-12-06T23:41:54 by prior tick; NOT re-created)",
+      "worker_pid": 2592118,
+      "worker_handle": "proc_0e615f59993d",
+      "worker_log": "/home/kara/.hermes/cache/scratch/mf-20261207-0611/worker-recovery-OPS005.log",
+      "pre_existing_diff": ".github/workflows/ci.yml (+3, written by the 23-39-05 worker before it blocked on the absent-registry census failure)",
+      "status": "dispatched"
+    }
+  ]
+}
