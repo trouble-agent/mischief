@@ -1,0 +1,20 @@
+{
+  "tick_id": "mischief-foreman-2026-12-07-09-13-05",
+  "wave_budget": 12,
+  "wave_size": 0,
+  "mode": "foreman-direct release-readiness sweep (serial; 2 pending rows = NEVER-DONE fixture + RELEASE-013 owner-gated deferred; no dispatchable implementation rows, wave not composed)",
+  "worker_model": "morph-kimik31",
+  "worker_provider": "morph",
+  "worker_seat_used": false,
+  "plan_review": "N/A - no worker dispatched (foreman-direct verification/sweep per coding-hermes-foreman-mischief releng procedure)",
+  "recovery_of": null,
+  "legs": [],
+  "picked_row": "RELEASE-013 (pending, deferred owner-gated cut; sweep obligation continues while product subtree moved since the prior certified candidate fb3683a)",
+  "foreman_direct_outputs": [
+    ".coding-hermes/audits/release/mischief-releng-2026-12-07-09-13-05-final.md",
+    "board rows: RELEASE-013 pass note + detail refresh; MISCHIEF-OPS-006 filed; NEVER-DONE audit note",
+    "gitreins: standalone judge (task created + started this tick; row stays pending by design)"
+  ],
+  "canonical_residue_preserved": [],
+  "status": "dispatched-none-sweep-executed"
+}
