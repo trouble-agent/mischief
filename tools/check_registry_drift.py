@@ -48,6 +48,9 @@ def main():
     parser.add_argument("--board", type=Path, default=BOARD)
     args = parser.parse_args()
     try:
+        if not args.registry.exists():
+            print("registry census: registry absent (untracked .gitreins); nothing to compare")
+            return 0
         tasks = load_registry(args.registry)
         statuses = load_board(args.board)
     except (OSError, UnicodeError, ValueError, yaml.YAMLError) as exc:

@@ -53,10 +53,15 @@ class RegistryDriftTests(unittest.TestCase):
         self.assertNotIn("DRIFT: B", result.stdout)
 
     def test_unreadable_and_malformed_inputs_fail_closed(self):
+        # An absent registry is now tolerated (rc=0) — see
+        # test_absent_registry_is_not_drift. An unreadable one is still an
+        # error: make the registry path hold a directory so the open fails.
         self.registry.unlink()
+        self.registry.mkdir()
         result = self.run_census()
         self.assertEqual(result.returncode, 2)
         self.assertIn("ERROR", result.stderr)
+        self.registry.rmdir()
         self.registry.write_text("tasks: [\n")
         result = self.run_census()
         self.assertEqual(result.returncode, 2)
@@ -66,6 +71,15 @@ class RegistryDriftTests(unittest.TestCase):
         result = self.run_census()
         self.assertEqual(result.returncode, 2)
         self.assertIn("ERROR", result.stderr)
+
+    def test_absent_registry_is_not_drift(self):
+        self.registry.unlink()
+        result = self.run_census()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn(
+            "registry census: registry absent (untracked .gitreins); nothing to compare",
+            result.stdout,
+        )
 
 
 if __name__ == "__main__":
