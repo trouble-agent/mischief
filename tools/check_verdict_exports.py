@@ -25,6 +25,26 @@ EXPORTS = REPO / ".coding-hermes" / "audits" / "gitreins"
 RELEASE_ROW = "RELEASE-013"
 
 
+def _citation_text(value, *, json_encoded=False):
+    """Yield citation-bearing strings from any JSON value shape."""
+    if isinstance(value, str):
+        if not json_encoded:
+            yield value
+            return
+        try:
+            parsed = json.loads(value)
+        except json.JSONDecodeError:
+            yield value
+        else:
+            yield from _citation_text(parsed)
+    elif isinstance(value, dict):
+        for nested in value.values():
+            yield from _citation_text(nested)
+    elif isinstance(value, list):
+        for nested in value:
+            yield from _citation_text(nested)
+
+
 def release_row_blob():
     blob_parts = []
     with BOARD.open(encoding="utf-8") as fh:
@@ -36,16 +56,9 @@ def release_row_blob():
                 continue
             blob_parts.append(f"line {number} keys={sorted(row)}")
             for field in ("detail", "foreman_note", "reasoning"):
-                value = row.get(field)
-                if isinstance(value, str) and not field == "detail":
-                    blob_parts.append(value)
-                elif isinstance(value, str):  # detail: JSON-encoded string
-                    try:
-                        parsed = json.loads(value)
-                    except json.JSONDecodeError:
-                        blob_parts.append(value)
-                    else:
-                        blob_parts.append(json.dumps(parsed))
+                blob_parts.extend(
+                    _citation_text(row.get(field), json_encoded=field == "detail")
+                )
     if not blob_parts:
         raise SystemExit(f"check_verdict_exports: {RELEASE_ROW} not found in {BOARD}")
     return "\n".join(blob_parts)
