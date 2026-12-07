@@ -1,0 +1,22 @@
+{
+  "tick_id": "mischief-foreman-2026-12-07-15-58-34",
+  "wave_budget": 12,
+  "wave_size": 1,
+  "mode": "serial-singleton (total_ready=1: MISCHIEF-OPS-006 pending+no-deps; QA-MISCHIEF-008=review, QA-MISCHIEF-CHAOS-4=blocked owner-decision, RELEASE-013=standing releng sweep NO-CUT hold, NEVER-DONE=standing fixture)",
+  "worker_model": "morph-kimik31",
+  "worker_provider": "morph",
+  "plan_review": "mechanical-exempt (script + checker + CI wiring, same class as MISCHIEF-OPS-005's mechanical-exempt ruling; no design surface)",
+  "cos_plane": "boardctl direction 2026-12-07T16:08Z: 0 open initiatives; ready now 1, wave projection [1]",
+  "legs": [
+    {
+      "task": "MISCHIEF-OPS-006",
+      "worktree": "/home/kara/worktrees/mischief-MISCHIEF-OPS-006",
+      "branch": "wt/MISCHIEF-OPS-006",
+      "base": "origin/main",
+      "base_sha": "cba9d07",
+      "brief": "/home/kara/.hermes/cache/scratch/mf-20261207-1558/mischief-foreman-2026-12-07-15-58-34-MISCHIEF-OPS-006-brief.md",
+      "gitreins_task": "MISCHIEF-OPS-006",
+      "status": "dispatched 2026-12-07T16:08Z"
+    }
+  ]
+}
