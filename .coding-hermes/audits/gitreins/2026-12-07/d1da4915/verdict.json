@@ -1,0 +1,413 @@
+{
+  "task_id": "RELEASE-013",
+  "task_title": "Release-readiness sweep pass 2026-12-07 (foreman tick mischief-foreman-2026-12-07-09-13-05)",
+  "task_criteria": [
+    "A release-readiness sweep artifact for this tick exists under .coding-hermes/audits/release/ naming the decision (NO-CUT expected while owner cut authorization is not granted), the measured candidate tip f0136d7, the product delta since the prior certified candidate fb3683a, the semver census (v0.1.0..tip, minor proposal v0.2.0), the tag-collision probe, exact-head CI evidence, and the open-gate rows; the board row RELEASE-013 on the committed tree carries the pass note; no release mutation (no new tag, no gh release create, no artifact publication) occurred."
+  ],
+  "passed": true,
+  "worktree": "<HOME>/mischief",
+  "branch": "main",
+  "commit": "684ff04a9dd06cbc05d334fdfbc0b6c927159a24",
+  "pass_class": "judged",
+  "tier2_skipped": false,
+  "working_tree_content_fingerprint": "e19b77f78545ff5d6619a0dbedcd083cdfd8bf36c95ef3dca17c42a6442628d0",
+  "working_tree_dirty_path_count": 0,
+  "items": [
+    {
+      "criterion": "A release-readiness sweep artifact for this tick exists under .coding-hermes/audits/release/ naming the decision (NO-CUT expected while owner cut authorization is not granted), the measured candidate tip f0136d7, the product delta since the prior certified candidate fb3683a, the semver census (v0.1.0..tip, minor proposal v0.2.0), the tag-collision probe, exact-head CI evidence, and the open-gate rows; the board row RELEASE-013 on the committed tree carries the pass note; no release mutation (no new tag, no gh release create, no artifact publication) occurred.",
+      "status": "PASS",
+      "detail": "Artifact .coding-hermes/audits/release/mischief-releng-2026-12-07-09-13-05-final.md exists (68 lines, committed in HEAD 684ff04) and names every required element: '## DECISION: NO-CUT. Proposal: v0.2.0' + 'Owner cut authorization is still NOT granted'; measured candidate tip f0136d70ab01d8b4... (Anchors); prior certified candidate fb3683ad8fbf... with an 11-path product delta \u2014 independently re-measured `git diff --name-only fb3683a..f0136d7 -- . ':!.coding-hermes'` = exactly those 11 paths; census 774 non-merge/feat 1/fix 26/BREAKING 0 -> minor v0.2.0 \u2014 re-measured `git log --no-merges v0.1.0..f0136d7` = 774, feat=1, fix=26 subjects, BREAKING CHANGE footers=0 (matches); tag-collision probe (ls-remote v0.2.0 = 0 refs) \u2014 re-ran `git ls-remote --tags origin`: only v0.1.0 exists; exact-head CI run 47764144113 \u2014 re-verified `gh run view 47764144113` -> {\"conclusion\":\"success\",\"headSha\":\"f0136d70ab01d8b48b98a8ccf7e8f42588ab5f4d\"}; open-gate rows named (QA-MISCHIEF-008 review, QA-MISCHIEF-CHAOS-4 blocked, 49-path dogfood debt, MISCHIEF-OPS-006). Board row: tasks.jsonl RELEASE-013 status=pending (gate row), commit_hash=null per SCHED-GAP-1657 guard, foreman_note carries the full pass-13 note (NO-CUT v0.2.0, candidate f0136d7, 11 paths since fb3683a, census, CI run id, artifact path) committed in 684ff04; events.jsonl line 761 audit event for RELEASE-013 at tick mischief-foreman-2026-12-07-09-13-05. No release mutation: `git tag -l` = only v0.1.0; `git ls-remote --tags origin` = only v0.1.0; `gh release list` = only v0.1.0 Latest (2026-10-07, predates tick); `git grep 'gh release create' -- ':!.coding-hermes'` = no hits; last 3 commits touch nothing outside .coding-hermes/ (name-only filter empty); artifact states no tag/Release/publication/deployment mutation performed. Fresh `go test ./...` at HEAD exit 0 (product tree at HEAD is identical to f0136d7 \u2014 f0136d7..684ff04 touches only .coding-hermes)."
+    },
+    {
+      "criterion": "The gap row MISCHIEF-OPS-006 that the artifact and pass note claim was filed this tick actually exists on the committed board (tasks.jsonl), so the artifact's open-gate accounting is not phantom.",
+      "status": "PASS",
+      "detail": "jq select(.id==\"MISCHIEF-OPS-006\") tasks.jsonl -> {\"status\":\"pending\",\"created_at\":\"2026-12-07T09:34:00Z\"} (same tick); events.jsonl line 762 task_created for MISCHIEF-OPS-006 at tick mischief-foreman-2026-12-07-09-13-05; `git ls-files .gitreins | wc -l` = 0 confirming the untracked-store gap the row owns.",
+      "derived": true
+    },
+    {
+      "criterion": "The artifact's headline measurement claims are independently reproducible from the committed tree (delta list, census counts, gate-commit ancestry, dogfood-gap count, store-untracked claim).",
+      "status": "PASS",
+      "detail": "Re-ran each claim: (a) delta fb3683a..f0136d7 excluding .coding-hermes = 11 paths, list byte-identical to artifact; (b) census v0.1.0..f0136d7 = 774 non-merge / feat 1 / fix 26 / BREAKING CHANGE footers 0 (grep counts, matches artifact); (c) `git merge-base --is-ancestor 360f0440 origin/main` rc=0 (QA gate commit ancestor, artifact claim PASS); (d) `git diff --name-only 6417d15..origin/main -- . ':!.coding-hermes' | wc -l` = 49 (artifact's dogfood-debt number); (e) `git ls-files .gitreins | wc -l` = 0. Every number in the artifact matches the repository.",
+      "derived": true
+    }
+  ],
+  "not_reviewed": {
+    "reason": "Every graded criterion was settled with direct tool evidence (artifact read in full, board rows jq-queried, every headline measurement re-run as a git/gh command). Two auxiliary surfaces were only partially read, not because grading required more.",
+    "areas": [
+      ".coding-hermes/waves/mischief-foreman-2026-12-07-09-13-05.json read only via jq field extraction (legs=0, decision=dispatched-none-sweep-executed), not line-by-line",
+      "the four non-exact-head CI runs cited in the artifact's 5/5 claim (47763971966 on ba7ac05, 47762942015 on a47c41c, etc.) were not individually re-queried \u2014 only the criterion-required exact-head run 47764144113 was"
+    ]
+  },
+  "merge_recommendation": "no_concerns_found",
+  "stages": {
+    "tier1": {
+      "id": "tier1",
+      "passed": true,
+      "any_failed": false,
+      "summary": "  \u2713 lint: scanners: nice=nice -n 10\n  \u2713 tests: scanners: nice=nice -n 10\n  \u2713 secrets: secrets: scanners=gitleaks+builtin cross-check",
+      "steps": [
+        {
+          "id": "lint",
+          "type": "script",
+          "passed": true,
+          "output": "scanners: nice=nice -n 10\n",
+          "error": "",
+          "data": {
+            "exit_code": 0
+          }
+        },
+        {
+          "id": "tests",
+          "type": "script",
+          "passed": true,
+          "output": "scanners: nice=nice -n 10\nok  \tgithub.com/trouble-agent/mischief/cmd/mischief\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/backend_docker\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/backend_net\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/backend_resource\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/backend_signal\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/backend_sim\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/battery\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/catalog\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/chaos\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/cloudallow\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/daemon\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/doctor\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/journal\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/observe\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/ops\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/plan\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/plane\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/profile\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/profile/findingschema\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/rails\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/reverter\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/sanction\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/selftest\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/verdict\t(cached)\n",
+          "error": "",
+          "data": {
+            "exit_code": 0
+          }
+        },
+        {
+          "id": "secrets",
+          "type": "script",
+          "passed": true,
+          "output": "secrets: scanners=gitleaks+builtin cross-check\nsecrets: gitleaks bound=timeout 600s (0=off)\nscanners: nice=nice -n 10\nsecrets: gitleaks scope=repo-root <HOME>/mischief\nsecrets: gitleaks parallelism=GOMAXPROCS=4\n4:40AM INF scanned ~5537775 bytes (5.54 MB) in 10.2s\n4:40AM INF no leaks found\nsecrets: gitleaks: clean\nsecrets: builtin cross-check: Scanned 530 files \u2014 clean (excluded harness state: .gitreins/**)\nsecrets: builtin cross-check status: clean\n",
+          "error": "",
+          "data": {
+            "exit_code": 0,
+            "secrets_scanners": [
+              "gitleaks",
+              "builtin"
+            ]
+          }
+        }
+      ],
+      "coverage": "secrets+lint+tests"
+    },
+    "tier2": {
+      "id": "tier2",
+      "passed": true,
+      "any_failed": false,
+      "summary": "COMPLETE\n  \u2713 A release-readiness sweep artifact for this tick exists under .coding-hermes/audits/release/ naming the decision (NO-CUT expected while owner cut authorization is not granted), the measured candidate tip f0136d7, the product delta since the prior certified candidate fb3683a, the semver census (v0.1.0..tip, minor proposal v0.2.0), the tag-collision probe, exact-head CI evidence, and the open-gate rows; the board row RELEASE-013 on the committed tree carries the pass note; no release mutation (no new tag, no gh release create, no artifact publication) occurred.: Artifact .coding-hermes/audits/release/mischief-releng-2026-12-07-09-13-05-final.md exists (68 lines, committed in HEAD 684ff04) and names every required element: '## DECISION: NO-CUT. Proposal: v0.2.0' + 'Owner cut authorization is still NOT granted'; measured candidate tip f0136d70ab01d8b4... (Anchors); prior certified candidate fb3683ad8fbf... with an 11-path product delta \u2014 independently re-measured `git diff --name-only fb3683a..f0136d7 -- . ':!.coding-hermes'` = exactly those 11 paths; census 774 non-merge/feat 1/fix 26/BREAKING 0 -> minor v0.2.0 \u2014 re-measured `git log --no-merges v0.1.0..f0136d7` = 774, feat=1, fix=26 subjects, BREAKING CHANGE footers=0 (matches); tag-collision probe (ls-remote v0.2.0 = 0 refs) \u2014 re-ran `git ls-remote --tags origin`: only v0.1.0 exists; exact-head CI run 47764144113 \u2014 re-verified `gh run view 47764144113` -> {\"conclusion\":\"success\",\"headSha\":\"f0136d70ab01d8b48b98a8ccf7e8f42588ab5f4d\"}; open-gate rows named (QA-MISCHIEF-008 review, QA-MISCHIEF-CHAOS-4 blocked, 49-path dogfood debt, MISCHIEF-OPS-006). Board row: tasks.jsonl RELEASE-013 status=pending (gate row), commit_hash=null per SCHED-GAP-1657 guard, foreman_note carries the full pass-13 note (NO-CUT v0.2.0, candidate f0136d7, 11 paths since fb3683a, census, CI run id, artifact path) committed in 684ff04; events.jsonl line 761 audit event for RELEASE-013 at tick mischief-foreman-2026-12-07-09-13-05. No release mutation: `git tag -l` = only v0.1.0; `git ls-remote --tags origin` = only v0.1.0; `gh release list` = only v0.1.0 Latest (2026-10-07, predates tick); `git grep 'gh release create' -- ':!.coding-hermes'` = no hits; last 3 commits touch nothing outside .coding-hermes/ (name-only filter empty); artifact states no tag/Release/publication/deployment mutation performed. Fresh `go test ./...` at HEAD exit 0 (product tree at HEAD is identical to f0136d7 \u2014 f0136d7..684ff04 touches only .coding-hermes).\n  \u2713 The gap row MISCHIEF-OPS-006 that the artifact and pass note claim was filed this tick actually exists on the committed board (tasks.jsonl), so the artifact's open-gate accounting is not phantom.: jq select(.id==\"MISCHIEF-OPS-006\") tasks.jsonl -> {\"status\":\"pending\",\"created_at\":\"2026-12-07T09:34:00Z\"} (same tick); events.jsonl line 762 task_created for MISCHIEF-OPS-006 at tick mischief-foreman-2026-12-07-09-13-05; `git ls-files .gitreins | wc -l` = 0 confirming the untracked-store gap the row owns.\n  \u2713 The artifact's headline measurement claims are independently reproducible from the committed tree (delta list, census counts, gate-commit ancestry, dogfood-gap count, store-untracked claim).: Re-ran each claim: (a) delta fb3683a..f0136d7 excluding .coding-hermes = 11 paths, list byte-identical to artifact; (b) census v0.1.0..f0136d7 = 774 non-merge / feat 1 / fix 26 / BREAKING CHANGE footers 0 (grep counts, matches artifact); (c) `git merge-base --is-ancestor 360f0440 origin/main` rc=0 (QA gate commit ancestor, artifact claim PASS); (d) `git diff --name-only 6417d15..origin/main -- . ':!.coding-hermes' | wc -l` = 49 (artifact's dogfood-debt number); (e) `git ls-files .gitreins | wc -l` = 0. Every number in the artifact matches the repository.\nThe RELEASE-013 sweep artifact exists with all seven required elements, every headline measurement (11-path delta, 774/1/26/0 census, tag absence, exact-head CI success on f0136d7, 49-path dogfood debt) reproduces exactly from the repo, the board row carries the pass note while staying a pending gate row, and no release mutation of any kind occurred.",
+      "steps": [
+        {
+          "id": "tier2",
+          "type": "ai_eval",
+          "passed": true,
+          "output": "COMPLETE\n\n\u2026 [3006 chars omitted \u2014 2 line(s)] \u2026\n  \u2713 The artifact's headline measurement claims are independently reproducible from the committed tree (delta list, census counts, gate-commit ancestry, dogfood-gap count, store-untracked claim).: Re-ran each claim: (a) delta fb3683a..f0136d7 excluding .coding-hermes = 11 paths, list byte-identical to artifact; (b) census v0.1.0..f0136d7 = 774 non-merge / feat 1 / fix 26 / BREAKING CHANGE footers 0 (grep counts, matches artifact); (c) `git merge-base --is-ancestor 360f0440 origin/main` rc=0 (QA gate commit ancestor, artifact claim PASS); (d) `git diff --name-only 6417d15..origin/main -- . ':!.coding-hermes' | wc -l` = 49 (artifact's dogfood-debt number); (e) `git ls-files .gitreins | wc -l` = 0. Every number in the artifact matches the repository.\nThe RELEASE-013 sweep artifact exists with all seven required elements, every headline measurement (11-path delta, 774/1/26/0 census, tag absence, exact-head CI success on f0136d7, 49-path dogfood debt) reproduces exactly from the repo, the board row carries the pass note while staying a pending gate row, and no release mutation of any kind occurred.",
+          "error": "",
+          "data": {
+            "verdict": "COMPLETE",
+            "items": [
+              {
+                "criterion": "A release-readiness sweep artifact for this tick exists under .coding-hermes/audits/release/ naming the decision (NO-CUT expected while owner cut authorization is not granted), the measured candidate tip f0136d7, the product delta since the prior certified candidate fb3683a, the semver census (v0.1.0..tip, minor proposal v0.2.0), the tag-collision probe, exact-head CI evidence, and the open-gate rows; the board row RELEASE-013 on the committed tree carries the pass note; no release mutation (no new tag, no gh release create, no artifact publication) occurred.",
+                "status": "PASS",
+                "detail": "Artifact .coding-hermes/audits/release/mischief-releng-2026-12-07-09-13-05-final.md exists (68 lines, committed in HEAD 684ff04) and names every required element: '## DECISION: NO-CUT. Proposal: v0.2.0' + 'Owner cut authorization is still NOT granted'; measured candidate tip f0136d70ab01d8b4... (Anchors); prior certified candidate fb3683ad8fbf... with an 11-path product delta \u2014 independently re-measured `git diff --name-only fb3683a..f0136d7 -- . ':!.coding-hermes'` = exactly those 11 paths; census 774 non-merge/feat 1/fix 26/BREAKING 0 -> minor v0.2.0 \u2014 re-measured `git log --no-merges v0.1.0..f0136d7` = 774, feat=1, fix=26 subjects, BREAKING CHANGE footers=0 (matches); tag-collision probe (ls-remote v0.2.0 = 0 refs) \u2014 re-ran `git ls-remote --tags origin`: only v0.1.0 exists; exact-head CI run 47764144113 \u2014 re-verified `gh run view 47764144113` -> {\"conclusion\":\"success\",\"headSha\":\"f0136d70ab01d8b48b98a8ccf7e8f42588ab5f4d\"}; open-gate rows named (QA-MISCHIEF-008 review, QA-MISCHIEF-CHAOS-4 blocked, 49-path dogfood debt, MISCHIEF-OPS-006). Board row: tasks.jsonl RELEASE-013 status=pending (gate row), commit_hash=null per SCHED-GAP-1657 guard, foreman_note carries the full pass-13 note (NO-CUT v0.2.0, candidate f0136d7, 11 paths since fb3683a, census, CI run id, artifact path) committed in 684ff04; events.jsonl line 761 audit event for RELEASE-013 at tick mischief-foreman-2026-12-07-09-13-05. No release mutation: `git tag -l` = only v0.1.0; `git ls-remote --tags origin` = only v0.1.0; `gh release list` = only v0.1.0 Latest (2026-10-07, predates tick); `git grep 'gh release create' -- ':!.coding-hermes'` = no hits; last 3 commits touch nothing outside .coding-hermes/ (name-only filter empty); artifact states no tag/Release/publication/deployment mutation performed. Fresh `go test ./...` at HEAD exit 0 (product tree at HEAD is identical to f0136d7 \u2014 f0136d7..684ff04 touches only .coding-hermes)."
+              },
+              {
+                "criterion": "The gap row MISCHIEF-OPS-006 that the artifact and pass note claim was filed this tick actually exists on the committed board (tasks.jsonl), so the artifact's open-gate accounting is not phantom.",
+                "status": "PASS",
+                "detail": "jq select(.id==\"MISCHIEF-OPS-006\") tasks.jsonl -> {\"status\":\"pending\",\"created_at\":\"2026-12-07T09:34:00Z\"} (same tick); events.jsonl line 762 task_created for MISCHIEF-OPS-006 at tick mischief-foreman-2026-12-07-09-13-05; `git ls-files .gitreins | wc -l` = 0 confirming the untracked-store gap the row owns.",
+                "derived": true
+              },
+              {
+                "criterion": "The artifact's headline measurement claims are independently reproducible from the committed tree (delta list, census counts, gate-commit ancestry, dogfood-gap count, store-untracked claim).",
+                "status": "PASS",
+                "detail": "Re-ran each claim: (a) delta fb3683a..f0136d7 excluding .coding-hermes = 11 paths, list byte-identical to artifact; (b) census v0.1.0..f0136d7 = 774 non-merge / feat 1 / fix 26 / BREAKING CHANGE footers 0 (grep counts, matches artifact); (c) `git merge-base --is-ancestor 360f0440 origin/main` rc=0 (QA gate commit ancestor, artifact claim PASS); (d) `git diff --name-only 6417d15..origin/main -- . ':!.coding-hermes' | wc -l` = 49 (artifact's dogfood-debt number); (e) `git ls-files .gitreins | wc -l` = 0. Every number in the artifact matches the repository.",
+                "derived": true
+              }
+            ],
+            "summary": "The RELEASE-013 sweep artifact exists with all seven required elements, every headline measurement (11-path delta, 774/1/26/0 census, tag absence, exact-head CI success on f0136d7, 49-path dogfood debt) reproduces exactly from the repo, the board row carries the pass note while staying a pending gate row, and no release mutation of any kind occurred.",
+            "provenance": {
+              "model": "glm-5.3-flash",
+              "base_url_source": "GITREINS_LLM_BASE_URL",
+              "api_key_source": "GITREINS_LLM_API_KEY"
+            },
+            "context_stats": {
+              "diff_source": "working-tree",
+              "diff_bytes": 0,
+              "prompt_bytes": 4327
+            },
+            "not_reviewed": {
+              "reason": "Every graded criterion was settled with direct tool evidence (artifact read in full, board rows jq-queried, every headline measurement re-run as a git/gh command). Two auxiliary surfaces were only partially read, not because grading required more.",
+              "areas": [
+                ".coding-hermes/waves/mischief-foreman-2026-12-07-09-13-05.json read only via jq field extraction (legs=0, decision=dispatched-none-sweep-executed), not line-by-line",
+                "the four non-exact-head CI runs cited in the artifact's 5/5 claim (47763971966 on ba7ac05, 47762942015 on a47c41c, etc.) were not individually re-queried \u2014 only the criterion-required exact-head run 47764144113 was"
+              ]
+            }
+          }
+        }
+      ],
+      "model": "glm-5.3-flash",
+      "base_url_source": "GITREINS_LLM_BASE_URL",
+      "api_key_source": "GITREINS_LLM_API_KEY",
+      "context_stats": {
+        "diff_source": "working-tree",
+        "diff_bytes": 0,
+        "prompt_bytes": 4327
+      },
+      "tool_calls": [
+        {
+          "tool": "get_task_item",
+          "command": "get_task_item {\"id\": \"RELEASE-013\"}",
+          "exit_code": 0,
+          "output_sha": "4321e7ef62634cf7ae5156bf361145ad126a2d88d102b5b133a48a19e00852ae"
+        },
+        {
+          "tool": "run_command",
+          "command": "ls -la .coding-hermes/audits/release/ 2>/dev/null | tail -20; echo ---; git log --oneline -5; echo ---; git status --short | head",
+          "exit_code": 0,
+          "output_sha": "9fff0ac46323c4e02783bf662762e4795577caadaee9472d590aee777001c3b1"
+        },
+        {
+          "tool": "run_command",
+          "command": "git show --stat HEAD; echo ---; git show --name-only HEAD | head -30",
+          "exit_code": 0,
+          "output_sha": "a8eb4be1b30c0cb5b1356f0b45ea8dc723f8f590a9f692fa72b38d86a9fdcec6"
+        },
+        {
+          "tool": "read_file",
+          "command": "read_file {\"path\": \".coding-hermes/audits/release/mischief-releng-2026-12-07-09-13-05-final.md\"}",
+          "exit_code": 0,
+          "output_sha": "a741006d313afc506f54e69e070c9c8e3828441cc6f28849c92f3514582dbe78"
+        },
+        {
+          "tool": "run_command",
+          "command": "grep -n \"RELEASE-013\" .coding-hermes/board/tasks.jsonl | head -5",
+          "exit_code": 0,
+          "output_sha": "7dfa240fb2eae4e4c6665b804f880d5bcd805aca09df9da4fbc3cdf62274890b"
+        },
+        {
+          "tool": "run_command",
+          "command": "git tag -l; echo ---; git ls-remote --tags origin 2>&1 | head -5; echo ---; git rev-parse HEAD origin/main 2>&1",
+          "exit_code": 0,
+          "output_sha": "b48e2d1d0a678c40d0b14874edc23bcdfa0d0a3c2cc4e7e4b517ef71cf7be184"
+        },
+        {
+          "tool": "run_command",
+          "command": "jq -r 'select(.id==\"RELEASE-013\") | {id,status,updated_at,completed_at,commit_hash,guard_result} ' .coding-hermes/board/tasks.jsonl; echo ---NOTE---; jq -r 'select(.id==\"RELEASE-013\") | .foreman_note' .coding-hermes/board/tasks.jsonl",
+          "exit_code": 0,
+          "output_sha": "ab0c6ea239de101d92364ff46de4239beca3cf2fc2cf2dee0f1aa8e61cd47762"
+        },
+        {
+          "tool": "run_command",
+          "command": "git rev-parse --verify fb3683a^{commit}; echo ---; git diff --name-only fb3683a..f0136d7 -- . ':!.coding-hermes' | wc -l; git diff --name-only fb3683a..f0136d7 -- . ':!.coding-hermes'",
+          "exit_code": 0,
+          "output_sha": "2ca477d0dc020f9dced91e22ff9ff5e4ccb46da622422bda60d776fc8334c7c1"
+        },
+        {
+          "tool": "run_command",
+          "command": "git log --no-merges --oneline v0.1.0..f0136d7 | wc -l; echo ---feat---; git log --no-merges v0.1.0..f0136d7 --format='%s%n%b' | grep -c '^feat'; echo ---fix---; git log --no-merges v0.1.0..f0136d7 --format='%s%n%b' | grep -c '^fix'; echo ---breaking-footer---; git log --no-merges v0.1.0..f0136d7 --format='%B' | grep -c '^BREAKING CHANGE'; echo ---bang-subj---; git log --no-merges v0.1.0..f0136d7 --format='%s' | grep -c '^[a-z]*(\\!)' ",
+          "exit_code": 1,
+          "output_sha": "7e52c515479ff670218821a3ac5ba04f9c5da69793b84caa164e5f482ee5e0e4"
+        },
+        {
+          "tool": "run_command",
+          "command": "grep -rn \"v0.2.0\" .github/workflows/release.yml 2>/dev/null | head -3; echo ---; ls .github/workflows/; echo ---gh-release-create---; git grep -n \"gh release create\" -- ':!.coding-hermes' | head -5; echo ---releases---; gh release list --repo trouble-agent/mischief --limit 10 2>&1 | head",
+          "exit_code": 0,
+          "output_sha": "9872d9b55af9a3c1ec341b4613bfe36cce457a5b51ac2c8b4e6b4519318c4145"
+        },
+        {
+          "tool": "run_command",
+          "command": "git log --no-merges v0.1.0..f0136d7 --format='%s' | grep -c '^fix'; echo ---feat-subj---; git log --no-merges v0.1.0..f0136d7 --format='%s' | grep -c '^feat'",
+          "exit_code": 0,
+          "output_sha": "f9eecdac19216ba01c8c9cc7e3bb90ba8b960967ba1ebdfde00b9b5a448973a2"
+        },
+        {
+          "tool": "run_command",
+          "command": "gh run view 47764144113 --json headSha,conclusion,event,displayTitle --jq '{headSha,conclusion,event}' 2>&1 | head -5",
+          "exit_code": 0,
+          "output_sha": "594a33b020c30db16e9d0d73f54c572e88e22726ac67027f6a380231c7ad5a15"
+        },
+        {
+          "tool": "run_command",
+          "command": "grep -n \"07-09-13-05\" .coding-hermes/board/events.jsonl | head -5; echo ---; jq -r '. | select(.tick? // \"\" | contains(\"2026-12-07-09-13-05\")) | {kind, tick, summary}' .coding-hermes/board/events.jsonl 2>/dev/null | head; echo ---tail---; tail -3 .coding-hermes/board/events.jsonl | jq -r '{kind, tick: (.tick // .ts // .created_at)}' 2>/dev/null | head",
+          "exit_code": 0,
+          "output_sha": "29fd6d49f46a4927549775ee59dffa88abd9f0867c7af88d0aab22ed32fbbe56"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"RELEASE-013 verification progress:\\n- Artifact .coding-hermes/audits/release/mischief-releng-2026-12-07-09-13-05-final.md EXISTS (68 lines), committed in HEAD 684ff04. Contains: DECISION: NO-CUT + owner authorization absent; candidate tip f0136d70ab01d8b4...; prior certified candidate fb3683ad8fbf...; product delta 11 paths (independently re-measured: `git diff --name-only fb3683a..f0136d7 -- . ':!.coding-hermes'` = exactly the 11 paths listed); semver census 774 non-merge / feat 1 / fix 26 / breaking 0 (independently re-measured: 774 / 1 / 26 / 0 \\u2014 census accurate); tag-collision probe (ls-remote 0 refs for v0.2.0 \\u2014 re-run myself: `git tag -l` shows only v0.1.0, ls-remote shows only v0.1.0); exact-head CI run 47764144113 (re-verified via gh run view: conclusion=success, headSha=f0136d70...); open-gate rows named (QA-MISCHIEF-008 review, QA-MISCHIEF-CHAOS-4 blocked, dogfood owed, MISCHIEF-OPS-006).\\n- Board row: tasks.jsonl RELEASE-013 status=pending, commit_hash=null, foreman_note carries the full pass 13 note naming NO-CUT v0.2.0, candidate f0136d7, 11 paths since fb3683a, census, CI run, no release mutation. Row stays pending as gate row per commit message.\\n- No release mutation: local tags = only v0.1.0; ls-remote tags = only v0.1.0 (+peel); gh release list shows only v0.1.0 Latest dated 2026-10-07; no `gh release create` anywhere in tracked files; latest 3 commits touch only .coding-hermes + wave manifest.\\n\", \"key\": \"checked\"}",
+          "exit_code": 0,
+          "output_sha": "8378d47b2d297a54a05698da21482265436f2e7b2df2a1f8b325d9830a8ba1c2"
+        },
+        {
+          "tool": "run_command",
+          "command": "jq -r 'select(.id==\"MISCHIEF-OPS-006\") | {id,status,created_at}' .coding-hermes/board/tasks.jsonl; echo ---wave---; jq -r '{tick, wave_id, legs: (.legs // [] | length), decision: (.decision // .status // \"?\")}' .coding-hermes/waves/mischief-foreman-2026-12-07-09-13-05.json 2>/dev/null; echo ---mutation-check---; git log --format='%h %s' -3 --name-only | grep -v '^\\.coding-hermes' | grep -v '^$' | grep -vE '^[0-9a-f]{7,} ' | head; echo \"(empty means last 3 commits touch nothing outside .coding-hermes)\"",
+          "exit_code": 0,
+          "output_sha": "c06241275789c19477bbad70a5bb69e6a0eac3b4b7c2ba06d845f2803d183d09"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"derived_0: The gap row MISCHIEF-OPS-006 that the artifact and pass note claim was filed this tick actually exists on the committed board (tasks.jsonl), so the artifact's open-gate accounting is not phantom.\", \"key\": \"derived_0\"}",
+          "exit_code": 0,
+          "output_sha": "0624faa8b9cc638bf9cd43ac439d1383bccc7cc6ca38c24abe1e381904ca4b02"
+        },
+        {
+          "tool": "run_command",
+          "command": "git log --oneline -1 360f0440 2>/dev/null; git merge-base --is-ancestor 360f0440 origin/main && echo ANCESTOR-OK; echo ---; git diff --name-only 6417d15..origin/main -- . ':!.coding-hermes' 2>/dev/null | wc -l; echo ---; git ls-files .gitreins | wc -l",
+          "exit_code": 0,
+          "output_sha": "08a988dea62469ef7d4b5f50515f92648a05f4a0fea5b4ca990f6fb13604d30d"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"derived_1: The artifact's headline measurement claims are independently reproducible from the committed tree \\u2014 I re-ran them all myself and every number matched: (a) product delta fb3683a..f0136d7 = exactly 11 paths and exactly the list in the artifact; (b) census v0.1.0..f0136d7 = 774 non-merge / feat 1 / fix 26 / BREAKING CHANGE footers 0; (c) QA-MISCHIEF-002-R2 commit 360f0440 is an ancestor of origin/main (merge-base --is-ancestor rc=0); (d) dogfood gap 6417d15..origin/main = 49 product paths; (e) git ls-files .gitreins = 0 (store untracked).\", \"key\": \"derived_1\"}",
+          "exit_code": 0,
+          "output_sha": "47950d28f0d7aeaac069373bcf1d3ed2c88af30d72d0920e1b855ce494988250"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"PASS: Criterion \\\"artifact exists with all named contents\\\" \\u2014 evidence: read of .coding-hermes/audits/release/mischief-releng-2026-12-07-09-13-05-final.md (68 lines, committed in HEAD 684ff04). It names (1) decision NO-CUT with owner cut authorization NOT granted (\\\"## DECISION: NO-CUT. Proposal: v0.2.0\\\", \\\"Owner cut authorization is still NOT granted\\\"); (2) measured candidate tip f0136d70ab01d8b4... (Anchors section); (3) prior certified candidate fb3683ad8fbf... + product delta section listing 11 paths \\u2014 independently re-measured with `git diff --name-only fb3683a..f0136d7 -- . ':!.coding-hermes'` = exactly those 11 paths; (4) semver census (774 non-merge, feat 1, fix 26, breaking 0, minor v0.2.0) \\u2014 re-measured: 774/1/26/0, matches; (5) tag-collision probe (ls-remote v0.2.0 = 0 refs) \\u2014 re-ran: only v0.1.0 exists locally and on origin; (6) exact-head CI evidence run 47764144113 \\u2014 re-verified via `gh run view 47764144113`: conclusion=success, headSha=f0136d70ab01d8b48b98a8ccf7e8f42588ab5f4d; (7) open-gate rows (QA-MISCHIEF-008 review, QA-MISCHIEF-CHAOS-4 blocked, dogfood owed 49 paths, MISCHIEF-OPS-006 filed).\", \"key\": \"verified_0\"}",
+          "exit_code": 0,
+          "output_sha": "90f1e9c7a9d9c6c8692b12a503a90e4402d21565838ab12f3fded8f48c3dc12c"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"PASS: derived_0 \\u2014 MISCHIEF-OPS-006 exists in .coding-hermes/board/tasks.jsonl with status=pending created_at=2026-12-07T09:34:00Z (same tick), and event 677 in events.jsonl (task_created for MISCHIEF-OPS-006 at tick mischief-foreman-2026-12-07-09-13-05). The filed gap row is real, not phantom.\", \"key\": \"verified_derived_0\"}",
+          "exit_code": 0,
+          "output_sha": "d27acaf4ab0fe18c2cdcf60dc9f7304d4d739b33090a340e2364dccb626fa84c"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"PASS: derived_1 \\u2014 artifact measurements independently reproduced from the repo: (a) product delta fb3683a..f0136d7 -- . ':!.coding-hermes' = 11 paths, list identical to the artifact; (b) census v0.1.0..f0136d7 = 774 non-merge, feat 1, fix 26 subjects, BREAKING CHANGE footers 0; (c) `git merge-base --is-ancestor 360f0440 origin/main` rc=0 (gate commit is ancestor); (d) `git diff --name-only 6417d15..origin/main -- . ':!.coding-hermes' | wc -l` = 49 (dogfood gap number); (e) `git ls-files .gitreins | wc -l` = 0 (store untracked claim). All artifact claims match reality.\", \"key\": \"verified_derived_1\"}",
+          "exit_code": 0,
+          "output_sha": "85b5261e3f0bee33143afac345ca549ecc505e90552748a8fcbd8bbe8bcb1d7a"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"PASS: sub-criterion \\\"board row RELEASE-013 carries the pass note on the committed tree\\\" \\u2014 tasks.jsonl RELEASE-013 row: status=pending (gate row, per row definition and commit message), commit_hash=null (SCHED-GAP-1657 stale-premise guard), foreman_note ends with \\\"Releng pass 13 tick mischief-foreman-2026-12-07-09-13-05 ... NO-CUT v0.2.0 ... candidate f0136d7 ... 11 product paths since fb3683a ... census v0.1.0..f0136d7: 774 non-merge, feat 1, fix 26, BREAKING 0 -> minor stands ... Local gates at f0136d7 ALL GREEN, goreleaser check ok ... Artifact: .coding-hermes/audits/release/mischief-releng-2026-12-07-09-13-05-final.md\\\". Committed in HEAD 684ff04. events.jsonl line 761 audit event for RELEASE-013 with the pass summary at tick 2026-12-07-09-13-05.\\n\\nPASS: sub-criterion \\\"no release mutation\\\" \\u2014 `git tag -l` = only v0.1.0; `git ls-remote --tags origin` = only v0.1.0 (+peeled b123b4e); `gh release list` = only v0.1.0 Latest (2026-10-07, predates tick); `git grep \\\"gh release create\\\" -- ':!.coding-hermes'` = no hits; last 3 commits touch nothing outside .coding-hermes/; artifact itself states \\\"No tag, Release, artifact publication, or deployment mutation was performed.\\\" No artifact publication evidence (no dist/ changes, no release assets beyond v0.1.0).\", \"key\": \"verified_1_parts\"}",
+          "exit_code": 0,
+          "output_sha": "bdc293aa9d10dab051cf0cf82d2eca938af2fc988b426b44406d2b1f695268f5"
+        },
+        {
+          "tool": "run_command",
+          "command": "grep -A5 \"guards\" .gitreins/config.yaml 2>/dev/null | head -12",
+          "exit_code": 0,
+          "output_sha": "a53ebe792ba225139660b7482c927a1684ebaf3eb6ddc34ca660c9786661b088"
+        },
+        {
+          "tool": "run_command",
+          "command": "grep -A12 \"^guards:\" .gitreins/config.yaml | head -20",
+          "exit_code": 0,
+          "output_sha": "e03669142171d48fe164209d33c7f588416ec61380b41ba9956e68e8d83c8295"
+        },
+        {
+          "tool": "run_command",
+          "command": "grep -n -A20 \"guards:\" .gitreins/config.yaml | head -30",
+          "exit_code": 0,
+          "output_sha": "c25fb79acc88444cabf2e935e4130a3364d04eb4c068cf7c7cf03295f9a34c0a"
+        },
+        {
+          "tool": "run_command",
+          "command": "timeout 600 go test ./... 2>&1 | tail -6; echo \"exit=$?\"",
+          "exit_code": 0,
+          "output_sha": "186d7d6d5e7ef368f015c86d1acb9f628acf321d0154547f0440ff4d16ce7300"
+        }
+      ]
+    },
+    "fix_verification": {
+      "id": "fix_verification",
+      "passed": true,
+      "any_failed": false,
+      "summary": "fix_verification: 0 finding(s) verified",
+      "steps": [
+        {
+          "id": "fix_verification",
+          "type": "fix_verification",
+          "passed": true,
+          "output": "fix_verification: 0 finding(s) verified",
+          "error": "",
+          "data": {
+            "dispositions": [],
+            "counts": {}
+          }
+        }
+      ]
+    }
+  },
+  "context_stats": {
+    "diff_source": "working-tree",
+    "diff_bytes": 0,
+    "prompt_bytes": 4327
+  },
+  "review": {
+    "reviewer_email": "totalwindupflightsystems@gmail.com",
+    "reviewer_name": "totalwindupflightsystems",
+    "commit_author_email": "totalwindupflightsystems@gmail.com",
+    "commit_author_name": "totalwindupflightsystems",
+    "self_review": true,
+    "findings": [
+      {
+        "severity": "medium",
+        "file": ".coding-hermes/waves/mischief-foreman-2026-12-06-18-38-38.json",
+        "line": 17,
+        "detection": "wave entry status transitioned to recovered-completed without any corresponding board-row update or completion event in the paired ledgers (tasks.jsonl / events.jsonl)",
+        "detail": "The wave manifest now records MISCHIEF-OPS-004 as \"recovered-completed\" with \"merged cfa8259, full go gate green\", yet the paired board row (tasks.jsonl:293, unchanged context in this same diff) still reads \"status\":\"in_progress\" with \"commit_hash\":null, \"worker_summary\":null, \"completed_at\":null, and the only events.jsonl line added (id 672) is the MISCHIEF-OPS-005 task_created \u2014 no task_updated/completion event for MISCHIEF-OPS-004 exists, leaving exactly the cross-ledger terminality drift class that rows MISCHIEF-OPS-004/005 (added here) were filed to prevent.",
+        "category": "unknown",
+        "fingerprint": "1f5d73f807edd39d5477c9906f8a6eb9f38291ca4d218906c54fdf830f02ef08",
+        "state": "ACTIVE",
+        "echo": "[medium][unknown] .coding-hermes/waves/mischief-foreman-2026-12-06-18-38-38.json:17 \u2014 wave entry status transitioned to recovered-completed without any corresponding board-row update or completion event in the paired ledgers (tasks.jsonl / events.jsonl)\nThe wave manifest now records MISCHIEF-OPS-004 as \"recovered-completed\" with \"merged cfa8259, full go gate green\", yet the paired board row (tasks.jsonl:293, unchanged context in this same diff) still reads \"status\":\"in_progress\" with \"commit_hash\":null, \"worker_summary\":null, \"completed_at\":null, and the only events.jsonl line added (id 672) is the MISCHIEF-OPS-005 task_created \u2014 no task_updated/completion event for MISCHIEF-OPS-004 exists, leaving exactly the cross-ledger terminality drift class that rows MISCHIEF-OPS-004/005 (added here) were filed to prevent."
+      }
+    ],
+    "summary": "",
+    "error": "unparseable reviewer reply: no parseable JSON object in reply: ''",
+    "raw_reply": "",
+    "retry": {
+      "count": 1,
+      "raw_reply": "",
+      "reduced_input": true,
+      "input": "reduced"
+    },
+    "review_state": {
+      "emitted": [
+        {
+          "severity": "medium",
+          "file": ".coding-hermes/waves/mischief-foreman-2026-12-06-18-38-38.json",
+          "line": 17,
+          "detection": "wave entry status transitioned to recovered-completed without any corresponding board-row update or completion event in the paired ledgers (tasks.jsonl / events.jsonl)",
+          "detail": "The wave manifest now records MISCHIEF-OPS-004 as \"recovered-completed\" with \"merged cfa8259, full go gate green\", yet the paired board row (tasks.jsonl:293, unchanged context in this same diff) still reads \"status\":\"in_progress\" with \"commit_hash\":null, \"worker_summary\":null, \"completed_at\":null, and the only events.jsonl line added (id 672) is the MISCHIEF-OPS-005 task_created \u2014 no task_updated/completion event for MISCHIEF-OPS-004 exists, leaving exactly the cross-ledger terminality drift class that rows MISCHIEF-OPS-004/005 (added here) were filed to prevent.",
+          "category": "unknown",
+          "fingerprint": "1f5d73f807edd39d5477c9906f8a6eb9f38291ca4d218906c54fdf830f02ef08",
+          "state": "ACTIVE",
+          "echo": "[medium][unknown] .coding-hermes/waves/mischief-foreman-2026-12-06-18-38-38.json:17 \u2014 wave entry status transitioned to recovered-completed without any corresponding board-row update or completion event in the paired ledgers (tasks.jsonl / events.jsonl)\nThe wave manifest now records MISCHIEF-OPS-004 as \"recovered-completed\" with \"merged cfa8259, full go gate green\", yet the paired board row (tasks.jsonl:293, unchanged context in this same diff) still reads \"status\":\"in_progress\" with \"commit_hash\":null, \"worker_summary\":null, \"completed_at\":null, and the only events.jsonl line added (id 672) is the MISCHIEF-OPS-005 task_created \u2014 no task_updated/completion event for MISCHIEF-OPS-004 exists, leaving exactly the cross-ledger terminality drift class that rows MISCHIEF-OPS-004/005 (added here) were filed to prevent."
+        }
+      ],
+      "carried": [
+        "1f5d73f807edd39d5477c9906f8a6eb9f38291ca4d218906c54fdf830f02ef08"
+      ],
+      "summary": {
+        "new": 0,
+        "carried": 1,
+        "resolved": 17
+      }
+    }
+  },
+  "tier1": {
+    "passed": true,
+    "any_failed": false,
+    "summary": "  \u2713 lint: scanners: nice=nice -n 10\n  \u2713 tests: scanners: nice=nice -n 10\n  \u2713 secrets: secrets: scanners=gitleaks+builtin cross-check",
+    "source": "pipeline",
+    "lanes": {},
+    "total_wall_seconds": 0.0
+  },
+  "review_scope": "repo-read",
+  "criterion_source": "task+derived",
+  "summary": "Stage tier1: PASS\n    \u2713 lint: scanners: nice=nice -n 10\n  \u2713 tests: scanners: nice=nice -n 10\n  \u2713 secrets: secrets: scanners=gitleaks+builtin cross-check\n\nStage tier2: PASS\n  COMPLETE\n  \u2713 A release-readiness sweep artifact for this tick exists under .coding-hermes/audits/release/ naming the decision (NO-CUT expected while owner cut authorization is not granted), the measured candidate tip f0136d7, the product delta since the prior certified candidate fb3683a, the semver census (v0.1.0..tip, minor proposal v0.2.0), the tag-collision probe, exact-head CI evidence, and the open-gate rows; the board row RELEASE-013 on the committed tree carries the pass note; no release mutation (no new tag, no gh release create, no artifact publication) occurred.: Artifact .coding-hermes/audits/release/mischief-releng-2026-12-07-09-13-05-final.md exists (68 lines, committed in HEAD 684ff04) and names every required element: '## DECISION: NO-CUT. Proposal: v0.2.0' + 'Owner cut authorization is still NOT granted'; measured candidate tip f0136d70ab01d8b4... (Anchors); prior certified candidate fb3683ad8fbf... with an 11-path product delta \u2014 independently re-measured `git diff --name-only fb3683a..f0136d7 -- . ':!.coding-hermes'` = exactly those 11 paths; census 774 non-merge/feat 1/fix 26/BREAKING 0 -> minor v0.2.0 \u2014 re-measured `git log --no-merges v0.1.0..f0136d7` = 774, feat=1, fix=26 subjects, BREAKING CHANGE footers=0 (matches); tag-collision probe (ls-remote v0.2.0 = 0 refs) \u2014 re-ran `git ls-remote --tags origin`: only v0.1.0 exists; exact-head CI run 47764144113 \u2014 re-verified `gh run view 47764144113` -> {\"conclusion\":\"success\",\"headSha\":\"f0136d70ab01d8b48b98a8ccf7e8f42588ab5f4d\"}; open-gate rows named (QA-MISCHIEF-008 review, QA-MISCHIEF-CHAOS-4 blocked, 49-path dogfood debt, MISCHIEF-OPS-006). Board row: tasks.jsonl RELEASE-013 status=pending (gate row), commit_hash=null per SCHED-GAP-1657 guard, foreman_note carries the full pass-13 note (NO-CUT v0.2.0, candidate f0136d7, 11 paths since fb3683a, census, CI run id, artifact path) committed in 684ff04; events.jsonl line 761 audit event for RELEASE-013 at tick mischief-foreman-2026-12-07-09-13-05. No release mutation: `git tag -l` = only v0.1.0; `git ls-remote --tags origin` = only v0.1.0; `gh release list` = only v0.1.0 Latest (2026-10-07, predates tick); `git grep 'gh release create' -- ':!.coding-hermes'` = no hits; last 3 commits touch nothing outside .coding-hermes/ (name-only filter empty); artifact states no tag/Release/publication/deployment mutation performed. Fresh `go test ./...` at HEAD exit 0 (product tree at HEAD is identical to f0136d7 \u2014 f0136d7..684ff04 touches only .coding-hermes).\n  \u2713 The gap row MISCHIEF-OPS-006 that the artifact and pass note claim was filed this tick actually exists on the committed board (tasks.jsonl), so the artifact's open-gate accounting is not phantom.: jq select(.id==\"MISCHIEF-OPS-006\") tasks.jsonl -> {\"status\":\"pending\",\"created_at\":\"2026-12-07T09:34:00Z\"} (same tick); events.jsonl line 762 task_created for MISCHIEF-OPS-006 at tick mischief-foreman-2026-12-07-09-13-05; `git ls-files .gitreins | wc -l` = 0 confirming the untracked-store gap the row owns.\n  \u2713 The artifact's headline measurement claims are independently reproducible from the committed tree (delta list, census counts, gate-commit ancestry, dogfood-gap count, store-untracked claim).: Re-ran each claim: (a) delta fb3683a..f0136d7 excluding .coding-hermes = 11 paths, list byte-identical to artifact; (b) census v0.1.0..f0136d7 = 774 non-merge / feat 1 / fix 26 / BREAKING CHANGE footers 0 (grep counts, matches artifact); (c) `git merge-base --is-ancestor 360f0440 origin/main` rc=0 (QA gate commit ancestor, artifact claim PASS); (d) `git diff --name-only 6417d15..origin/main -- . ':!.coding-hermes' | wc -l` = 49 (artifact's dogfood-debt number); (e) `git ls-files .gitreins | wc -l` = 0. Every number in the artifact matches the repository.\nThe RELEASE-013 sweep artifact exists with all seven required elements, every headline measurement (11-path delta, 774/1/26/0 census, tag absence, exact-head CI success on f0136d7, 49-path dogfood debt) reproduces exactly from the repo, the board row carries the pass note while staying a pending gate row, and no release mutation of any kind occurred.\n\nStage fix_verification: PASS\n  fix_verification: 0 finding(s) verified\n\nReview scope: repo-read (whole worktree; criteria source: task+derived)\n\nOverall: PASS \u2713",
+  "evaluated_at": "2026-12-07T09:44:09.114082",
+  "version": "0.23.0",
+  "supersedes": null,
+  "superseded_by": null,
+  "evidence": {
+    "collected_at": "2026-12-07T09:44:09.215780+00:00",
+    "items": [
+      {
+        "name": "patch",
+        "label": "Landed commit patch",
+        "file": "commit.patch",
+        "bytes": 125329,
+        "truncated": false,
+        "source": "git show 684ff04a9dd0"
+      }
+    ],
+    "task_id": "RELEASE-013"
+  }
+}

@@ -1,0 +1,244 @@
+{
+  "task_id": "MISCHIEF-DF-082",
+  "task_title": "TestLiveNoScratchLeak pid-reuse adoption fix",
+  "task_criteria": [
+    "At the fixing commit merged to main: internal/backend_docker leak audit adopts a scratch container as this-run only when embedded pid == os.Getpid() AND a /proc start-time check proves no pid recycle, with stale recycled-pid leftovers swept; env -u GOTMPDIR go test ./internal/backend_docker -count=1 -run TestLiveNoScratchLeak exits 0 on the scheduler host with a planted stale mischief-l0-<currentpid>-<old-nanos> container present and removed; the parameterized audit-core test proves a genuine this-run leak is still reported; package build+vet green; if the docker daemon is unavailable the live arms skip as capability_unavailable and the skip is disclosed."
+  ],
+  "passed": true,
+  "worktree": "<HOME>/mischief",
+  "branch": "main",
+  "commit": "c5c21b85a745f8e97ee175984d136483ba17dae5",
+  "pass_class": "judged",
+  "tier2_skipped": false,
+  "working_tree_content_fingerprint": "2a4cdbe54b7434da776e5992b3bf3b980a467cd3335c9f8609ff6324c6726a01",
+  "working_tree_dirty_path_count": 0,
+  "items": [
+    {
+      "criterion": "At the fixing commit merged to main: internal/backend_docker leak audit adopts a scratch container as this-run only when embedded pid == os.Getpid() AND a /proc start-time check proves no pid recycle, with stale recycled-pid leftovers swept; env -u GOTMPDIR go test ./internal/backend_docker -count=1 -run TestLiveNoScratchLeak exits 0 on the scheduler host with a planted stale mischief-l0-<currentpid>-<old-nanos> container present and removed; the parameterized audit-core test proves a genuine this-run leak is still reported; package build+vet green; if the docker daemon is unavailable the live arms skip as capability_unavailable and the skip is disclosed.",
+      "status": "PASS",
+      "detail": "Commit c5c21b8 on main merges fix 49dceaa (wt/MISCHIEF-DF-082), title matches. Adoption gate: scratchaudit_test.go ours() requires scratchNamePID(name)==a.current AND a.procStart(a.current) ok AND !mint.Before(start) \u2014 a recycled pid (mint predating the current holder's /proc/<pid>/stat field-22 start time) is never adopted; stale() sweeps it (own-pid mint before ownStart, dead holder, live holder started after mint). /proc parsing verified correct: field walk starts after last ')' and reads fields[19] as field 22, converted via btime + CLK_TCK. Live arm: TestLiveNoScratchLeak plants ScratchNamePrefix+strconv.Itoa(os.Getpid())+'-'+UnixNano(now-2h) (live_test.go:248), sweeps via a.stale()+RemoveScratch, then asserts the stale name is gone and leaked() is empty. Command run fresh: env -u GOTMPDIR go test ./internal/backend_docker -count=1 -run 'TestLiveNoScratchLeak' -v -> '--- PASS: TestLiveNoScratchLeak (1.80s)' (no SKIP line; real docker ops ran), exit_code=0; docker ps -a after the run shows 0 mischief-l0 containers (grep count 0), proving plant+remove. Audit-core: TestScratchAuditCore parameterized case 'genuine this-run leak (minted after our start, past grace)' expects leak=true and the stale/not-leaked matrix plus the stale\u2227leaked invariant all PASS in the same run. Build+vet: go build && go vet ./internal/backend_docker -> BUILDVET=0. Skip disclosure: liveCapable (live_test.go:21-30) t.Skipf(\"capability_unavailable: %v\") on NewCLI/Probe failure and on missing local image \u2014 the named-piece skip is in code, and prior stage tests show the daemon path taken here."
+    },
+    {
+      "criterion": "The live arms genuinely executed against the docker daemon on this host rather than being silently skipped (plant/sweep/remove really exercised the recycled-pid leftover)",
+      "status": "PASS",
+      "detail": "Verbose run output '--- PASS: TestLiveNoScratchLeak (1.80s)' with no SKIP marker; the test duration (1.8\u20132.1s) is docker run/ps/remove round-trips, impossible for a skip; post-run 'docker ps -a | grep -c mischief-l0' returned 0, so the planted stale container and the genuine-leak container were both removed by t.Cleanup.",
+      "derived": true
+    }
+  ],
+  "merge_recommendation": "no_concerns_found",
+  "stages": {
+    "tier1": {
+      "id": "tier1",
+      "passed": true,
+      "any_failed": false,
+      "summary": "  \u2713 lint: scanners: nice=nice -n 10\n  \u2713 secrets: secrets: scanners=gitleaks+builtin cross-check\n  \u2713 tests: scanners: nice=nice -n 10",
+      "steps": [
+        {
+          "id": "lint",
+          "type": "script",
+          "passed": true,
+          "output": "scanners: nice=nice -n 10\n",
+          "error": "",
+          "data": {
+            "exit_code": 0
+          }
+        },
+        {
+          "id": "secrets",
+          "type": "script",
+          "passed": true,
+          "output": "secrets: scanners=gitleaks+builtin cross-check\nsecrets: gitleaks bound=timeout 600s (0=off)\nscanners: nice=nice -n 10\nsecrets: gitleaks scope=repo-root <HOME>/mischief\nsecrets: gitleaks parallelism=GOMAXPROCS=4\n12:57PM INF scanned ~5296119 bytes (5.30 MB) in 2.56s\n12:57PM INF no leaks found\nsecrets: gitleaks: clean\nsecrets: builtin cross-check: Scanned 504 files \u2014 clean (excluded harness state: .gitreins/**)\nsecrets: builtin cross-check status: clean\n",
+          "error": "",
+          "data": {
+            "exit_code": 0,
+            "secrets_scanners": [
+              "gitleaks",
+              "builtin"
+            ]
+          }
+        },
+        {
+          "id": "tests",
+          "type": "script",
+          "passed": true,
+          "output": "scanners: nice=nice -n 10\nok  \tgithub.com/trouble-agent/mischief/cmd/mischief\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/backend_docker\t16.432s\nok  \tgithub.com/trouble-agent/mischief/internal/backend_net\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/backend_resource\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/backend_signal\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/backend_sim\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/battery\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/catalog\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/chaos\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/cloudallow\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/daemon\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/doctor\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/journal\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/observe\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/ops\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/plan\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/plane\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/profile\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/profile/findingschema\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/rails\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/reverter\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/sanction\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/selftest\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/verdict\t(cached)\n",
+          "error": "",
+          "data": {
+            "exit_code": 0
+          }
+        }
+      ],
+      "coverage": "secrets+lint+tests"
+    },
+    "tier2": {
+      "id": "tier2",
+      "passed": true,
+      "any_failed": false,
+      "summary": "COMPLETE\n  \u2713 At the fixing commit merged to main: internal/backend_docker leak audit adopts a scratch container as this-run only when embedded pid == os.Getpid() AND a /proc start-time check proves no pid recycle, with stale recycled-pid leftovers swept; env -u GOTMPDIR go test ./internal/backend_docker -count=1 -run TestLiveNoScratchLeak exits 0 on the scheduler host with a planted stale mischief-l0-<currentpid>-<old-nanos> container present and removed; the parameterized audit-core test proves a genuine this-run leak is still reported; package build+vet green; if the docker daemon is unavailable the live arms skip as capability_unavailable and the skip is disclosed.: Commit c5c21b8 on main merges fix 49dceaa (wt/MISCHIEF-DF-082), title matches. Adoption gate: scratchaudit_test.go ours() requires scratchNamePID(name)==a.current AND a.procStart(a.current) ok AND !mint.Before(start) \u2014 a recycled pid (mint predating the current holder's /proc/<pid>/stat field-22 start time) is never adopted; stale() sweeps it (own-pid mint before ownStart, dead holder, live holder started after mint). /proc parsing verified correct: field walk starts after last ')' and reads fields[19] as field 22, converted via btime + CLK_TCK. Live arm: TestLiveNoScratchLeak plants ScratchNamePrefix+strconv.Itoa(os.Getpid())+'-'+UnixNano(now-2h) (live_test.go:248), sweeps via a.stale()+RemoveScratch, then asserts the stale name is gone and leaked() is empty. Command run fresh: env -u GOTMPDIR go test ./internal/backend_docker -count=1 -run 'TestLiveNoScratchLeak' -v -> '--- PASS: TestLiveNoScratchLeak (1.80s)' (no SKIP line; real docker ops ran), exit_code=0; docker ps -a after the run shows 0 mischief-l0 containers (grep count 0), proving plant+remove. Audit-core: TestScratchAuditCore parameterized case 'genuine this-run leak (minted after our start, past grace)' expects leak=true and the stale/not-leaked matrix plus the stale\u2227leaked invariant all PASS in the same run. Build+vet: go build && go vet ./internal/backend_docker -> BUILDVET=0. Skip disclosure: liveCapable (live_test.go:21-30) t.Skipf(\"capability_unavailable: %v\") on NewCLI/Probe failure and on missing local image \u2014 the named-piece skip is in code, and prior stage tests show the daemon path taken here.\n  \u2713 The live arms genuinely executed against the docker daemon on this host rather than being silently skipped (plant/sweep/remove really exercised the recycled-pid leftover): Verbose run output '--- PASS: TestLiveNoScratchLeak (1.80s)' with no SKIP marker; the test duration (1.8\u20132.1s) is docker run/ps/remove round-trips, impossible for a skip; post-run 'docker ps -a | grep -c mischief-l0' returned 0, so the planted stale container and the genuine-leak container were both removed by t.Cleanup.\nThe recycled-pid adoption fix is merged to main and verified live: the audit adopts only pid-equal + /proc-start-proven containers, sweeps recycled-pid leftovers, still reports genuine this-run leaks, builds/vets green, and skips disclose capability_unavailable.",
+      "steps": [
+        {
+          "id": "tier2",
+          "type": "ai_eval",
+          "passed": true,
+          "output": "COMPLETE\n  \u2713 At the fixing commit merged to main: internal/backend_docker leak audit adopts a scratch container as this-run only when embedded pid == os.Getpid() AND a /proc start-time check proves no pid recycle, with stale recycled-pid leftovers swept; env -u GOTMPDIR go test ./internal/backend_docker -count=1 -run TestLiveNoScratchLeak exits 0 on the scheduler host with a planted stale mischief-l0-<currentpid>-<old-nanos> container present and removed; the parameterized audit-core test proves a genuine this-run leak is still reported; package build+vet green; if the docker daemon is unavailable the live arms skip as capability_unavailable and the skip is disclosed.: Commit c5c21b8 on main merges fix 49dceaa (wt/MISCHIEF-DF-082), title matches. Adoption gate: scratchaudit_test.go ours() requires scratchNamePID(name)==a.current AND a.procStart(a.current) ok AND !mint.Before(start) \u2014 a recycled pid (mint predating the current holder's /proc/<pid>/stat field-22 start time) is never adopted; stale() sweeps it (own-pid mint before ownStart, dead holder, live holder started after mint). /proc parsing verified correct: field walk starts after last ')' and reads fields[19] as field 22, converted via btime + CLK_TCK. Live arm: TestLiveNoScratchLeak plants ScratchNamePrefix+strconv.Itoa(os.Getpid())+'-'+UnixNano(now-2h) (live_test.go:248), sweeps via a.stale()+RemoveScratch, then asserts the stale name is gone and leaked() is empty. Command run fresh: env -u GOTMPDIR go test ./internal/backend_docker -count=1 -run 'TestLiveNoScratchLeak' -v -> '--- PASS: TestLiveNoScratchLeak (1.80s)' (no SKIP line; real docker ops ran), exit_code=0; docker ps -a after the run shows 0 mischief-l0 containers (grep count 0), proving plant+remove. Audit-core: TestScratchAuditCore parameterized case 'genuine this-run leak (minted after our start, past grace)' expects leak=true and the stale/not-leaked matrix plus the stale\u2227leaked invariant all PASS in the same run. Build+vet: go build && go vet ./internal/backend_docker -> BUILDVET=0. Skip disclosure: liveCapable (live_test.go:21-30) t.Skipf(\"capability_unavailable: %v\") on NewCLI/Probe failure and on missing local image \u2014 the named-piece skip is in code, and prior stage tests show the daemon path taken here.\n  \u2713 The live arms genuinely executed against the docker daemon on this host rather than being silently skipped (plant/sweep/remove really exercised the recycled-pid leftover): Verbose run output '--- PASS: TestLiveNoScratchLeak (1.80s)' with no SKIP marker; the test duration (1.8\u20132.1s) is docker run/ps/remove round-trips, impossible for a skip; post-run 'docker ps -a | grep -c mischief-l0' returned 0, so the planted stale container and the genuine-leak container were both removed by t.Cleanup.\nThe recycled-pid adoption fix is merged to main and verified live: the audit adopts only pid-equal + /proc-start-proven containers, sweeps recycled-pid leftovers, still reports genuine this-run leaks, builds/vets green, and skips disclose capability_unavailable.",
+          "error": "",
+          "data": {
+            "verdict": "COMPLETE",
+            "items": [
+              {
+                "criterion": "At the fixing commit merged to main: internal/backend_docker leak audit adopts a scratch container as this-run only when embedded pid == os.Getpid() AND a /proc start-time check proves no pid recycle, with stale recycled-pid leftovers swept; env -u GOTMPDIR go test ./internal/backend_docker -count=1 -run TestLiveNoScratchLeak exits 0 on the scheduler host with a planted stale mischief-l0-<currentpid>-<old-nanos> container present and removed; the parameterized audit-core test proves a genuine this-run leak is still reported; package build+vet green; if the docker daemon is unavailable the live arms skip as capability_unavailable and the skip is disclosed.",
+                "status": "PASS",
+                "detail": "Commit c5c21b8 on main merges fix 49dceaa (wt/MISCHIEF-DF-082), title matches. Adoption gate: scratchaudit_test.go ours() requires scratchNamePID(name)==a.current AND a.procStart(a.current) ok AND !mint.Before(start) \u2014 a recycled pid (mint predating the current holder's /proc/<pid>/stat field-22 start time) is never adopted; stale() sweeps it (own-pid mint before ownStart, dead holder, live holder started after mint). /proc parsing verified correct: field walk starts after last ')' and reads fields[19] as field 22, converted via btime + CLK_TCK. Live arm: TestLiveNoScratchLeak plants ScratchNamePrefix+strconv.Itoa(os.Getpid())+'-'+UnixNano(now-2h) (live_test.go:248), sweeps via a.stale()+RemoveScratch, then asserts the stale name is gone and leaked() is empty. Command run fresh: env -u GOTMPDIR go test ./internal/backend_docker -count=1 -run 'TestLiveNoScratchLeak' -v -> '--- PASS: TestLiveNoScratchLeak (1.80s)' (no SKIP line; real docker ops ran), exit_code=0; docker ps -a after the run shows 0 mischief-l0 containers (grep count 0), proving plant+remove. Audit-core: TestScratchAuditCore parameterized case 'genuine this-run leak (minted after our start, past grace)' expects leak=true and the stale/not-leaked matrix plus the stale\u2227leaked invariant all PASS in the same run. Build+vet: go build && go vet ./internal/backend_docker -> BUILDVET=0. Skip disclosure: liveCapable (live_test.go:21-30) t.Skipf(\"capability_unavailable: %v\") on NewCLI/Probe failure and on missing local image \u2014 the named-piece skip is in code, and prior stage tests show the daemon path taken here."
+              },
+              {
+                "criterion": "The live arms genuinely executed against the docker daemon on this host rather than being silently skipped (plant/sweep/remove really exercised the recycled-pid leftover)",
+                "status": "PASS",
+                "detail": "Verbose run output '--- PASS: TestLiveNoScratchLeak (1.80s)' with no SKIP marker; the test duration (1.8\u20132.1s) is docker run/ps/remove round-trips, impossible for a skip; post-run 'docker ps -a | grep -c mischief-l0' returned 0, so the planted stale container and the genuine-leak container were both removed by t.Cleanup.",
+                "derived": true
+              }
+            ],
+            "summary": "The recycled-pid adoption fix is merged to main and verified live: the audit adopts only pid-equal + /proc-start-proven containers, sweeps recycled-pid leftovers, still reports genuine this-run leaks, builds/vets green, and skips disclose capability_unavailable.",
+            "provenance": {
+              "model": "glm-5.3-flash",
+              "base_url_source": "GITREINS_LLM_BASE_URL",
+              "api_key_source": "GITREINS_LLM_API_KEY"
+            },
+            "context_stats": {
+              "diff_source": "first-parent-merge",
+              "diff_bytes": 14936,
+              "prompt_bytes": 19136
+            }
+          }
+        }
+      ],
+      "model": "glm-5.3-flash",
+      "base_url_source": "GITREINS_LLM_BASE_URL",
+      "api_key_source": "GITREINS_LLM_API_KEY",
+      "context_stats": {
+        "diff_source": "first-parent-merge",
+        "diff_bytes": 14936,
+        "prompt_bytes": 19136
+      },
+      "tool_calls": [
+        {
+          "tool": "get_task_item",
+          "command": "get_task_item {\"id\": \"MISCHIEF-DF-082\"}",
+          "exit_code": 0,
+          "output_sha": "dd0151f1e6a2697972f599d7366f9080c6e9374e1a55b64090e49ca04ce80273"
+        },
+        {
+          "tool": "read_file",
+          "command": "read_file {\"limit\": 100, \"offset\": 200, \"path\": \"internal/backend_docker/live_test.go\"}",
+          "exit_code": 0,
+          "output_sha": "d08ba6c9c30c552ed41fe4d0da362403afd1120555e681bcfd942fadd60764ae"
+        },
+        {
+          "tool": "read_file",
+          "command": "read_file {\"limit\": 100, \"offset\": 195, \"path\": \"internal/backend_docker/scratchaudit_test.go\"}",
+          "exit_code": 0,
+          "output_sha": "6b608ae7b95494276903e8ee0c97819688866f70a15b70d7360ba3364fa4e91f"
+        },
+        {
+          "tool": "search_pattern",
+          "command": "search_pattern {\"file_glob\": \"internal/backend_docker/*.go\", \"regex\": \"ScratchNamePrefix|MintScratchName|scratchNamePID|scratchNameMintTime|pidAlive|RemoveScratch\"}",
+          "exit_code": 0,
+          "output_sha": "480859389d38b54b4ac427d0f90309d1e43b5d7bfbe3d3ce0821b298efbabaf1"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd <HOME>/mischief && git log --oneline -5 && git branch -a --contains HEAD 2>/dev/null | head -5",
+          "exit_code": 0,
+          "output_sha": "a857b5a8eb892f03a45352848a2f9a6cdf1c60820bfa442a6b72f7beb55ac32d"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd <HOME>/mischief && env -u GOTMPDIR go test ./internal/backend_docker -count=1 -run 'TestLiveNoScratchLeak|TestScratchAuditCore|TestMintScratchName' -v 2>&1 | tail -25; echo \"EXIT=$?\"",
+          "exit_code": 0,
+          "output_sha": "33364ae8d9d650b2481b803fb4f8d8cb4549cb2aa37fc910b3678fd993f62069"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd <HOME>/mischief && docker ps -a --format '{{.Names}}' | grep mischief-l0 | head; echo \"---\"; env -u GOTMPDIR go build ./internal/backend_docker && env -u GOTMPDIR go vet ./internal/backend_docker; echo \"BUILDVET=$?\"",
+          "exit_code": 0,
+          "output_sha": "f2f3208afee8b1bb6a233d138eec77649293bcf707f14025c801f8684f15a80c"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"MISCHIEF-DF-082 checks:\\n- commit c5c21b8 on main, merge of 49dceaa (wt/MISCHIEF-DF-082) \\u2014 criterion says \\\"merged to main\\\": OK.\\n- scratchAudit in scratchaudit_test.go: ours() requires pid==current AND procStart(current) ok AND !mint.Before(start) -> no adoption unless start-time proves no recycle. stale() sweeps: own-pid mint before ownStart; dead holder; live holder started after mint.\\n- test run: env -u GOTMPDIR go test ./internal/backend_docker -count=1 -run 'TestLiveNoScratchLeak|TestScratchAuditCore|TestMintScratchName' -v -> PASS, EXIT=0. TestLiveNoScratchLeak 2.07s (live arms ran, docker daemon up).\\n- audit-core: TestScratchAuditCore parameterized cases incl genuine this-run leak mint after start past grace -> leaked=true PASS.\\n- build+vet: exit 0.\\n- no mischief-l0 containers left on host after run.\\n- skip disclosure: liveCapable t.Skipf(\\\"capability_unavailable: %v\\\") on NewCLI/Probe fail; ImagePresent skip. Verified in live_test.go.\\nRemaining: verify the live arm really ran (not skipped) \\u2014 v output showed \\\"--- PASS: TestLiveNoScratchLeak (2.07s)\\\" not skip; 2s duration implies real docker ops. Check it planted+removed: container list empty after run. Consider checking verbose skip detection: PASS line confirms it ran live.\", \"key\": \"progress\"}",
+          "exit_code": 0,
+          "output_sha": "72404c3983efc95fface2b81874a8d452ed5c304301c67c3f48ba684a6c7c368"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd <HOME>/mischief && env -u GOTMPDIR go test ./internal/backend_docker -count=1 -run 'TestLiveNoScratchLeak' -v 2>&1 | grep -iE 'skip|PASS|FAIL' ; docker ps -a --format '{{.Names}}' | grep -c mischief-l0; echo \"leftover_count_exit=$?\"",
+          "exit_code": 0,
+          "output_sha": "d87eb2c5124a735e63b19234ae833095700e37b6f01d653fefbd50ff5ede5e7f"
+        }
+      ]
+    },
+    "fix_verification": {
+      "id": "fix_verification",
+      "passed": true,
+      "any_failed": false,
+      "summary": "fix_verification: 0 finding(s) verified",
+      "steps": [
+        {
+          "id": "fix_verification",
+          "type": "fix_verification",
+          "passed": true,
+          "output": "fix_verification: 0 finding(s) verified",
+          "error": "",
+          "data": {
+            "dispositions": [],
+            "counts": {}
+          }
+        }
+      ]
+    }
+  },
+  "context_stats": {
+    "diff_source": "first-parent-merge",
+    "diff_bytes": 14936,
+    "prompt_bytes": 19136
+  },
+  "review": {
+    "reviewer_email": "totalwindupflightsystems@gmail.com",
+    "reviewer_name": "totalwindupflightsystems",
+    "commit_author_email": "totalwindupflightsystems@gmail.com",
+    "commit_author_name": "totalwindupflightsystems",
+    "self_review": true,
+    "findings": [],
+    "summary": "",
+    "error": "no diff to review (clean tree, no commit anchor)",
+    "review_state": {
+      "emitted": [],
+      "carried": []
+    }
+  },
+  "tier1": {
+    "passed": true,
+    "any_failed": false,
+    "summary": "  \u2713 lint: scanners: nice=nice -n 10\n  \u2713 secrets: secrets: scanners=gitleaks+builtin cross-check\n  \u2713 tests: scanners: nice=nice -n 10",
+    "source": "pipeline",
+    "lanes": {},
+    "total_wall_seconds": 0.0
+  },
+  "summary": "Stage tier1: PASS\n    \u2713 lint: scanners: nice=nice -n 10\n  \u2713 secrets: secrets: scanners=gitleaks+builtin cross-check\n  \u2713 tests: scanners: nice=nice -n 10\n\nStage tier2: PASS\n  COMPLETE\n  \u2713 At the fixing commit merged to main: internal/backend_docker leak audit adopts a scratch container as this-run only when embedded pid == os.Getpid() AND a /proc start-time check proves no pid recycle, with stale recycled-pid leftovers swept; env -u GOTMPDIR go test ./internal/backend_docker -count=1 -run TestLiveNoScratchLeak exits 0 on the scheduler host with a planted stale mischief-l0-<currentpid>-<old-nanos> container present and removed; the parameterized audit-core test proves a genuine this-run leak is still reported; package build+vet green; if the docker daemon is unavailable the live arms skip as capability_unavailable and the skip is disclosed.: Commit c5c21b8 on main merges fix 49dceaa (wt/MISCHIEF-DF-082), title matches. Adoption gate: scratchaudit_test.go ours() requires scratchNamePID(name)==a.current AND a.procStart(a.current) ok AND !mint.Before(start) \u2014 a recycled pid (mint predating the current holder's /proc/<pid>/stat field-22 start time) is never adopted; stale() sweeps it (own-pid mint before ownStart, dead holder, live holder started after mint). /proc parsing verified correct: field walk starts after last ')' and reads fields[19] as field 22, converted via btime + CLK_TCK. Live arm: TestLiveNoScratchLeak plants ScratchNamePrefix+strconv.Itoa(os.Getpid())+'-'+UnixNano(now-2h) (live_test.go:248), sweeps via a.stale()+RemoveScratch, then asserts the stale name is gone and leaked() is empty. Command run fresh: env -u GOTMPDIR go test ./internal/backend_docker -count=1 -run 'TestLiveNoScratchLeak' -v -> '--- PASS: TestLiveNoScratchLeak (1.80s)' (no SKIP line; real docker ops ran), exit_code=0; docker ps -a after the run shows 0 mischief-l0 containers (grep count 0), proving plant+remove. Audit-core: TestScratchAuditCore parameterized case 'genuine this-run leak (minted after our start, past grace)' expects leak=true and the stale/not-leaked matrix plus the stale\u2227leaked invariant all PASS in the same run. Build+vet: go build && go vet ./internal/backend_docker -> BUILDVET=0. Skip disclosure: liveCapable (live_test.go:21-30) t.Skipf(\"capability_unavailable: %v\") on NewCLI/Probe failure and on missing local image \u2014 the named-piece skip is in code, and prior stage tests show the daemon path taken here.\n  \u2713 The live arms genuinely executed against the docker daemon on this host rather than being silently skipped (plant/sweep/remove really exercised the recycled-pid leftover): Verbose run output '--- PASS: TestLiveNoScratchLeak (1.80s)' with no SKIP marker; the test duration (1.8\u20132.1s) is docker run/ps/remove round-trips, impossible for a skip; post-run 'docker ps -a | grep -c mischief-l0' returned 0, so the planted stale container and the genuine-leak container were both removed by t.Cleanup.\nThe recycled-pid adoption fix is merged to main and verified live: the audit adopts only pid-equal + /proc-start-proven containers, sweeps recycled-pid leftovers, still reports genuine this-run leaks, builds/vets green, and skips disclose capability_unavailable.\n\nStage fix_verification: PASS\n  fix_verification: 0 finding(s) verified\n\nOverall: PASS \u2713",
+  "evaluated_at": "2026-12-01T17:58:08.504519",
+  "supersedes": null,
+  "superseded_by": null,
+  "evidence": {
+    "collected_at": "2026-12-01T17:58:08.524034+00:00",
+    "items": [
+      {
+        "name": "patch",
+        "label": "Landed commit patch",
+        "file": "commit.patch",
+        "bytes": 686,
+        "truncated": false,
+        "source": "git show c5c21b85a745"
+      }
+    ],
+    "task_id": "MISCHIEF-DF-082"
+  }
+}

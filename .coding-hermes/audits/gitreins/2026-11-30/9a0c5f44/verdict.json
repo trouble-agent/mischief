@@ -1,0 +1,377 @@
+{
+  "task_id": "MISCHIEF-DF-079",
+  "task_title": "Remove stale AC-8 load-gate note from profile findings",
+  "task_criteria": [
+    "grep -rn 'not wired into profile run' --include=*.go internal/ cmd/ exits 1 at the fixing commit; a focused test pins the emitted profile notes; docs/dogfood/2026-11-29-profile-sanctioned-run.md no longer claims the gate is missing; the closing evidence quotes a live load_gate refusal rc=2 above gate or the seam-test rc=0 below-gate direction and names the fixing sha"
+  ],
+  "passed": true,
+  "worktree": "<HOME>/mischief",
+  "branch": "main",
+  "commit": "360f044034ab01b6c2a5d9a2b5c0ddfd927a933f",
+  "pass_class": "degraded",
+  "tier2_skipped": false,
+  "working_tree_content_fingerprint": "48a77e8af70262a8ef8ebfaac85e42f19733ba53b33bade3953231cb5c0ed9e3",
+  "working_tree_dirty_path_count": 1,
+  "items": [
+    {
+      "criterion": "grep -rn 'not wired into profile run' --include=*.go internal/ cmd/ exits 1 at the fixing commit; a focused test pins the emitted profile notes; docs/dogfood/2026-11-29-profile-sanctioned-run.md no longer claims the gate is missing; the closing evidence quotes a live load_gate refusal rc=2 above gate or the seam-test rc=0 below-gate direction and names the fixing sha",
+      "status": "PASS",
+      "detail": "(a) run_command `grep -rn 'not wired into profile run' --include=*.go internal/ cmd/` \u2192 exit_code 0, output 'grep exit: 1' (no matches) at HEAD 360f044; `git grep ... 156ec0e -- internal cmd` \u2192 exit 1 at the fixing commit 156ec0ec438411838e19032edd95177caca1f238, which exists (`git cat-file -t` \u2192 commit) and is merged to main via 2f36bfe. `git show 156ec0e -- internal/profile/executor.go` shows exactly the removed line 'notes = append(notes, \"the AC-8 load gate is not wired into profile run in this build\")'. (b) Focused test TestRunNotesNeverClaimTheLoadGateIsMissing (internal/profile/executor_test.go:439-474) pins the exact emitted notes slice and fails on any 'load gate'/'not wired' text; fresh run: `--- PASS: TestRunNotesNeverClaimTheLoadGateIsMissing ... ok github.com/trouble-agent/mischief/internal/profile 0.031s` rc=0, whole package `ok ... 2.758s`. CLI surface pinned too: cmd/mischief/profile_load_gate_test.go:96-101 unmarshals stdout notes and fails on a gate claim; TestProfileRunHealthyLoadProceedsPastTheGate and TestProfileRunSaturatedHostRefusesBeforeLanding both PASS fresh, and the full ./cmd/mischief package rerun `-count=1` gave `ok ... 15.275s` EXIT:0. Gate wiring itself confirmed reachable: cmd/mischief/profile.go:46-63 profileLoadGateCheck builds rails.NewLoadGate at doctor.LoadThreshold/PSIThreshold and :250-254 refuses with exit 2 before any run dir is created. (c) docs/dogfood/2026-11-29-profile-sanctioned-run.md:44-66 reframes the note as historical ('The third was wrong') and adds '**Correction (2026-11-30, MISCHIEF-DF-079):** the AC-8 load gate IS wired into `profile run`' \u2014 no remaining claim that the gate is missing. (d) .coding-hermes/evidence/mischief-df-079/20261130/REPORT.md:12 names fixing sha 156ec0ec438411838e19032edd95177caca1f238 (backfilled by bdbf65c); quotes the live above-gate refusal `profile run: rails: load_gate: host saturated, fault refused \u2014 measured loadavg 1m 26.99 >= gate 12.00` at rc=2 with nothing written to the runs dir, and covers the below-gate direction with the seam test's quoted rc=0 PASS (live below-gate leg explicitly marked HOST-CONDITION-OUTSTANDING)."
+    }
+  ],
+  "merge_recommendation": "needs_review",
+  "stages": {
+    "tier1": {
+      "id": "tier1",
+      "passed": true,
+      "any_failed": false,
+      "summary": "  \u2713 lint: scanners: nice=nice -n 10\n  \u2713 tests: scanners: nice=nice -n 10\n  \u2713 secrets: secrets: scanners=gitleaks+builtin cross-check",
+      "steps": [
+        {
+          "id": "lint",
+          "type": "script",
+          "passed": true,
+          "output": "scanners: nice=nice -n 10\n",
+          "error": "",
+          "data": {
+            "exit_code": 0
+          }
+        },
+        {
+          "id": "tests",
+          "type": "script",
+          "passed": true,
+          "output": "scanners: nice=nice -n 10\nok  \tgithub.com/trouble-agent/mischief/cmd/mischief\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/backend_docker\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/backend_net\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/backend_resource\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/backend_signal\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/backend_sim\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/battery\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/catalog\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/chaos\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/cloudallow\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/daemon\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/doctor\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/journal\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/observe\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/ops\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/plan\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/plane\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/profile\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/rails\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/reverter\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/sanction\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/selftest\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/verdict\t(cached)\n",
+          "error": "",
+          "data": {
+            "exit_code": 0
+          }
+        },
+        {
+          "id": "secrets",
+          "type": "script",
+          "passed": true,
+          "output": "secrets: scanners=gitleaks+builtin cross-check\nsecrets: gitleaks bound=timeout 600s (0=off)\nscanners: nice=nice -n 10\nsecrets: gitleaks scope=repo-root <HOME>/mischief\nsecrets: gitleaks parallelism=GOMAXPROCS=4\n1:17PM INF scanned ~5237447 bytes (5.24 MB) in 2.55s\n1:17PM INF no leaks found\nsecrets: gitleaks: clean\nWARN: hook_timeout=300s <= test_timeout=1200s in <HOME>/mischief: the guard would be cut off mid-run and report a fail-open PASS. Raising this run's budget to 1320s \u2014 set guards.hook_timeout above guards.test_timeout to fix it at the source.\nsecrets: builtin cross-check: Scanned 497 files \u2014 clean (excluded harness state: .gitreins/**)\nsecrets: builtin cross-check status: clean\n",
+          "error": "",
+          "data": {
+            "exit_code": 0,
+            "secrets_scanners": [
+              "gitleaks",
+              "builtin"
+            ]
+          }
+        }
+      ],
+      "coverage": "secrets+lint+tests"
+    },
+    "tier2": {
+      "id": "tier2",
+      "passed": true,
+      "any_failed": false,
+      "summary": "COMPLETE\n  \u2713 grep -rn 'not wired into profile run' --include=*.go internal/ cmd/ exits 1 at the fixing commit; a focused test pins the emitted profile notes; docs/dogfood/2026-11-29-profile-sanctioned-run.md no longer claims the gate is missing; the closing evidence quotes a live load_gate refusal rc=2 above gate or the seam-test rc=0 below-gate direction and names the fixing sha: (a) run_command `grep -rn 'not wired into profile run' --include=*.go internal/ cmd/` \u2192 exit_code 0, output 'grep exit: 1' (no matches) at HEAD 360f044; `git grep ... 156ec0e -- internal cmd` \u2192 exit 1 at the fixing commit 156ec0ec438411838e19032edd95177caca1f238, which exists (`git cat-file -t` \u2192 commit) and is merged to main via 2f36bfe. `git show 156ec0e -- internal/profile/executor.go` shows exactly the removed line 'notes = append(notes, \"the AC-8 load gate is not wired into profile run in this build\")'. (b) Focused test TestRunNotesNeverClaimTheLoadGateIsMissing (internal/profile/executor_test.go:439-474) pins the exact emitted notes slice and fails on any 'load gate'/'not wired' text; fresh run: `--- PASS: TestRunNotesNeverClaimTheLoadGateIsMissing ... ok github.com/trouble-agent/mischief/internal/profile 0.031s` rc=0, whole package `ok ... 2.758s`. CLI surface pinned too: cmd/mischief/profile_load_gate_test.go:96-101 unmarshals stdout notes and fails on a gate claim; TestProfileRunHealthyLoadProceedsPastTheGate and TestProfileRunSaturatedHostRefusesBeforeLanding both PASS fresh, and the full ./cmd/mischief package rerun `-count=1` gave `ok ... 15.275s` EXIT:0. Gate wiring itself confirmed reachable: cmd/mischief/profile.go:46-63 profileLoadGateCheck builds rails.NewLoadGate at doctor.LoadThreshold/PSIThreshold and :250-254 refuses with exit 2 before any run dir is created. (c) docs/dogfood/2026-11-29-profile-sanctioned-run.md:44-66 reframes the note as historical ('The third was wrong') and adds '**Correction (2026-11-30, MISCHIEF-DF-079):** the AC-8 load gate IS wired into `profile run`' \u2014 no remaining claim that the gate is missing. (d) .coding-hermes/evidence/mischief-df-079/20261130/REPORT.md:12 names fixing sha 156ec0ec438411838e19032edd95177caca1f238 (backfilled by bdbf65c); quotes the live above-gate refusal `profile run: rails: load_gate: host saturated, fault refused \u2014 measured loadavg 1m 26.99 >= gate 12.00` at rc=2 with nothing written to the runs dir, and covers the below-gate direction with the seam test's quoted rc=0 PASS (live below-gate leg explicitly marked HOST-CONDITION-OUTSTANDING).\nThe stale AC-8 note is gone from internal/profile at HEAD and at fixing commit 156ec0e (grep exit 1), the emitted notes are pinned by a focused internal test plus a CLI-surface assertion (all fresh runs green, full cmd/mischief package EXIT:0), the dogfood doc carries a dated correction stating the gate is wired, and the evidence report quotes the live rc=2 above-gate refusal and the seam-test rc=0 below-gate direction while naming the fixing sha.",
+      "steps": [
+        {
+          "id": "tier2",
+          "type": "ai_eval",
+          "passed": true,
+          "output": "COMPLETE\n  \u2713 grep -rn 'not wired into profile run' --include=*.go internal/ cmd/ exits 1 at the fixing commit; a focused test pins the emitted profile notes; docs/dogfood/2026-11-29-profile-sanctioned-run.md no longer claims the gate is missing; the closing evidence quotes a live load_gate refusal rc=2 above gate or the seam-test rc=0 below-gate direction and names the fixing sha: (a) run_command `grep -rn 'not wired into profile run' --include=*.go internal/ cmd/` \u2192 exit_code 0, output 'grep exit: 1' (no matches) at HEAD 360f044; `git grep ... 156ec0e -- internal cmd` \u2192 exit 1 at the fixing commit 156ec0ec438411838e19032edd95177caca1f238, which exists (`git cat-file -t` \u2192 commit) and is merged to main via 2f36bfe. `git show 156ec0e -- internal/profile/executor.go` shows exactly the removed line 'notes = append(notes, \"the AC-8 load gate is not wired into profile run in this build\")'. (b) Focused test TestRunNotesNeverClaimTheLoadGateIsMissing (internal/profile/executor_test.go:439-474) pins the exact emitted notes slice and fails on any 'load gate'/'not wired' text; fresh run: `--- PASS: TestRunNotesNeverClaimTheLoadGateIsMissing ... ok github.com/trouble-agent/mischief/internal/profile 0.031s` rc=0, whole package `ok ... 2.758s`. CLI surface pinned too: cmd/mischief/profile_load_gate_test.go:96-101 unmarshals stdout notes and fails on a gate claim; TestProfileRunHealthyLoadProceedsPastTheGate and TestProfileRunSaturatedHostRefusesBeforeLanding both PASS fresh, and the full ./cmd/mischief package rerun `-count=1` gave `ok ... 15.275s` EXIT:0. Gate wiring itself confirmed reachable: cmd/mischief/profile.go:46-63 profileLoadGateCheck builds rails.NewLoadGate at doctor.LoadThreshold/PSIThreshold and :250-254 refuses with exit 2 before any run dir is created. (c) docs/dogfood/2026-11-29-profile-sanctioned-run.md:44-66 reframes the note as historical ('The third was wrong') and adds '**Correction (2026-11-30, MISCHIEF-DF-079):** the AC-8 load gate IS wired into `profile run`' \u2014 no remaining claim that the gate is missing. (d) .coding-hermes/evidence/mischief-df-079/20261130/REPORT.md:12 names fixing sha 156ec0ec438411838e19032edd95177caca1f238 (backfilled by bdbf65c); quotes the live above-gate refusal `profile run: rails: load_gate: host saturated, fault refused \u2014 measured loadavg 1m 26.99 >= gate 12.00` at rc=2 with nothing written to the runs dir, and covers the below-gate direction with the seam test's quoted rc=0 PASS (live below-gate leg explicitly marked HOST-CONDITION-OUTSTANDING).\nThe stale AC-8 note is gone from internal/profile at HEAD and at fixing commit 156ec0e (grep exit 1), the emitted notes are pinned by a focused internal test plus a CLI-surface assertion (all fresh runs green, full cmd/mischief package EXIT:0), the dogfood doc carries a dated correction stating the gate is wired, and the evidence report quotes the live rc=2 above-gate refusal and the seam-test rc=0 below-gate direction while naming the fixing sha.",
+          "error": "",
+          "data": {
+            "verdict": "COMPLETE",
+            "items": [
+              {
+                "criterion": "grep -rn 'not wired into profile run' --include=*.go internal/ cmd/ exits 1 at the fixing commit; a focused test pins the emitted profile notes; docs/dogfood/2026-11-29-profile-sanctioned-run.md no longer claims the gate is missing; the closing evidence quotes a live load_gate refusal rc=2 above gate or the seam-test rc=0 below-gate direction and names the fixing sha",
+                "status": "PASS",
+                "detail": "(a) run_command `grep -rn 'not wired into profile run' --include=*.go internal/ cmd/` \u2192 exit_code 0, output 'grep exit: 1' (no matches) at HEAD 360f044; `git grep ... 156ec0e -- internal cmd` \u2192 exit 1 at the fixing commit 156ec0ec438411838e19032edd95177caca1f238, which exists (`git cat-file -t` \u2192 commit) and is merged to main via 2f36bfe. `git show 156ec0e -- internal/profile/executor.go` shows exactly the removed line 'notes = append(notes, \"the AC-8 load gate is not wired into profile run in this build\")'. (b) Focused test TestRunNotesNeverClaimTheLoadGateIsMissing (internal/profile/executor_test.go:439-474) pins the exact emitted notes slice and fails on any 'load gate'/'not wired' text; fresh run: `--- PASS: TestRunNotesNeverClaimTheLoadGateIsMissing ... ok github.com/trouble-agent/mischief/internal/profile 0.031s` rc=0, whole package `ok ... 2.758s`. CLI surface pinned too: cmd/mischief/profile_load_gate_test.go:96-101 unmarshals stdout notes and fails on a gate claim; TestProfileRunHealthyLoadProceedsPastTheGate and TestProfileRunSaturatedHostRefusesBeforeLanding both PASS fresh, and the full ./cmd/mischief package rerun `-count=1` gave `ok ... 15.275s` EXIT:0. Gate wiring itself confirmed reachable: cmd/mischief/profile.go:46-63 profileLoadGateCheck builds rails.NewLoadGate at doctor.LoadThreshold/PSIThreshold and :250-254 refuses with exit 2 before any run dir is created. (c) docs/dogfood/2026-11-29-profile-sanctioned-run.md:44-66 reframes the note as historical ('The third was wrong') and adds '**Correction (2026-11-30, MISCHIEF-DF-079):** the AC-8 load gate IS wired into `profile run`' \u2014 no remaining claim that the gate is missing. (d) .coding-hermes/evidence/mischief-df-079/20261130/REPORT.md:12 names fixing sha 156ec0ec438411838e19032edd95177caca1f238 (backfilled by bdbf65c); quotes the live above-gate refusal `profile run: rails: load_gate: host saturated, fault refused \u2014 measured loadavg 1m 26.99 >= gate 12.00` at rc=2 with nothing written to the runs dir, and covers the below-gate direction with the seam test's quoted rc=0 PASS (live below-gate leg explicitly marked HOST-CONDITION-OUTSTANDING)."
+              }
+            ],
+            "summary": "The stale AC-8 note is gone from internal/profile at HEAD and at fixing commit 156ec0e (grep exit 1), the emitted notes are pinned by a focused internal test plus a CLI-surface assertion (all fresh runs green, full cmd/mischief package EXIT:0), the dogfood doc carries a dated correction stating the gate is wired, and the evidence report quotes the live rc=2 above-gate refusal and the seam-test rc=0 below-gate direction while naming the fixing sha.",
+            "provenance": {
+              "model": "glm-5.3-flash",
+              "base_url_source": "GITREINS_LLM_BASE_URL",
+              "api_key_source": "GITREINS_LLM_API_KEY"
+            },
+            "context_stats": {
+              "diff_source": "working-tree",
+              "diff_bytes": 0,
+              "prompt_bytes": 4153
+            }
+          }
+        }
+      ],
+      "model": "glm-5.3-flash",
+      "base_url_source": "GITREINS_LLM_BASE_URL",
+      "api_key_source": "GITREINS_LLM_API_KEY",
+      "context_stats": {
+        "diff_source": "working-tree",
+        "diff_bytes": 0,
+        "prompt_bytes": 4153
+      },
+      "tool_calls": [
+        {
+          "tool": "get_task_item",
+          "command": "get_task_item {\"id\": \"MISCHIEF-DF-079\"}",
+          "exit_code": 0,
+          "output_sha": "73a10b5e2b9f20527a1f93b8482d3ff964154d658f51fceb4922ac208ee902a0"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd <HOME>/mischief && git log --oneline -15",
+          "exit_code": 0,
+          "output_sha": "8d490c8a43cd5eeee0ae12f1492021ba2696b7df2cfa59e80931a93e5c5541ee"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd <HOME>/mischief && grep -rn 'not wired into profile run' --include=*.go internal/ cmd/ ; echo \"grep exit: $?\"",
+          "exit_code": 0,
+          "output_sha": "8838956ccec65add3202510510760cd8cb29ccc27ebf9540d231b19f23a9171f"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd <HOME>/mischief && git grep -n 'not wired into profile run' 156ec0e -- 'internal/*.go' 'cmd/*.go' ; echo \"git grep at 156ec0e exit: $?\"; git show --stat 156ec0e | head -30",
+          "exit_code": 0,
+          "output_sha": "828c79fbe8233a5ee3ffd9722a46d16144a980e34914d34c8944efb619785edf"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd <HOME>/mischief && git show 156ec0e | head -150",
+          "exit_code": 0,
+          "output_sha": "dfb985e073a4195b89d18fe04126765db618dea5ae5c717a8b475004adc289a9"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd <HOME>/mischief && git cat-file -t e9f14f2f89374c64cd69eebe5f1a0a1365739041 2>&1; echo \"---\"; git log --all --oneline | grep -i e9f14f2 ; echo \"grep exit: $?\"; echo \"---\"; git show 2f36bfe --stat | head -30",
+          "exit_code": 0,
+          "output_sha": "706b86442cf34f42de40ebfc16f5a53994e03fd87ba8eeebac0cc79ee14faf27"
+        },
+        {
+          "tool": "read_file",
+          "command": "read_file {\"path\": \".coding-hermes/evidence/mischief-df-079/20261130/REPORT.md\"}",
+          "exit_code": 0,
+          "output_sha": "6372a0d38c20fc113e13f987a473cb30e34fbb812a5a9d767ae8eb7640a92d56"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd <HOME>/mischief && cat .gitreins/config.yaml | head -40; echo \"===\"; grep -rn \"not wired into profile run\" --include=*.go internal/ cmd/; echo \"grep exit: $?\"; echo \"===\"; git grep -n \"not wired into profile run\" 156ec0e -- internal cmd; echo \"git grep at fixing commit exit: $?\"",
+          "exit_code": 0,
+          "output_sha": "c1656c4f33216f6d4fb0666055a1c0e0b0ac8dff2344333eced2b309886bd78a"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd <HOME>/mischief && grep -rn \"not wired\" --include=*.go . ; echo \"broader grep exit: $?\"; echo \"===\"; git show 156ec0e -- internal/profile/executor.go",
+          "exit_code": 0,
+          "output_sha": "89301bf8b61d09c1cafc5166f8f0e7cadc1f0a87944aa42a04486622c29ccf8c"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd <HOME>/mischief && sed -n 420,480p internal/profile/executor_test.go; echo \"===\"; sed -n 60,120p cmd/mischief/profile_load_gate_test.go",
+          "exit_code": 0,
+          "output_sha": "598fd797590846a01c9a431f4359887c59ffa19391de2d77f5759be84aba48f3"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd <HOME>/mischief && grep -n \"load gate\\|not wired\\|Correction\" docs/dogfood/2026-11-29-profile-sanctioned-run.md; echo \"===\"; ls .gitreins 2>/dev/null || echo \"no .gitreins dir\"; ls -a | head -30",
+          "exit_code": 0,
+          "output_sha": "ef5dfdf08f069346dd2f3aba30401ff2549c052821f93830e3288ef686091904"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd <HOME>/mischief && sed -n 35,75p docs/dogfood/2026-11-29-profile-sanctioned-run.md",
+          "exit_code": 0,
+          "output_sha": "59470e7667b7c866c271f3f66aaad3b6bb135b282f9dde1f21c536c408026316"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd <HOME>/mischief && grep -n \"profileLoadGateCheck\\|NewLoadGate\\|LoadThreshold\\|PSIThreshold\" cmd/mischief/profile.go | head -20",
+          "exit_code": 0,
+          "output_sha": "700c46cef17769ff28782e3bf10979277324ad90dec38c84102f26e7f49aee11"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd <HOME>/mischief && grep -n \"test_command\\|hook_timeout\\|lint\" .gitreins/tasks.yaml | head -10",
+          "exit_code": 0,
+          "output_sha": "9f0ceefc097c885ab22d3e04bb64746b30b24a9b1b23d2646c345702e0132a5a"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd <HOME>/mischief && env -u GOTMPDIR go test ./internal/profile -run TestRunNotesNeverClaimTheLoadGateIsMissing -count=1 -v 2>&1 | tail -8; echo \"rc=$?\"",
+          "exit_code": 0,
+          "output_sha": "c2a4dc5e5182298be9ea0e38b9bbbc32945b173d847cdaa676642a8e5bd0d8a2"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd <HOME>/mischief && env -u GOTMPDIR go test ./cmd/mischief -run 'TestProfileLoadGate|TestProfileRunHealthyLoadProceedsPastTheGate' -count=1 -v 2>&1 | tail -20; echo \"rc=$?\"",
+          "exit_code": 0,
+          "output_sha": "bd74255c75da4534af14539b141129e8dde53d7fd05f3169bac353fa29925777"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd <HOME>/mischief && env -u GOTMPDIR go build ./... && env -u GOTMPDIR go test ./internal/profile ./cmd/mischief -count=1 2>&1 | tail -6; echo \"rc=$?\"",
+          "exit_code": -15,
+          "output_sha": "d60d4b5f4eb725a65ad6fef5409d41249e360198695990745668c99dea176928"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd <HOME>/mischief && env -u GOTMPDIR go test ./internal/profile -count=1 2>&1 | tail -3",
+          "exit_code": 0,
+          "output_sha": "3110d56b03e43beccb7f717b6eed35aaaa512aecc783436572fbfcbd943c5f74"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd <HOME>/mischief && nohup env -u GOTMPDIR go test ./cmd/mischief -count=1 > /tmp/df079_cmdtest.log 2>&1 & echo \"started $!\"",
+          "exit_code": 0,
+          "output_sha": "b5301067c3faf5054bba8bc9d9167e9dc4e4742fa10c202fac89c1fd7e98e4e8"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd <HOME>/mischief && sed -n 465,500p internal/profile/executor.go; echo \"===\"; grep -n \"MISCHIEF-DF-079\" .coding-hermes/board/tasks.jsonl | tail -2 | cut -c1-600",
+          "exit_code": 0,
+          "output_sha": "720890b126dea7cafdec7028fedbf103aa44dc7e53e010c96b5739b94ed4833e"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd <HOME>/mischief && python3 -c \"\nimport json\nfor line in open('.coding-hermes/board/tasks.jsonl'):\n    if 'MISCHIEF-DF-079' in line and '\\\"complete\\\"' in line:\n        d=json.loads(line)\n        print('commit_hash:', d.get('commit_hash'))\n        print('status:', d.get('status'))\n        r=d.get('reasoning','')\n        print('--- reasoning ---')\n        print(r[:2600])\n\"",
+          "exit_code": 0,
+          "output_sha": "baffa2bebf9dc6b0bce29fec5c1000f587dc54a7db82dc2f6f1d220e627093c4"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd <HOME>/mischief && python3 -c \"\nimport json\nfor line in open('.coding-hermes/board/events.jsonl'):\n    if 'MISCHIEF-DF-079' in line:\n        d=json.loads(line)\n        print(d.get('ts',''), d.get('kind',d.get('type','')), str(d.get('summary',d.get('note','')))[:300])\n\" ; echo \"===\"; tail -c 2000 .coding-hermes/board/events.jsonl",
+          "exit_code": 0,
+          "output_sha": "6c911ec54afe07506702ef83d4ffd26439c50fa525e6927a38dba7bd3770839f"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd <HOME>/mischief && cat /tmp/df079_cmdtest.log | tail -5; echo \"log end; pgrep:\"; pgrep -f \"go test ./cmd/mischief\" >/dev/null && echo \"still running\" || echo \"done\"",
+          "exit_code": 0,
+          "output_sha": "feca5ed970dc07a8f80e6b9f06bd9d13cde8676c5063a5ce21caae9be13831f3"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd <HOME>/mischief && sed -n 36,75p cmd/mischief/profile.go && sed -n 240,265p cmd/mischief/profile.go",
+          "exit_code": 0,
+          "output_sha": "a3062f738e1ce374feb56d9389598dbb9c2faa7a97c521bb40a18e62906482b9"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd <HOME>/mischief && setsid bash -c 'env -u GOTMPDIR go test ./cmd/mischief -count=1 > /tmp/df079_cmdtest2.log 2>&1; echo \"EXIT:$?\" >> /tmp/df079_cmdtest2.log' < /dev/null > /dev/null 2>&1 & echo launched",
+          "exit_code": 0,
+          "output_sha": "b140b9f4d11154e8adec024516255299557bfec768e78ec84aa528991a498ad1"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd <HOME>/mischief && grep -n \"TestProfileRunSaturatedHostRefusesBeforeLanding\\|writeHealthyLoad\\|func TestProfileLoadGate\" cmd/mischief/profile_load_gate_test.go | head",
+          "exit_code": 0,
+          "output_sha": "65cf707676494a5a68ad70933dc1a515746439c576a44686224bc61bc599ceb5"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd <HOME>/mischief && env -u GOTMPDIR go test ./cmd/mischief -run 'TestProfileRunSaturatedHostRefusesBeforeLanding' -count=1 -v 2>&1 | tail -5; echo \"rc=$?\"",
+          "exit_code": 0,
+          "output_sha": "ad050cd2dc3a4cb09e583829a9050cd458d976a9ba9eb782e3a0a37905e692b6"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"Task MISCHIEF-DF-079, 1 given criterion with 4 sub-parts:\\n(a) grep exit 1: VERIFIED \\u2014 run_command grep exit 1 at HEAD; git grep at 156ec0e exit 1. Fixing commit 156ec0ec... exists, is ancestor of HEAD (merged via 2f36bfe).\\n(b) focused test: TestRunNotesNeverClaimTheLoadGateIsMissing internal/profile/executor_test.go:439 \\u2014 pins exact 2-note slice + rejects \\\"load gate\\\"/\\\"not wired\\\"; PASSED fresh (rc=0). Plus cmd/mischief/profile_load_gate_test.go:99 healthy-path CLI assertion; TestProfileRunHealthyLoadProceedsPastTheGate PASSED fresh.\\n(c) doc: docs/dogfood/2026-11-29-profile-sanctioned-run.md:49-66 \\u2014 stale claim reframed as historical, Correction (2026-11-30, MISCHIEF-DF-079) states gate IS wired. No remaining claim that gate is missing.\\n(d) closing evidence: .coding-hermes/evidence/mischief-df-079/20261130/REPORT.md \\u2014 live above-gate probe rc=2 \\\"host saturated, fault refused \\u2014 measured loadavg 1m 26.99 >= gate 12.00\\\" quoted; below-gate covered by seam-test rc=0 (TestProfileRunHealthyLoadProceedsPastTheGate PASS quoted, live below-gate leg marked HOST-CONDITION-OUTSTANDING); fixing sha 156ec0ec438411838e19032edd95177caca1f238 named and backfilled in report line 12.\\nGate wiring confirmed: cmd/mischief/profile.go:46-63 profileLoadGateCheck, :250-254 called before writes, rc=2.\\nPending: full ./cmd/mischief package test (running detached, log /tmp/df079_cmdtest2.log).\\nDerived criteria: none needed \\u2014 criterion already covers seam/test/doc/evidence; no additional requirement this change needs. Actually consider one: idempotency/back-compat trivial. I'll keep derived list empty unless evidence demands.\\n\", \"key\": \"progress\"}",
+          "exit_code": 0,
+          "output_sha": "ee2863f184f4e481619d3a6fbc92b5720081b5fadaf9a048aeda4970313c7a19"
+        },
+        {
+          "tool": "run_command",
+          "command": "sleep 60; cat /tmp/df079_cmdtest2.log; pgrep -f \"[g]o test ./cmd/mischief\" >/dev/null && echo \"STILL RUNNING\" || echo \"RUN DONE\"",
+          "exit_code": -15,
+          "output_sha": "97fd0bb218d39f97642ed34da821322526afc2767b1377c26ae15bfd4dea97a3"
+        },
+        {
+          "tool": "run_command",
+          "command": "cat /tmp/df079_cmdtest2.log 2>/dev/null; echo \"---\"; pgrep -f \"[g]o test ./cmd/mischief\" >/dev/null && echo \"STILL RUNNING\" || echo \"RUN DONE\"",
+          "exit_code": 0,
+          "output_sha": "62db328a6ffb18164d2d7fcfe785545308ff76a813ff54ea0bd879ff1aed6497"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"verified_0: PASS \\u2014 all 4 sub-parts.\\n(a) `grep -rn 'not wired into profile run' --include=*.go internal/ cmd/` \\u2192 exit 1 (no output) at HEAD 360f044; `git grep -n ... 156ec0e -- internal cmd` \\u2192 exit 1 at fixing commit 156ec0ec438411838e19032edd95177caca1f238, which exists and was merged to main via 2f36bfe (ancestor of HEAD). The single removed line confirmed in `git show 156ec0e -- internal/profile/executor.go` (deleted: notes = append(notes, \\\"the AC-8 load gate is not wired into profile run in this build\\\")).\\n(b) Focused test TestRunNotesNeverClaimTheLoadGateIsMissing at internal/profile/executor_test.go:439-474 pins the exact 2-note slice and rejects any note containing \\\"load gate\\\"/\\\"not wired\\\" \\u2014 fresh run: `--- PASS ... ok github.com/trouble-agent/mischief/internal/profile 0.031s` rc=0; whole package `ok ... 2.758s`. CLI-surface assertion at cmd/mischief/profile_load_gate_test.go:96-101 (unmarshals notes from stdout, fails on gate-claim); TestProfileRunHealthyLoadProceedsPastTheGate and TestProfileRunSaturatedHostRefusesBeforeLanding both PASS fresh; full ./cmd/mischief package `ok ... 15.275s` EXIT:0. Tier-1 guards also ran the full repo suite green.\\n(c) docs/dogfood/2026-11-29-profile-sanctioned-run.md:44-66: stale note reframed as historical (\\\"The third was wrong\\\"), dated **Correction (2026-11-30, MISCHIEF-DF-079)** states the gate IS wired (profileLoadGateCheck, 12.0/50.0, exit 2 refusal). No remaining claim that the gate is missing.\\n(d) Closing evidence .coding-hermes/evidence/mischief-df-079/20261130/REPORT.md:12 names fixing sha 156ec0ec438411838e19032edd95177caca1f238 (backfilled via bdbf65c); quotes live above-gate refusal `profile run: rails: load_gate: host saturated, fault refused \\u2014 measured loadavg 1m 26.99 >= gate 12.00` rc=2 with empty runs dir; below-gate direction covered by seam test rc=0 (quoted PASS of TestProfileRunHealthyLoadProceedsPastTheGate); live below-gate leg explicitly marked HOST-CONDITION-OUTSTANDING.\\nGate wiring independently confirmed: cmd/mischief/profile.go:46-63 profileLoadGateCheck (rails.NewLoadGate, doctor.LoadThreshold/PSIThreshold), :250-254 refusal \\u2192 fmt.Fprintf stderr + return 2 before any run dir is created.\\nDerived criteria: none \\u2014 the given criterion covers the full surface of this narrow string-removal + test + doc + evidence change; no additional repo-enforced requirement applies.\\n\", \"key\": \"verified_0\"}",
+          "exit_code": 0,
+          "output_sha": "25bf621d5f5f9da922c7160795a70552c91f15250f2348403a77e759ead77074"
+        }
+      ]
+    },
+    "fix_verification": {
+      "id": "fix_verification",
+      "passed": true,
+      "any_failed": false,
+      "summary": "fix_verification: 0 finding(s) verified",
+      "steps": [
+        {
+          "id": "fix_verification",
+          "type": "fix_verification",
+          "passed": true,
+          "output": "fix_verification: 0 finding(s) verified",
+          "error": "",
+          "data": {
+            "dispositions": [],
+            "counts": {}
+          }
+        }
+      ]
+    }
+  },
+  "context_stats": {
+    "diff_source": "working-tree",
+    "diff_bytes": 0,
+    "prompt_bytes": 4153
+  },
+  "review": {
+    "reviewer_email": "totalwindupflightsystems@gmail.com",
+    "reviewer_name": "totalwindupflightsystems",
+    "commit_author_email": "totalwindupflightsystems@gmail.com",
+    "commit_author_name": "totalwindupflightsystems",
+    "self_review": true,
+    "findings": [],
+    "summary": "",
+    "error": "unparseable reviewer reply: no parseable JSON object in reply: ''",
+    "raw_reply": "",
+    "retry": {
+      "count": 1,
+      "raw_reply": ""
+    },
+    "review_state": {
+      "emitted": [],
+      "carried": []
+    }
+  },
+  "tier1": {
+    "passed": true,
+    "any_failed": false,
+    "summary": "  \u2713 lint: scanners: nice=nice -n 10\n  \u2713 tests: scanners: nice=nice -n 10\n  \u2713 secrets: secrets: scanners=gitleaks+builtin cross-check",
+    "source": "pipeline",
+    "lanes": {},
+    "total_wall_seconds": 0.0
+  },
+  "summary": "Stage tier1: PASS\n    \u2713 lint: scanners: nice=nice -n 10\n  \u2713 tests: scanners: nice=nice -n 10\n  \u2713 secrets: secrets: scanners=gitleaks+builtin cross-check\n\nStage tier2: PASS\n  COMPLETE\n  \u2713 grep -rn 'not wired into profile run' --include=*.go internal/ cmd/ exits 1 at the fixing commit; a focused test pins the emitted profile notes; docs/dogfood/2026-11-29-profile-sanctioned-run.md no longer claims the gate is missing; the closing evidence quotes a live load_gate refusal rc=2 above gate or the seam-test rc=0 below-gate direction and names the fixing sha: (a) run_command `grep -rn 'not wired into profile run' --include=*.go internal/ cmd/` \u2192 exit_code 0, output 'grep exit: 1' (no matches) at HEAD 360f044; `git grep ... 156ec0e -- internal cmd` \u2192 exit 1 at the fixing commit 156ec0ec438411838e19032edd95177caca1f238, which exists (`git cat-file -t` \u2192 commit) and is merged to main via 2f36bfe. `git show 156ec0e -- internal/profile/executor.go` shows exactly the removed line 'notes = append(notes, \"the AC-8 load gate is not wired into profile run in this build\")'. (b) Focused test TestRunNotesNeverClaimTheLoadGateIsMissing (internal/profile/executor_test.go:439-474) pins the exact emitted notes slice and fails on any 'load gate'/'not wired' text; fresh run: `--- PASS: TestRunNotesNeverClaimTheLoadGateIsMissing ... ok github.com/trouble-agent/mischief/internal/profile 0.031s` rc=0, whole package `ok ... 2.758s`. CLI surface pinned too: cmd/mischief/profile_load_gate_test.go:96-101 unmarshals stdout notes and fails on a gate claim; TestProfileRunHealthyLoadProceedsPastTheGate and TestProfileRunSaturatedHostRefusesBeforeLanding both PASS fresh, and the full ./cmd/mischief package rerun `-count=1` gave `ok ... 15.275s` EXIT:0. Gate wiring itself confirmed reachable: cmd/mischief/profile.go:46-63 profileLoadGateCheck builds rails.NewLoadGate at doctor.LoadThreshold/PSIThreshold and :250-254 refuses with exit 2 before any run dir is created. (c) docs/dogfood/2026-11-29-profile-sanctioned-run.md:44-66 reframes the note as historical ('The third was wrong') and adds '**Correction (2026-11-30, MISCHIEF-DF-079):** the AC-8 load gate IS wired into `profile run`' \u2014 no remaining claim that the gate is missing. (d) .coding-hermes/evidence/mischief-df-079/20261130/REPORT.md:12 names fixing sha 156ec0ec438411838e19032edd95177caca1f238 (backfilled by bdbf65c); quotes the live above-gate refusal `profile run: rails: load_gate: host saturated, fault refused \u2014 measured loadavg 1m 26.99 >= gate 12.00` at rc=2 with nothing written to the runs dir, and covers the below-gate direction with the seam test's quoted rc=0 PASS (live below-gate leg explicitly marked HOST-CONDITION-OUTSTANDING).\nThe stale AC-8 note is gone from internal/profile at HEAD and at fixing commit 156ec0e (grep exit 1), the emitted notes are pinned by a focused internal test plus a CLI-surface assertion (all fresh runs green, full cmd/mischief package EXIT:0), the dogfood doc carries a dated correction stating the gate is wired, and the evidence report quotes the live rc=2 above-gate refusal and the seam-test rc=0 below-gate direction while naming the fixing sha.\n\nStage fix_verification: PASS\n  fix_verification: 0 finding(s) verified\n\nOverall: PASS \u2713",
+  "evaluated_at": "2026-11-30T18:23:15.106075",
+  "supersedes": null,
+  "superseded_by": null,
+  "evidence": {
+    "collected_at": "2026-11-30T18:23:15.192906+00:00",
+    "items": [
+      {
+        "name": "patch",
+        "label": "Landed commit patch",
+        "file": "commit.patch",
+        "bytes": 79541,
+        "truncated": false,
+        "source": "git show 360f044034ab"
+      },
+      {
+        "name": "worktree",
+        "label": "Working-tree diff (graded)",
+        "file": "worktree.patch",
+        "bytes": 73213,
+        "truncated": false,
+        "source": "git diff HEAD (working tree)"
+      }
+    ],
+    "task_id": "MISCHIEF-DF-079"
+  }
+}

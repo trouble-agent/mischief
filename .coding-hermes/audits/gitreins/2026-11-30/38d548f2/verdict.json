@@ -1,0 +1,431 @@
+{
+  "task_id": "QA-MISCHIEF-002-R2",
+  "task_title": "Diagnose TTL owner on a JIT agent",
+  "task_criteria": [
+    "Meet all QA-MISCHIEF-002-R2 board acceptance criteria including JIT battery head, pre-destroy evidence and local reverter tests"
+  ],
+  "passed": true,
+  "worktree": "<HOME>/mischief",
+  "branch": "main",
+  "commit": "360f044034ab01b6c2a5d9a2b5c0ddfd927a933f",
+  "pass_class": "degraded",
+  "tier2_skipped": false,
+  "working_tree_content_fingerprint": "48a77e8af70262a8ef8ebfaac85e42f19733ba53b33bade3953231cb5c0ed9e3",
+  "working_tree_dirty_path_count": 1,
+  "items": [
+    {
+      "criterion": "Meet all QA-MISCHIEF-002-R2 board acceptance criteria including JIT battery head, pre-destroy evidence and local reverter tests",
+      "status": "PASS",
+      "detail": "Board row QA-MISCHIEF-002-R2 (.coding-hermes/board/tasks.jsonl) defines AC1 = JIT-agent battery at a fix-bearing head with pre-destroy reverter probes showing TestOwnerSurvivesKill9AndRevertsAtTTL PASS or the measured agent-side shape, and AC2 = the reverter's 203/EXEC regression tests green on the dev box. AC1: evidence report committed in 9b28798, merged as 94c55b1 (both verified ancestors of HEAD 360f044 and graded tip 2f36bfe via git merge-base --is-ancestor). I independently verified the durable evidence on this host: sha256sum ~/.hermes/qa/evidence/mischief/qa-mischief-002-r2-20261130/evidence.jsonl = a511da3e3102d5d9\u2026 matching REPORT.md; all five probe sha256s match the report table; probe-reverter-verbose.log shows '--- PASS: TestOwnerSurvivesKill9AndRevertsAtTTL (6.93s)' + 'lifecycle_test.go:643: cli reaped'; probe-detach-mode.txt records mode=systemd-run at tree sha 33105610 == commit 6559c38 'Captured 2026-11-30T09:04Z, PRE-DESTROY, under --keep'; probe-unit-states.txt shows ActiveState=inactive SubState=dead ExecMainStatus=0 ExecMainCode=0; probe-reverter-journal.jsonl shows arm/land own_pid 935661 (CLI) vs revert_proof role=owner own_pid 935668 outcome=reverted reason=ttl_expiry; evidence.jsonl row 1 pins target-binding head=6559c385a1dc\u2026 remote=git@github.com:trouble-agent/mischief.git, agent 7d12b291 on bunker-drs-01, 27 rows. Head 6559c38 is fix-bearing (git log --follow internal/reverter/owner.go: 091af81 'liveness-verify the systemd-run TTL owner spawn (QA-MISCHIEF-002)', fe5208f 'fall back to setsid owner'). AC1 is satisfied via the AC's own 'or names the measured agent-side shape' arm \u2014 the red did not reproduce and the discriminating fields (detach mode, unit ActiveState/ExecMainStatus, owner-vs-CLI pid) are recorded. AC2: fresh uncached runs at HEAD this session \u2014 'env -u GOTMPDIR go test ./internal/reverter -count=1 -run TestOwnerSurvivesKill9AndRevertsAtTTL' \u2192 'ok github.com/trouble-agent/mischief/internal/reverter 6.823s' exit=0; full package '-count=1' \u2192 'ok \u2026 21.294s' exit=0; 11 named 203/EXEC regression tests all '--- PASS' (incl. negative control TestRealSystemdLiveUnitStartedButMisbehavesStillFails and skip-class shape test), TestRealSystemdRunLiveUnitEndToEnd PASS 0.46s, one environment-gated SKIP (TestNaturalPathFallsBackToSetsidOnDeadUnitEndToEnd) whose hermetic twin TestNaturalPathFallsBackToSetsidOnDeadSystemdOwner passes and whose classification matches docs/TEST-PLANE.md:114. Closure bookkeeping is consistent (see derived items)."
+    },
+    {
+      "criterion": "Derived: closure bookkeeping consistent \u2014 board row complete, task_completed event recorded, wave leg merged, judge run bound",
+      "status": "PASS",
+      "detail": "tasks.jsonl row: status=complete, commit_hash=360f044034ab01b6c2a5d9a2b5c0ddfd927a933f; events.jsonl id 623 event_type=task_completed task_id=QA-MISCHIEF-002-R2 at 2026-11-30T18:11:17Z; .coding-hermes/waves/mischief-foreman-2026-11-30-07-46-22.json leg A status=merged commit 9b28798 merge_sha 94c55b1 with 'GitReins judge PASS/COMPLETE run db1a6a70 at graded tip 2f36bfe'; .gitreins/tasks.yaml:1171 row completed_at 2026-11-30T18:12:22Z",
+      "derived": true
+    },
+    {
+      "criterion": "Derived: pre-destroy ordering actually holds \u2014 probes captured before agent destroy, evidence harvested then torn down",
+      "status": "PASS",
+      "detail": "probe-detach-mode.txt header: 'Captured 2026-11-30T09:04Z (agent local 04:03), PRE-DESTROY, under --keep'; REPORT.md run provenance: agent 'kept alive with --keep until probes were on disk; destroyed after harvest/collect'; evidence.jsonl collect row at 09:04:59Z (COLLECTED agent=7d12b291 rows=23, EVIDENCE-ROWS=27) precedes teardown; teardown-not-found re-verified by judge run db1a6a70 per wave notes",
+      "derived": true
+    }
+  ],
+  "merge_recommendation": "needs_review",
+  "stages": {
+    "tier1": {
+      "id": "tier1",
+      "passed": true,
+      "any_failed": false,
+      "summary": "  \u2713 lint: scanners: nice=nice -n 10\n  \u2713 tests: scanners: nice=nice -n 10\n  \u2713 secrets: secrets: scanners=gitleaks+builtin cross-check",
+      "steps": [
+        {
+          "id": "lint",
+          "type": "script",
+          "passed": true,
+          "output": "scanners: nice=nice -n 10\n",
+          "error": "",
+          "data": {
+            "exit_code": 0
+          }
+        },
+        {
+          "id": "tests",
+          "type": "script",
+          "passed": true,
+          "output": "scanners: nice=nice -n 10\nok  \tgithub.com/trouble-agent/mischief/cmd/mischief\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/backend_docker\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/backend_net\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/backend_resource\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/backend_signal\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/backend_sim\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/battery\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/catalog\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/chaos\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/cloudallow\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/daemon\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/doctor\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/journal\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/observe\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/ops\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/plan\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/plane\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/profile\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/rails\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/reverter\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/sanction\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/selftest\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/verdict\t(cached)\n",
+          "error": "",
+          "data": {
+            "exit_code": 0
+          }
+        },
+        {
+          "id": "secrets",
+          "type": "script",
+          "passed": true,
+          "output": "secrets: scanners=gitleaks+builtin cross-check\nsecrets: gitleaks bound=timeout 600s (0=off)\nscanners: nice=nice -n 10\nsecrets: gitleaks scope=repo-root <HOME>/mischief\nsecrets: gitleaks parallelism=GOMAXPROCS=4\n1:12PM INF scanned ~5237447 bytes (5.24 MB) in 2.26s\n1:12PM INF no leaks found\nsecrets: gitleaks: clean\nWARN: hook_timeout=300s <= test_timeout=1200s in <HOME>/mischief: the guard would be cut off mid-run and report a fail-open PASS. Raising this run's budget to 1320s \u2014 set guards.hook_timeout above guards.test_timeout to fix it at the source.\nsecrets: builtin cross-check: Scanned 497 files \u2014 clean (excluded harness state: .gitreins/**)\nsecrets: builtin cross-check status: clean\n",
+          "error": "",
+          "data": {
+            "exit_code": 0,
+            "secrets_scanners": [
+              "gitleaks",
+              "builtin"
+            ]
+          }
+        }
+      ],
+      "coverage": "secrets+lint+tests"
+    },
+    "tier2": {
+      "id": "tier2",
+      "passed": true,
+      "any_failed": false,
+      "summary": "COMPLETE\n  \u2713 Meet all QA-MISCHIEF-002-R2 board acceptance criteria including JIT battery head, pre-destroy evidence and local reverter tests: Board row QA-MISCHIEF-002-R2 (.coding-hermes/board/tasks.jsonl) defines AC1 = JIT-agent battery at a fix-bearing head with pre-destroy reverter probes showing TestOwnerSurvivesKill9AndRevertsAtTTL PASS or the measured agent-side shape, and AC2 = the reverter's 203/EXEC regression tests green on the dev box. AC1: evidence report committed in 9b28798, merged as 94c55b1 (both verified ancestors of HEAD 360f044 and graded tip 2f36bfe via git merge-base --is-ancestor). I independently verified the durable evidence on this host: sha256sum ~/.hermes/qa/evidence/mischief/qa-mischief-002-r2-20261130/evidence.jsonl = a511da3e3102d5d9\u2026 matching REPORT.md; all five probe sha256s match the report table; probe-reverter-verbose.log shows '--- PASS: TestOwnerSurvivesKill9AndRevertsAtTTL (6.93s)' + 'lifecycle_test.go:643: cli reaped'; probe-detach-mode.txt records mode=systemd-run at tree sha 33105610 == commit 6559c38 'Captured 2026-11-30T09:04Z, PRE-DESTROY, under --keep'; probe-unit-states.txt shows ActiveState=inactive SubState=dead ExecMainStatus=0 ExecMainCode=0; probe-reverter-journal.jsonl shows arm/land own_pid 935661 (CLI) vs revert_proof role=owner own_pid 935668 outcome=reverted reason=ttl_expiry; evidence.jsonl row 1 pins target-binding head=6559c385a1dc\u2026 remote=git@github.com:trouble-agent/mischief.git, agent 7d12b291 on bunker-drs-01, 27 rows. Head 6559c38 is fix-bearing (git log --follow internal/reverter/owner.go: 091af81 'liveness-verify the systemd-run TTL owner spawn (QA-MISCHIEF-002)', fe5208f 'fall back to setsid owner'). AC1 is satisfied via the AC's own 'or names the measured agent-side shape' arm \u2014 the red did not reproduce and the discriminating fields (detach mode, unit ActiveState/ExecMainStatus, owner-vs-CLI pid) are recorded. AC2: fresh uncached runs at HEAD this session \u2014 'env -u GOTMPDIR go test ./internal/reverter -count=1 -run TestOwnerSurvivesKill9AndRevertsAtTTL' \u2192 'ok github.com/trouble-agent/mischief/internal/reverter 6.823s' exit=0; full package '-count=1' \u2192 'ok \u2026 21.294s' exit=0; 11 named 203/EXEC regression tests all '--- PASS' (incl. negative control TestRealSystemdLiveUnitStartedButMisbehavesStillFails and skip-class shape test), TestRealSystemdRunLiveUnitEndToEnd PASS 0.46s, one environment-gated SKIP (TestNaturalPathFallsBackToSetsidOnDeadUnitEndToEnd) whose hermetic twin TestNaturalPathFallsBackToSetsidOnDeadSystemdOwner passes and whose classification matches docs/TEST-PLANE.md:114. Closure bookkeeping is consistent (see derived items).\n  \u2713 Derived: closure bookkeeping consistent \u2014 board row complete, task_completed event recorded, wave leg merged, judge run bound: tasks.jsonl row: status=complete, commit_hash=360f044034ab01b6c2a5d9a2b5c0ddfd927a933f; events.jsonl id 623 event_type=task_completed task_id=QA-MISCHIEF-002-R2 at 2026-11-30T18:11:17Z; .coding-hermes/waves/mischief-foreman-2026-11-30-07-46-22.json leg A status=merged commit 9b28798 merge_sha 94c55b1 with 'GitReins judge PASS/COMPLETE run db1a6a70 at graded tip 2f36bfe'; .gitreins/tasks.yaml:1171 row completed_at 2026-11-30T18:12:22Z\n  \u2713 Derived: pre-destroy ordering actually holds \u2014 probes captured before agent destroy, evidence harvested then torn down: probe-detach-mode.txt header: 'Captured 2026-11-30T09:04Z (agent local 04:03), PRE-DESTROY, under --keep'; REPORT.md run provenance: agent 'kept alive with --keep until probes were on disk; destroyed after harvest/collect'; evidence.jsonl collect row at 09:04:59Z (COLLECTED agent=7d12b291 rows=23, EVIDENCE-ROWS=27) precedes teardown; teardown-not-found re-verified by judge run db1a6a70 per wave notes\nAll board ACs for QA-MISCHIEF-002-R2 are met with independently verified evidence: committed REPORT.md plus raw probes whose sha256s match on-host, recording a JIT-agent battery PASS at fix-bearing head 6559c38 with pre-destroy detach-mode/unit-state/pid probes, and the dev-box reverter suite (incl. the AC-5 kill-9 test and the 203/EXEC regression set) re-run fresh green at HEAD 360f044.",
+      "steps": [
+        {
+          "id": "tier2",
+          "type": "ai_eval",
+          "passed": true,
+          "output": "COMPLETE\n\n\u2026 [2644 chars omitted \u2014 1 line(s)] \u2026\n  \u2713 Derived: closure bookkeeping consistent \u2014 board row complete, task_completed event recorded, wave leg merged, judge run bound: tasks.jsonl row: status=complete, commit_hash=360f044034ab01b6c2a5d9a2b5c0ddfd927a933f; events.jsonl id 623 event_type=task_completed task_id=QA-MISCHIEF-002-R2 at 2026-11-30T18:11:17Z; .coding-hermes/waves/mischief-foreman-2026-11-30-07-46-22.json leg A status=merged commit 9b28798 merge_sha 94c55b1 with 'GitReins judge PASS/COMPLETE run db1a6a70 at graded tip 2f36bfe'; .gitreins/tasks.yaml:1171 row completed_at 2026-11-30T18:12:22Z\n  \u2713 Derived: pre-destroy ordering actually holds \u2014 probes captured before agent destroy, evidence harvested then torn down: probe-detach-mode.txt header: 'Captured 2026-11-30T09:04Z (agent local 04:03), PRE-DESTROY, under --keep'; REPORT.md run provenance: agent 'kept alive with --keep until probes were on disk; destroyed after harvest/collect'; evidence.jsonl collect row at 09:04:59Z (COLLECTED agent=7d12b291 rows=23, EVIDENCE-ROWS=27) precedes teardown; teardown-not-found re-verified by judge run db1a6a70 per wave notes\nAll board ACs for QA-MISCHIEF-002-R2 are met with independently verified evidence: committed REPORT.md plus raw probes whose sha256s match on-host, recording a JIT-agent battery PASS at fix-bearing head 6559c38 with pre-destroy detach-mode/unit-state/pid probes, and the dev-box reverter suite (incl. the AC-5 kill-9 test and the 203/EXEC regression set) re-run fresh green at HEAD 360f044.",
+          "error": "",
+          "data": {
+            "verdict": "COMPLETE",
+            "items": [
+              {
+                "criterion": "Meet all QA-MISCHIEF-002-R2 board acceptance criteria including JIT battery head, pre-destroy evidence and local reverter tests",
+                "status": "PASS",
+                "detail": "Board row QA-MISCHIEF-002-R2 (.coding-hermes/board/tasks.jsonl) defines AC1 = JIT-agent battery at a fix-bearing head with pre-destroy reverter probes showing TestOwnerSurvivesKill9AndRevertsAtTTL PASS or the measured agent-side shape, and AC2 = the reverter's 203/EXEC regression tests green on the dev box. AC1: evidence report committed in 9b28798, merged as 94c55b1 (both verified ancestors of HEAD 360f044 and graded tip 2f36bfe via git merge-base --is-ancestor). I independently verified the durable evidence on this host: sha256sum ~/.hermes/qa/evidence/mischief/qa-mischief-002-r2-20261130/evidence.jsonl = a511da3e3102d5d9\u2026 matching REPORT.md; all five probe sha256s match the report table; probe-reverter-verbose.log shows '--- PASS: TestOwnerSurvivesKill9AndRevertsAtTTL (6.93s)' + 'lifecycle_test.go:643: cli reaped'; probe-detach-mode.txt records mode=systemd-run at tree sha 33105610 == commit 6559c38 'Captured 2026-11-30T09:04Z, PRE-DESTROY, under --keep'; probe-unit-states.txt shows ActiveState=inactive SubState=dead ExecMainStatus=0 ExecMainCode=0; probe-reverter-journal.jsonl shows arm/land own_pid 935661 (CLI) vs revert_proof role=owner own_pid 935668 outcome=reverted reason=ttl_expiry; evidence.jsonl row 1 pins target-binding head=6559c385a1dc\u2026 remote=git@github.com:trouble-agent/mischief.git, agent 7d12b291 on bunker-drs-01, 27 rows. Head 6559c38 is fix-bearing (git log --follow internal/reverter/owner.go: 091af81 'liveness-verify the systemd-run TTL owner spawn (QA-MISCHIEF-002)', fe5208f 'fall back to setsid owner'). AC1 is satisfied via the AC's own 'or names the measured agent-side shape' arm \u2014 the red did not reproduce and the discriminating fields (detach mode, unit ActiveState/ExecMainStatus, owner-vs-CLI pid) are recorded. AC2: fresh uncached runs at HEAD this session \u2014 'env -u GOTMPDIR go test ./internal/reverter -count=1 -run TestOwnerSurvivesKill9AndRevertsAtTTL' \u2192 'ok github.com/trouble-agent/mischief/internal/reverter 6.823s' exit=0; full package '-count=1' \u2192 'ok \u2026 21.294s' exit=0; 11 named 203/EXEC regression tests all '--- PASS' (incl. negative control TestRealSystemdLiveUnitStartedButMisbehavesStillFails and skip-class shape test), TestRealSystemdRunLiveUnitEndToEnd PASS 0.46s, one environment-gated SKIP (TestNaturalPathFallsBackToSetsidOnDeadUnitEndToEnd) whose hermetic twin TestNaturalPathFallsBackToSetsidOnDeadSystemdOwner passes and whose classification matches docs/TEST-PLANE.md:114. Closure bookkeeping is consistent (see derived items)."
+              },
+              {
+                "criterion": "Derived: closure bookkeeping consistent \u2014 board row complete, task_completed event recorded, wave leg merged, judge run bound",
+                "status": "PASS",
+                "detail": "tasks.jsonl row: status=complete, commit_hash=360f044034ab01b6c2a5d9a2b5c0ddfd927a933f; events.jsonl id 623 event_type=task_completed task_id=QA-MISCHIEF-002-R2 at 2026-11-30T18:11:17Z; .coding-hermes/waves/mischief-foreman-2026-11-30-07-46-22.json leg A status=merged commit 9b28798 merge_sha 94c55b1 with 'GitReins judge PASS/COMPLETE run db1a6a70 at graded tip 2f36bfe'; .gitreins/tasks.yaml:1171 row completed_at 2026-11-30T18:12:22Z",
+                "derived": true
+              },
+              {
+                "criterion": "Derived: pre-destroy ordering actually holds \u2014 probes captured before agent destroy, evidence harvested then torn down",
+                "status": "PASS",
+                "detail": "probe-detach-mode.txt header: 'Captured 2026-11-30T09:04Z (agent local 04:03), PRE-DESTROY, under --keep'; REPORT.md run provenance: agent 'kept alive with --keep until probes were on disk; destroyed after harvest/collect'; evidence.jsonl collect row at 09:04:59Z (COLLECTED agent=7d12b291 rows=23, EVIDENCE-ROWS=27) precedes teardown; teardown-not-found re-verified by judge run db1a6a70 per wave notes",
+                "derived": true
+              }
+            ],
+            "summary": "All board ACs for QA-MISCHIEF-002-R2 are met with independently verified evidence: committed REPORT.md plus raw probes whose sha256s match on-host, recording a JIT-agent battery PASS at fix-bearing head 6559c38 with pre-destroy detach-mode/unit-state/pid probes, and the dev-box reverter suite (incl. the AC-5 kill-9 test and the 203/EXEC regression set) re-run fresh green at HEAD 360f044.",
+            "provenance": {
+              "model": "glm-5.3-flash",
+              "base_url_source": "GITREINS_LLM_BASE_URL",
+              "api_key_source": "GITREINS_LLM_API_KEY"
+            },
+            "context_stats": {
+              "diff_source": "working-tree",
+              "diff_bytes": 0,
+              "prompt_bytes": 3896
+            }
+          }
+        }
+      ],
+      "model": "glm-5.3-flash",
+      "base_url_source": "GITREINS_LLM_BASE_URL",
+      "api_key_source": "GITREINS_LLM_API_KEY",
+      "context_stats": {
+        "diff_source": "working-tree",
+        "diff_bytes": 0,
+        "prompt_bytes": 3896
+      },
+      "tool_calls": [
+        {
+          "tool": "get_task_item",
+          "command": "get_task_item {\"id\": \"QA-MISCHIEF-002-R2\"}",
+          "exit_code": 0,
+          "output_sha": "db26f781c0b2e376ecceed31b630b086a14174480828135514818272c6646de0"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"Task QA-MISCHIEF-002-R2: Diagnose TTL owner on a JIT agent. Single given criterion: meet all board acceptance criteria incl. JIT battery head, pre-destroy evidence, local reverter tests. Plan: read board task JSON, find acceptance criteria, verify evidence in repo (events.jsonl, tasks.jsonl, foreman report), run tests fresh, check JIT battery head + pre-destroy evidence + reverter tests exist and pass.\", \"key\": \"plan\"}",
+          "exit_code": 0,
+          "output_sha": "36bac53fcf5ff9b007596d8daad8ee91f3c20d366d9d4b71d6c8c44eb8fe8ccf"
+        },
+        {
+          "tool": "run_command",
+          "command": "ls <HOME>/mischief && ls <HOME>/mischief/.coding-hermes/board",
+          "exit_code": 0,
+          "output_sha": "aa180fc0a3017f16caafac5a4469730861dc393828769001a4bdea42db73976e"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd <HOME>/mischief && git log --oneline -15",
+          "exit_code": 0,
+          "output_sha": "d74381b579a084bbff34a2befeb1ae53beff422bc2027e4569633eda7c285b75"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd <HOME>/mischief && grep -n \"QA-MISCHIEF-002-R2\" .coding-hermes/board/tasks.jsonl | head -5",
+          "exit_code": 0,
+          "output_sha": "df1213cd5fca270d9969a32a9b87856c435f6e512557c9bf6e9058b480611de3"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd <HOME>/mischief && ls reports && find . -path ./.git -prune -o -name \"*mischief-foreman-2026-11-30-07-46-22*\" -print",
+          "exit_code": 0,
+          "output_sha": "63d6c609519d09e15cf61534dd7b70dcd8f2c5de36f0563f29e700d2e1d557fe"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd <HOME>/mischief && jq -r 'select(.id==\"QA-MISCHIEF-002-R2\") | {id, status, acceptance_criteria, commit_hash, completed_at, worker_summary}' .coding-hermes/board/tasks.jsonl",
+          "exit_code": 0,
+          "output_sha": "33973d86e3a3eff92943bd68c7d6f60d4d740e90215b8e6953ffa447034dc179"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd <HOME>/mischief && git show --stat 9b28798 | head -40 && echo ---- && git show --stat 94c55b1 | head -30",
+          "exit_code": 0,
+          "output_sha": "4c8724f3f909ea606b49e2f4fdbd62ff9761a66feaadd713de3e157d05364c00"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd <HOME>/mischief && grep -rn \"TestOwnerSurvivesKill9AndRevertsAtTTL\" --include=\"*.go\" internal/ | head",
+          "exit_code": 0,
+          "output_sha": "a07de7dec571aae7ba453d85972c94d0baef7aa0e99b4b6e3826a5591120bb11"
+        },
+        {
+          "tool": "read_file",
+          "command": "read_file {\"path\": \".coding-hermes/evidence/qa-mischief-002-r2/20261130/REPORT.md\"}",
+          "exit_code": 0,
+          "output_sha": "24ad39bb2487372283efa4575434fcda063ec936d6dec1488cca1354a76e4ea2"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd <HOME>/mischief && ls -R .coding-hermes/evidence/qa-mischief-002-r2/ | head -30 && echo ==== && cat .coding-hermes/waves/mischief-foreman-2026-11-30-07-46-22.json",
+          "exit_code": 0,
+          "output_sha": "18cd24b063bc54fc83b423d795085bbf5da5a5de2e7f5244c046c82eba4b7e0d"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd <HOME>/mischief && sed -n 540,660p internal/reverter/lifecycle_test.go",
+          "exit_code": 0,
+          "output_sha": "6e0c245c5f12ea1e7c6b33d0470556dcee1f941c6cd7563ff1930aff632ebae8"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd <HOME>/mischief && sed -n 660,700p internal/reverter/lifecycle_test.go && echo ===DETACH=== && grep -rn \"detachModeOverrideEnv\\|defaultDetach\" --include=\"*.go\" internal/reverter | head -20",
+          "exit_code": 0,
+          "output_sha": "fe1765d7725f5c818a5d2c6eafd17c1742a1f6e0ca7ac93fe30d150d7eb20bec"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd <HOME>/mischief && env -u GOTMPDIR go test ./internal/reverter -count=1 -run TestOwnerSurvivesKill9AndRevertsAtTTL 2>&1 | tail -3; echo \"exit=$?\"",
+          "exit_code": 0,
+          "output_sha": "0cf2089689642da1e4e239f1b6fcb1aba95b1c41297342b7a0fd35537776c3ae"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd <HOME>/mischief && env -u GOTMPDIR go test ./internal/reverter -count=1 2>&1 | tail -3; echo \"exit=$?\"",
+          "exit_code": 0,
+          "output_sha": "458497da9e0d8c3cbfa28ad4d86fb64d98617c3a3a89021be23bc9ff2cbb9421"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd <HOME>/mischief && env -u GOTMPDIR go test ./internal/reverter -count=1 -run 'TestRealSystemdRunLiveUnitEndToEnd|TestSystemdRunDetach' -v 2>&1 | grep -E '^(=== RUN|--- PASS|--- FAIL|--- SKIP|ok|FAIL)' | head -20",
+          "exit_code": 0,
+          "output_sha": "6f0d23c7d39307bab169580172c0baacf059054779801d249cad0294d3aa8cfb"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd <HOME>/mischief && grep -rln \"203\\|EXEC\" --include=\"*_test.go\" internal/reverter/ && grep -rn \"203\" --include=\"*_test.go\" internal/reverter/ | head -8",
+          "exit_code": 0,
+          "output_sha": "5c540ebd16703ca66474aab123f5607426681bf936e17c614bbbee06ded6d3d2"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd <HOME>/mischief && grep -rn \"systemd-run\\|systemd_run\" --include=\"*.go\" internal/reverter/owner.go | head -12 && sed -n 60,140p internal/reverter/owner.go",
+          "exit_code": 0,
+          "output_sha": "9fe747363c8a71293b645698c521868391fdc9c42f9613e5e40cb046402748bb"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd <HOME>/mischief && grep -n \"func Test\" internal/reverter/owner_spawn_test.go internal/reverter/live_test.go internal/reverter/lifecycle_test.go | head -40",
+          "exit_code": 0,
+          "output_sha": "9e8b4810a61bb011a2123fe2839e8758562335ca50a9a401ca6f5aa35b96fb75"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd <HOME>/mischief && env -u GOTMPDIR go test ./internal/reverter -count=1 -v -run 'TestSystemdRunDeadOwnerIsFailure|TestSystemdRunShowFailureIsNotSuccess|TestSystemdRunLiveOwnerStillSucceeds|TestDetachForcedSystemdRunFailureDoesNotShapeSwitch|TestProbeBinaryShowExecFails|TestNaturalPathFallsBackToSetsidOnDeadUnitEndToEnd|TestDetachOwnerShape|TestNaturalPathFallsBackToSetsidOnDeadSystemdOwner|TestFallbackFailureJoinsSystemdExecClass|TestDetachExecFormationErrorClassifies|TestRealSystemdLiveUnitStartedButMisbehavesStillFails|TestRealSystemdExecFormationSkipReasonShape' 2>&1 | grep -E '^(--- PASS|--- FAIL|--- SKIP|ok|FAIL)'",
+          "exit_code": 0,
+          "output_sha": "27452a8a38dba20fb79e0dfcd12eef91e43fa40444312e1e2d3e7315a5d108eb"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd <HOME>/mischief && env -u GOTMPDIR go test ./internal/reverter -count=1 -v -run 'TestRealSystemdRunLiveUnitSkipsCleanlyOnExecFormation' 2>&1 | grep -E '^(--- PASS|--- FAIL|--- SKIP|ok|FAIL)|SKIPPED|reason|class' | head",
+          "exit_code": 0,
+          "output_sha": "c482a2aab1539fe95c60931b9d2901f5b6c8096c51983c996242262918c97394"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"Verified so far:\\n- Board row QA-MISCHIEF-002-R2 status=complete, AC quoted in tasks.jsonl: AC1 = JIT-agent battery at a fix-bearing head with pre-destroy reverter probes showing TestOwnerSurvivesKill9AndRevertsAtTTL PASS (or measured agent-side shape: recorded detach mode + unit ActiveState/ExecMainStatus); AC2 = reverter 203/EXEC silent-success regression tests stay green on dev box (explicitly does NOT close the row by itself).\\n- Evidence report exists: .coding-hermes/evidence/qa-mischief-002-r2/20261130/REPORT.md (added in 9b28798, merged 94c55b1, both ancestors of graded tip 2f36bfe / HEAD 360f044).\\n- REPORT.md content: AC1 measured PASS on JIT agent bunker-drs-01 (agent 7d12b291) at head 6559c38 with pre-destroy probes; detach mode=systemd-run recorded; arm_pid 935661 != owner own_pid 935668; unit ActiveState=inactive SubState=dead ExecMainStatus=0 ExecMainCode=0; sha256s for evidence.jsonl + 5 probe files listed.\\n- TestOwnerSurvivesKill9AndRevertsAtTTL exists at internal/reverter/lifecycle_test.go:560; spawns real child CLI, SIGKILLs it mid-hold, requires owner revert with own_pid != cli pid != test pid.\\n- Fresh dev-box runs (this session): targeted kill9 test ok rc=0 (6.823s); full internal/reverter package ok rc=0 (21.294s); 11 systemd/203/EXEC regression tests all PASS, 1 capability-guard SKIP (TestNaturalPathFallsBackToSetsidOnDeadUnitEndToEnd), negative control TestRealSystemdLiveUnitStartedButMisbehavesStillFails PASS, TestRealSystemdRunLiveUnitSkipsCleanlyOnExecFormation skip-class test ran clean.\\n- Wave file mischief-foreman-2026-11-30-07-46-22.json: leg A = QA-MISCHIEF-002-R2, commit 9b28798, merge 94c55b1, GitReins judge PASS/COMPLETE run db1a6a70 at graded tip 2f36bfe.\\n\", \"key\": \"checked\"}",
+          "exit_code": 0,
+          "output_sha": "ae01834da8fec08c1c7044b8a91db2e085e165fe5629b7c48e703afb877b3ad0"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd <HOME>/mischief && jq -r 'select(.task==\"QA-MISCHIEF-002-R2\") | \"\\(.ts) \\(.type) \\(.detail // .note // .status // \"\")\"' .coding-hermes/board/events.jsonl 2>/dev/null | tail -8; echo ====; tail -2 .coding-hermes/board/events.jsonl | cut -c1-600",
+          "exit_code": 0,
+          "output_sha": "6102e0f7c97ee5d8d66a87a56f716c8e1ecf539219194a68a3cfa6d52cbd62d0"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd <HOME>/mischief && cat .gitreins/config.yaml 2>/dev/null | head -30",
+          "exit_code": 0,
+          "output_sha": "c7445e1f60b853f01ed784d09d67f669058052a19c2e6ff154b21d98ab1b4f70"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd <HOME>/mischief && ls .gitreins 2>/dev/null; find . -maxdepth 2 -name \"config.yaml\" -not -path \"./.git/*\" 2>/dev/null | head; ls .git | head",
+          "exit_code": 0,
+          "output_sha": "272092d667069205e55af1aa6ca9f823ec3a021fa9c082b2520632977544d4a6"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd <HOME>/mischief && grep -n \"test_command\\|hook_timeout\\|lint\" .gitreins/tasks.yaml | head -12",
+          "exit_code": 0,
+          "output_sha": "80aaf3cfa3d6df0124153a02a24b2e69399bf3c6e93341a3251ea9bdb141f8d7"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd <HOME>/mischief && head -40 .gitreins/tasks.yaml",
+          "exit_code": 0,
+          "output_sha": "52ae9364079ef7101396dcb2f144472d402b6a870ccfd361e30500db11e9552c"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd <HOME>/mischief && grep -n \"QA-MISCHIEF-002-R2\" .gitreins/tasks.yaml | head -5 && awk '/- id: QA-MISCHIEF-002-R2/,/^    status/' .gitreins/tasks.yaml | head -25",
+          "exit_code": 0,
+          "output_sha": "d1c0911a6a950b075dae2491b5432fac6c4f74d0af82c0dc927c36e61e53be9b"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd <HOME>/mischief && git log --oneline --follow -- internal/reverter/owner.go | head -8 && echo === && git show 6559c38:internal/reverter/owner.go | grep -n \"errOwnerExecClass\\|ExecMainStatus\\|liveness\\|203\" | head -10",
+          "exit_code": 0,
+          "output_sha": "b77a1f6522d96672a8ac52ed1b9863a2a0835c4aaedf83d3691662f25f354fed"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd <HOME>/mischief && git merge-base --is-ancestor 6559c38 HEAD && echo \"6559c38 is ancestor of HEAD\" ; git merge-base --is-ancestor 94c55b1 2f36bfe && echo \"94c55b1 ancestor of graded tip 2f36bfe\"",
+          "exit_code": 0,
+          "output_sha": "60114543f88b8c8b871b8ce270ea2eff7c0c9ba812b9bd286d3b3b818a63dc5e"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd <HOME>/mischief && cat docs/TEST-PLANE.md 2>/dev/null | grep -n \"203\\|skip-class\\|owner_spawn\" | head -10; ls ~/.hermes/qa/evidence/mischief/qa-mischief-002-r2-20261130/ 2>/dev/null && echo DURABLE_EVIDENCE_PRESENT || echo DURABLE_EVIDENCE_NOT_ACCESSIBLE",
+          "exit_code": 0,
+          "output_sha": "6a30b33d0309f3ff8bf0514a9b3fc652ef0882fa3c0b938029de0935620a5205"
+        },
+        {
+          "tool": "run_command",
+          "command": "D=~/.hermes/qa/evidence/mischief/qa-mischief-002-r2-20261130; sha256sum $D/evidence.jsonl $D/evidence-collected-copy.jsonl $D/probes/* 2>/dev/null",
+          "exit_code": 0,
+          "output_sha": "9cc4f527e377326719055b65dcbbe4598bf514ce20fd45061abdb239fed52720"
+        },
+        {
+          "tool": "run_command",
+          "command": "D=~/.hermes/qa/evidence/mischief/qa-mischief-002-r2-20261130; grep -E \"PASS|FAIL|cli reaped\" $D/probes/probe-reverter-verbose.log | head -5; echo ===UNITS===; grep -E \"ActiveState|SubState|ExecMainStatus|ExecMainCode\" $D/probes/probe-unit-states.txt | head -6; echo ===DETACH===; head -6 $D/probes/probe-detach-mode.txt; echo ===JOURNAL===; grep -E \"arm|revert_proof|own_pid\" $D/probes/probe-reverter-journal.jsonl | head -4 | cut -c1-400",
+          "exit_code": 0,
+          "output_sha": "20fec7e01b7c9162e229feaff559c714a14a26744a82a708542f9bb11d869858"
+        },
+        {
+          "tool": "run_command",
+          "command": "D=~/.hermes/qa/evidence/mischief/qa-mischief-002-r2-20261130; wc -l $D/evidence.jsonl; grep -m1 -o '\"head\":\"[^\"]*\"' $D/evidence.jsonl; grep -m1 -o '\"cell\":\"[^\"]*\".*\"status\":\"OK\"' $D/evidence.jsonl | cut -c1-200; grep -c '\"type\"' $D/evidence.jsonl",
+          "exit_code": 1,
+          "output_sha": "b03a3b89cc2dff7ad8e996ec08949ea83d14ec38492540035126cc1379118dca"
+        },
+        {
+          "tool": "run_command",
+          "command": "D=~/.hermes/qa/evidence/mischief/qa-mischief-002-r2-20261130; head -3 $D/evidence.jsonl | cut -c1-500; echo ===; grep -o '\"6559c38[0-9a-f]*\"' $D/evidence.jsonl | head -3",
+          "exit_code": 0,
+          "output_sha": "3ad0c458a31aa7f5472c2a226e2c8e1519e4f3c03818703feb787c899a585c48"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"PASS given-0: AC1 JIT battery head + pre-destroy evidence \\u2014 REPORT.md committed (9b28798, merge 94c55b1, ancestor of HEAD 360f044 and graded tip 2f36bfe, verified via git merge-base --is-ancestor). Durable evidence independently verified on host: sha256sum evidence.jsonl = a511da3e\\u2026 == REPORT.md table; all 5 probe sha256s match; probe-reverter-verbose.log: \\\"--- PASS: TestOwnerSurvivesKill9AndRevertsAtTTL (6.93s)\\\" + \\\"lifecycle_test.go:643: cli reaped\\\"; probe-detach-mode.txt: mode=systemd-run at tree sha 33105610 == commit 6559c38, captured PRE-DESTROY under --keep; probe-unit-states.txt: ActiveState=inactive SubState=dead ExecMainStatus=0 ExecMainCode=0; probe-reverter-journal.jsonl: arm own_pid 935661 (land) vs revert_proof role=owner own_pid 935668 outcome=reverted reason=ttl_expiry. evidence.jsonl row1: target-binding OK head=6559c385a1dc\\u2026 remote=git@github.com:trouble-agent/mischief.git; 27 rows; agent 7d12b291 server bunker-drs-01. Head 6559c38 is fix-bearing (git log --follow owner.go: 091af81 liveness-verify + fe5208f setsid fallback). AC1 met via the AC's own \\\"or names the measured agent-side shape\\\" arm (red did not reproduce; discriminating fields recorded).\\n\\nPASS AC2 (part of given-0): fresh uncached runs this session at HEAD 360f044:\\n- env -u GOTMPDIR go test ./internal/reverter -count=1 -run TestOwnerSurvivesKill9AndRevertsAtTTL \\u2192 \\\"ok github.com/trouble-agent/mischief/internal/reverter 6.823s\\\", exit=0\\n- env -u GOTMPDIR go test ./internal/reverter -count=1 \\u2192 \\\"ok \\u2026 21.294s\\\", exit=0\\n- 11 named 203/EXEC regression tests all \\\"--- PASS\\\" (TestSystemdRunDeadOwnerIsFailure, TestSystemdRunShowFailureIsNotSuccess, TestSystemdRunLiveOwnerStillSucceeds, TestDetachForcedSystemdRunFailureDoesNotShapeSwitch, TestProbeBinaryShowExecFails, TestDetachOwnerShape, TestNaturalPathFallsBackToSetsidOnDeadSystemdOwner, TestFallbackFailureJoinsSystemdExecClass, TestDetachExecFormationErrorClassifies, TestRealSystemdExecFormationSkipReasonShape, TestRealSystemdLiveUnitStartedButMisbehavesStillFails); TestRealSystemdRunLiveUnitEndToEnd PASS 0.46s; one capability-guard SKIP (TestNaturalPathFallsBackToSetsidOnDeadUnitEndToEnd) classified per docs/TEST-PLANE.md:114 skip-class table, hermetic twin passes.\\n\\nPASS closure bookkeeping (derived): board tasks.jsonl row status=complete, commit_hash=360f044\\u2026; events.jsonl id 623 task_completed QA-MISCHIEF-002-R2 @2026-11-30T18:11:17Z; wave mischief-foreman-2026-11-30-07-46-22.json leg A status=merged (commit 9b28798, merge 94c55b1) with GitReins judge PASS/COMPLETE run db1a6a70 at graded tip 2f36bfe; .gitreins/tasks.yaml row completed_at 2026-11-30T18:12:22Z.\\n\", \"key\": \"verified_all\"}",
+          "exit_code": 0,
+          "output_sha": "07a1f0b4fdfb4c3f712f7d6b40cfbd4292142a7f5699225b6b940f0eeb562df7"
+        }
+      ]
+    },
+    "fix_verification": {
+      "id": "fix_verification",
+      "passed": true,
+      "any_failed": false,
+      "summary": "fix_verification: 0 finding(s) verified",
+      "steps": [
+        {
+          "id": "fix_verification",
+          "type": "fix_verification",
+          "passed": true,
+          "output": "fix_verification: 0 finding(s) verified",
+          "error": "",
+          "data": {
+            "dispositions": [],
+            "counts": {}
+          }
+        }
+      ]
+    }
+  },
+  "context_stats": {
+    "diff_source": "working-tree",
+    "diff_bytes": 0,
+    "prompt_bytes": 3896
+  },
+  "review": {
+    "reviewer_email": "totalwindupflightsystems@gmail.com",
+    "reviewer_name": "totalwindupflightsystems",
+    "commit_author_email": "totalwindupflightsystems@gmail.com",
+    "commit_author_name": "totalwindupflightsystems",
+    "self_review": true,
+    "findings": [],
+    "summary": "",
+    "error": "unparseable reviewer reply: no parseable JSON object in reply: ''",
+    "raw_reply": "",
+    "retry": {
+      "count": 1,
+      "raw_reply": ""
+    },
+    "review_state": {
+      "emitted": [],
+      "carried": []
+    }
+  },
+  "tier1": {
+    "passed": true,
+    "any_failed": false,
+    "summary": "  \u2713 lint: scanners: nice=nice -n 10\n  \u2713 tests: scanners: nice=nice -n 10\n  \u2713 secrets: secrets: scanners=gitleaks+builtin cross-check",
+    "source": "pipeline",
+    "lanes": {},
+    "total_wall_seconds": 0.0
+  },
+  "summary": "Stage tier1: PASS\n    \u2713 lint: scanners: nice=nice -n 10\n  \u2713 tests: scanners: nice=nice -n 10\n  \u2713 secrets: secrets: scanners=gitleaks+builtin cross-check\n\nStage tier2: PASS\n  COMPLETE\n  \u2713 Meet all QA-MISCHIEF-002-R2 board acceptance criteria including JIT battery head, pre-destroy evidence and local reverter tests: Board row QA-MISCHIEF-002-R2 (.coding-hermes/board/tasks.jsonl) defines AC1 = JIT-agent battery at a fix-bearing head with pre-destroy reverter probes showing TestOwnerSurvivesKill9AndRevertsAtTTL PASS or the measured agent-side shape, and AC2 = the reverter's 203/EXEC regression tests green on the dev box. AC1: evidence report committed in 9b28798, merged as 94c55b1 (both verified ancestors of HEAD 360f044 and graded tip 2f36bfe via git merge-base --is-ancestor). I independently verified the durable evidence on this host: sha256sum ~/.hermes/qa/evidence/mischief/qa-mischief-002-r2-20261130/evidence.jsonl = a511da3e3102d5d9\u2026 matching REPORT.md; all five probe sha256s match the report table; probe-reverter-verbose.log shows '--- PASS: TestOwnerSurvivesKill9AndRevertsAtTTL (6.93s)' + 'lifecycle_test.go:643: cli reaped'; probe-detach-mode.txt records mode=systemd-run at tree sha 33105610 == commit 6559c38 'Captured 2026-11-30T09:04Z, PRE-DESTROY, under --keep'; probe-unit-states.txt shows ActiveState=inactive SubState=dead ExecMainStatus=0 ExecMainCode=0; probe-reverter-journal.jsonl shows arm/land own_pid 935661 (CLI) vs revert_proof role=owner own_pid 935668 outcome=reverted reason=ttl_expiry; evidence.jsonl row 1 pins target-binding head=6559c385a1dc\u2026 remote=git@github.com:trouble-agent/mischief.git, agent 7d12b291 on bunker-drs-01, 27 rows. Head 6559c38 is fix-bearing (git log --follow internal/reverter/owner.go: 091af81 'liveness-verify the systemd-run TTL owner spawn (QA-MISCHIEF-002)', fe5208f 'fall back to setsid owner'). AC1 is satisfied via the AC's own 'or names the measured agent-side shape' arm \u2014 the red did not reproduce and the discriminating fields (detach mode, unit ActiveState/ExecMainStatus, owner-vs-CLI pid) are recorded. AC2: fresh uncached runs at HEAD this session \u2014 'env -u GOTMPDIR go test ./internal/reverter -count=1 -run TestOwnerSurvivesKill9AndRevertsAtTTL' \u2192 'ok github.com/trouble-agent/mischief/internal/reverter 6.823s' exit=0; full package '-count=1' \u2192 'ok \u2026 21.294s' exit=0; 11 named 203/EXEC regression tests all '--- PASS' (incl. negative control TestRealSystemdLiveUnitStartedButMisbehavesStillFails and skip-class shape test), TestRealSystemdRunLiveUnitEndToEnd PASS 0.46s, one environment-gated SKIP (TestNaturalPathFallsBackToSetsidOnDeadUnitEndToEnd) whose hermetic twin TestNaturalPathFallsBackToSetsidOnDeadSystemdOwner passes and whose classification matches docs/TEST-PLANE.md:114. Closure bookkeeping is consistent (see derived items).\n  \u2713 Derived: closure bookkeeping consistent \u2014 board row complete, task_completed event recorded, wave leg merged, judge run bound: tasks.jsonl row: status=complete, commit_hash=360f044034ab01b6c2a5d9a2b5c0ddfd927a933f; events.jsonl id 623 event_type=task_completed task_id=QA-MISCHIEF-002-R2 at 2026-11-30T18:11:17Z; .coding-hermes/waves/mischief-foreman-2026-11-30-07-46-22.json leg A status=merged commit 9b28798 merge_sha 94c55b1 with 'GitReins judge PASS/COMPLETE run db1a6a70 at graded tip 2f36bfe'; .gitreins/tasks.yaml:1171 row completed_at 2026-11-30T18:12:22Z\n  \u2713 Derived: pre-destroy ordering actually holds \u2014 probes captured before agent destroy, evidence harvested then torn down: probe-detach-mode.txt header: 'Captured 2026-11-30T09:04Z (agent local 04:03), PRE-DESTROY, under --keep'; REPORT.md run provenance: agent 'kept alive with --keep until probes were on disk; destroyed after harvest/collect'; evidence.jsonl collect row at 09:04:59Z (COLLECTED agent=7d12b291 rows=23, EVIDENCE-ROWS=27) precedes teardown; teardown-not-found re-verified by judge run db1a6a70 per wave notes\nAll board ACs for QA-MISCHIEF-002-R2 are met with independently verified evidence: committed REPORT.md plus raw probes whose sha256s match on-host, recording a JIT-agent battery PASS at fix-bearing head 6559c38 with pre-destroy detach-mode/unit-state/pid probes, and the dev-box reverter suite (incl. the AC-5 kill-9 test and the 203/EXEC regression set) re-run fresh green at HEAD 360f044.\n\nStage fix_verification: PASS\n  fix_verification: 0 finding(s) verified\n\nOverall: PASS \u2713",
+  "evaluated_at": "2026-11-30T18:16:28.377534",
+  "supersedes": null,
+  "superseded_by": null,
+  "evidence": {
+    "collected_at": "2026-11-30T18:16:28.656533+00:00",
+    "items": [
+      {
+        "name": "patch",
+        "label": "Landed commit patch",
+        "file": "commit.patch",
+        "bytes": 79541,
+        "truncated": false,
+        "source": "git show 360f044034ab"
+      },
+      {
+        "name": "worktree",
+        "label": "Working-tree diff (graded)",
+        "file": "worktree.patch",
+        "bytes": 73213,
+        "truncated": false,
+        "source": "git diff HEAD (working tree)"
+      }
+    ],
+    "task_id": "QA-MISCHIEF-002-R2"
+  }
+}
