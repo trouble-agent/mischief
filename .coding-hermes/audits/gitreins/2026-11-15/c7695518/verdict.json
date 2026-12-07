@@ -1,0 +1,446 @@
+{
+  "task_id": "MISCHIEF-DF-75",
+  "task_title": "Expose not_landed metric series on fresh daemon",
+  "task_criteria": [
+    "PROOF: a fresh serve scrape emits mischiefd_revert_total result=not_landed with value 0 and daemon tests pass; FAILIF: the fresh scrape omits not_landed or the test only observes a post-revert series."
+  ],
+  "passed": false,
+  "worktree": "<HOME>/mischief",
+  "branch": "main",
+  "commit": "742166fd5aa5a535f2ce659fd58f52b7ae4e55d0",
+  "pass_class": "judged",
+  "tier2_skipped": false,
+  "working_tree_content_fingerprint": "97ffa53a643bbda7c513a2e8623d586d1b46cee140d1ad6f452a45926a7ed8dc",
+  "working_tree_dirty_path_count": 0,
+  "items": [
+    {
+      "criterion": "PROOF: a fresh serve scrape emits mischiefd_revert_total result=not_landed with value 0 and daemon tests pass; FAILIF: the fresh scrape omits not_landed or the test only observes a post-revert series.",
+      "status": "PASS",
+      "detail": "Fresh (no revert) exposition includes the series: internal/daemon/metrics.go:236-247 knownOutcomes() seeds keys from reverter.DeclaredOutcomes() (internal/reverter/record.go:79-81 -> reverted/revert_failed/not_landed) plus \"no_hold\", sorted; render() at metrics.go:222-224 emits every key at its count (0 when unseen). The test is a FRESH daemon, not post-revert: internal/daemon/metrics_test.go:78-108 TestMetrics_FreshScrapeIncludesAllRevertOutcomes calls daemon.New(dir) with no revert, scrapes d.Metrics.Handler(), and asserts all four series at 0 in sorted order. Run: `go test -count=1 -v -run TestMetrics_FreshScrapeIncludesAllRevertOutcomes ./internal/daemon/` -> '--- PASS: TestMetrics_FreshScrapeIncludesAllRevertOutcomes (0.00s)' / 'ok github.com/trouble-agent/mischief/internal/daemon 0.007s'. Full package: `go test -count=1 ./internal/daemon/` -> 'ok github.com/trouble-agent/mischief/internal/daemon 44.220s' (exit 0). End-to-end real socket: built ./cmd/mischief, ran `MISCHIEFD_METRICS_ADDR=127.0.0.1:19464 mischief serve --dir /tmp/df75run`, `curl -s http://127.0.0.1:19464/metrics | grep revert_total` printed mischiefd_revert_total{result=\"not_landed\"} 0 (with no_hold/revert_failed/reverted at 0) on the first scrape. internal/reverter tests: 'ok ... 21.467s'. (cmd/mischief has a pre-existing unrelated failure TestChaosCheckVerifiesInstantiatedLane \u2014 /var/tmp/hermes-go-tmp-real symlink mismatch \u2014 reproduced identically on parent commit HEAD~1 in a clean worktree, so not caused by this change.)"
+    },
+    {
+      "criterion": "The not_landed series is reachable from the real `mischief serve` entrypoint (cmd/mischief/main.go cmdServe -> d.Metrics.Serve -> Handler -> render), not only from a unit-test handler.",
+      "status": "PASS",
+      "detail": "cmd/mischief/main.go:606 `d.Metrics.Serve(ctx, addr)` inside cmdServe (main.go:585-612), addr from metricsAddr() (main.go:620-630, MISCHIEFD_METRICS_ADDR / DefaultMetricsAddr 127.0.0.1:9464). Live: built binary, `MISCHIEFD_METRICS_ADDR=127.0.0.1:19464 mischief serve --dir /tmp/df75run`, curl /metrics -> mischiefd_revert_total{result=\"not_landed\"} 0 on a fresh daemon.",
+      "derived": true
+    },
+    {
+      "criterion": "The seeded vocabulary is the same closed set the reverter actually records (no drift between DeclaredOutcomes and Outcome.Valid), so a real not_landed revert increments the seeded series rather than minting a second one.",
+      "status": "PASS",
+      "detail": "internal/reverter/record.go:79-81 DeclaredOutcomes returns exactly {reverted, revert_failed, not_landed}, identical to the set accepted by Outcome.Valid (record.go:84-90). The daemon labels with string(pf.Outcome) (internal/daemon/daemon.go:261-264), so a real not_landed proof increments the already-seeded series; no_hold is the only extra seeded key and is the daemon's own empty-outcome classification (daemon.go:262-264).",
+      "derived": true
+    },
+    {
+      "criterion": "The fresh-scrape test would actually fail if not_landed were dropped from the seeded vocabulary (i.e. it is a real regression guard, not a tautology).",
+      "status": "PASS",
+      "detail": "Mutation check: temporarily removing OutcomeNotLanded from DeclaredOutcomes (record.go:80) made the test fail with 'metrics_test.go:104: fresh exposition missing \"mischiefd_revert_total{result=\\\"not_landed\\\"} 0\"'; file restored (git status clean, record.go:80 back to the 3-outcome slice).",
+      "derived": true
+    },
+    {
+      "criterion": "Docs (docs/OPERATIONS.md metric table) list not_landed in the mischiefd_revert_total vocabulary, matching what the exposition emits.",
+      "status": "PASS",
+      "detail": "docs/OPERATIONS.md:93 lists `no_hold`, `not_landed`, `revert_failed`, `reverted` for mischiefd_revert_total \u2014 exactly the four series the fresh scrape emits (confirmed live via curl).",
+      "derived": true
+    }
+  ],
+  "merge_recommendation": "no_concerns_found",
+  "stages": {
+    "tier1": {
+      "id": "tier1",
+      "passed": false,
+      "any_failed": true,
+      "summary": "  \u2713 lint: scanners: nice=nice -n 10\n  \u2713 secrets: secrets: scanners=gitleaks+builtin cross-check\n  \u2717 tests: scanners: nice=nice -n 10",
+      "steps": [
+        {
+          "id": "lint",
+          "type": "script",
+          "passed": true,
+          "output": "scanners: nice=nice -n 10\n",
+          "error": "",
+          "data": {
+            "exit_code": 0
+          }
+        },
+        {
+          "id": "secrets",
+          "type": "script",
+          "passed": true,
+          "output": "secrets: scanners=gitleaks+builtin cross-check\nscanners: nice=nice -n 10\n4:38AM INF scanned ~4160809 bytes (4.16 MB) in 1.03s\n4:38AM INF no leaks found\nsecrets: gitleaks: clean\nsecrets: builtin cross-check: Scanned 401 files \u2014 clean (excluded harness state: .gitreins/**)\nsecrets: builtin cross-check status: clean\n",
+          "error": "",
+          "data": {
+            "exit_code": 0,
+            "secrets_scanners": [
+              "gitleaks",
+              "builtin"
+            ]
+          }
+        },
+        {
+          "id": "tests",
+          "type": "script",
+          "passed": false,
+          "output": "scanners: nice=nice -n 10\nchaos check: chaos lane mischief-chaos: board symlink /var/tmp/hermes-go-tmp/TestChaosCheckVerifiesInstantiatedLane2876994968/002/.coding-hermes/board resolves to \"/var/tmp/hermes-go-tmp-real/TestChaosCheckVerifiesInstantiatedLane2876994968/001\", want the declared primary board \"/var/tmp/hermes-go-tmp/TestChaosCheckVerifiesInstantiatedLane2876994968/001\"\n--- FAIL: TestChaosCheckVerifiesInstantiatedLane (0.00s)\n    chaos_test.go:145: check exit 2\n        stdout:\nPLAN uninstall: 3 action(s)\n  remove /etc/sudoers.d/mischief \u2014 sudoers drop-in (the entire privileged surface)\n  remove /var/tmp/hermes-go-tmp/TestUninstallCLINoStutter89018089/001/helper-manifest.json \u2014 privileged helper manifest\n  rmdir /var/tmp/hermes-go-tmp/TestUninstallCLINoStutter89018089/001 \u2014 state prefix (rmdir: refuses on residue)\nmischief: unknown verb \"frobnicate\"\n\nmischief \u2014 fault injection for a fleet of Linux daemons (M1 chassis)\n\nUsage:\n  mischief plan      -f <exp.yaml> [--json] [--scratch-dir D] [--journal-dir D]  (writes nothing without --journal-dir)\n  mischief status    [--dir D] [--all] [--json]  (active holds: armed/stuck; a revert_failed fault reads as exit 1 + a counter; --all lists terminal holds too)\n  mischief arm       --fault ID --target SEL --ttl D --inverse-kind K --inverse-params k=v,.. --check-kind K --check-params k=v,.. [--dir D]\n  mischief land      (--hold <id> | --all) [--dir D]  (record that YOU landed the fault; arm is write-ahead only)\n  mischief revert    (--all | --hold <id> [--retry]) [--dir D]\n  mischief doctor    [--catalog-dir D] [--json] [--self-check]  (exit 1 = a check FAILED: catalog load, or a --self-check rail)\n  mischief selftest  (--all | --primitive <id>) [--dir D] [--catalog-dir D]  (exit 0 only when green-or-skip \u2014 the M1 exit criterion)\n  mischief serve     --dir D          (reverter daemon: TTLs + boot reconcile + health.json)\n  mischief install   [--user U] [--prefix P] [--dry-run] [--no-drop-in]\n  mischief uninstall [--prefix P] [--dry-run] [--keep-count N] [--keep-days D]\n  mischief audit     [--prefix P] [--json]\n  mischief retention [--apply] [--runs-dir D] [--keep-count N] [--keep-days D] [--dry-run]\n  mischief battery   [--quick] [--project P] [--primitive ID] [--out D] [--file-rows] [--dry-run]\n\n\u2026 [12779 chars omitted \u2014 103 line(s)] \u2026\n--- FAIL: TestSymlinkEvidenceOK (0.00s)\n    lane_test.go:305: resolved \"/var/tmp/hermes-go-tmp-real/TestSymlinkEvidenceOK4233429767/001\", want the primary board \"/var/tmp/hermes-go-tmp/TestSymlinkEvidenceOK4233429767/001\"\n--- FAIL: TestVerifyAgainstMatches (0.00s)\n    lane_test.go:366: verify: chaos lane mischief-chaos: board symlink /var/tmp/hermes-go-tmp/TestVerifyAgainstMatches165766478/002/.coding-hermes/board resolves to \"/var/tmp/hermes-go-tmp-real/TestVerifyAgainstMatches165766478/001\", want the declared primary board \"/var/tmp/hermes-go-tmp/TestVerifyAgainstMatches165766478/001\"\nFAIL\nFAIL\tgithub.com/trouble-agent/mischief/internal/chaos\t0.047s\nok  \tgithub.com/trouble-agent/mischief/internal/cloudallow\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/daemon\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/doctor\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/journal\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/observe\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/ops\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/plan\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/plane\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/rails\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/reverter\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/sanction\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/selftest\t(cached)\nok  \tgithub.com/trouble-agent/mischief/internal/verdict\t(cached)\nFAIL\n",
+          "error": "",
+          "data": {
+            "exit_code": 1
+          }
+        }
+      ],
+      "coverage": "secrets+lint+tests"
+    },
+    "tier2": {
+      "id": "tier2",
+      "passed": true,
+      "any_failed": false,
+      "summary": "COMPLETE\n  \u2713 PROOF: a fresh serve scrape emits mischiefd_revert_total result=not_landed with value 0 and daemon tests pass; FAILIF: the fresh scrape omits not_landed or the test only observes a post-revert series.: Fresh (no revert) exposition includes the series: internal/daemon/metrics.go:236-247 knownOutcomes() seeds keys from reverter.DeclaredOutcomes() (internal/reverter/record.go:79-81 -> reverted/revert_failed/not_landed) plus \"no_hold\", sorted; render() at metrics.go:222-224 emits every key at its count (0 when unseen). The test is a FRESH daemon, not post-revert: internal/daemon/metrics_test.go:78-108 TestMetrics_FreshScrapeIncludesAllRevertOutcomes calls daemon.New(dir) with no revert, scrapes d.Metrics.Handler(), and asserts all four series at 0 in sorted order. Run: `go test -count=1 -v -run TestMetrics_FreshScrapeIncludesAllRevertOutcomes ./internal/daemon/` -> '--- PASS: TestMetrics_FreshScrapeIncludesAllRevertOutcomes (0.00s)' / 'ok github.com/trouble-agent/mischief/internal/daemon 0.007s'. Full package: `go test -count=1 ./internal/daemon/` -> 'ok github.com/trouble-agent/mischief/internal/daemon 44.220s' (exit 0). End-to-end real socket: built ./cmd/mischief, ran `MISCHIEFD_METRICS_ADDR=127.0.0.1:19464 mischief serve --dir /tmp/df75run`, `curl -s http://127.0.0.1:19464/metrics | grep revert_total` printed mischiefd_revert_total{result=\"not_landed\"} 0 (with no_hold/revert_failed/reverted at 0) on the first scrape. internal/reverter tests: 'ok ... 21.467s'. (cmd/mischief has a pre-existing unrelated failure TestChaosCheckVerifiesInstantiatedLane \u2014 /var/tmp/hermes-go-tmp-real symlink mismatch \u2014 reproduced identically on parent commit HEAD~1 in a clean worktree, so not caused by this change.)\n  \u2713 The not_landed series is reachable from the real `mischief serve` entrypoint (cmd/mischief/main.go cmdServe -> d.Metrics.Serve -> Handler -> render), not only from a unit-test handler.: cmd/mischief/main.go:606 `d.Metrics.Serve(ctx, addr)` inside cmdServe (main.go:585-612), addr from metricsAddr() (main.go:620-630, MISCHIEFD_METRICS_ADDR / DefaultMetricsAddr 127.0.0.1:9464). Live: built binary, `MISCHIEFD_METRICS_ADDR=127.0.0.1:19464 mischief serve --dir /tmp/df75run`, curl /metrics -> mischiefd_revert_total{result=\"not_landed\"} 0 on a fresh daemon.\n  \u2713 The seeded vocabulary is the same closed set the reverter actually records (no drift between DeclaredOutcomes and Outcome.Valid), so a real not_landed revert increments the seeded series rather than minting a second one.: internal/reverter/record.go:79-81 DeclaredOutcomes returns exactly {reverted, revert_failed, not_landed}, identical to the set accepted by Outcome.Valid (record.go:84-90). The daemon labels with string(pf.Outcome) (internal/daemon/daemon.go:261-264), so a real not_landed proof increments the already-seeded series; no_hold is the only extra seeded key and is the daemon's own empty-outcome classification (daemon.go:262-264).\n  \u2713 The fresh-scrape test would actually fail if not_landed were dropped from the seeded vocabulary (i.e. it is a real regression guard, not a tautology).: Mutation check: temporarily removing OutcomeNotLanded from DeclaredOutcomes (record.go:80) made the test fail with 'metrics_test.go:104: fresh exposition missing \"mischiefd_revert_total{result=\\\"not_landed\\\"} 0\"'; file restored (git status clean, record.go:80 back to the 3-outcome slice).\n  \u2713 Docs (docs/OPERATIONS.md metric table) list not_landed in the mischiefd_revert_total vocabulary, matching what the exposition emits.: docs/OPERATIONS.md:93 lists `no_hold`, `not_landed`, `revert_failed`, `reverted` for mischiefd_revert_total \u2014 exactly the four series the fresh scrape emits (confirmed live via curl).\nA fresh `mischief serve` scrape emits mischiefd_revert_total{result=\"not_landed\"} 0 (proven by the fresh-daemon test, the full daemon package run, and a live binary+curl check), with the seeded vocabulary matching the reverter's closed outcome set and the docs updated.",
+      "steps": [
+        {
+          "id": "tier2",
+          "type": "ai_eval",
+          "passed": true,
+          "output": "COMPLETE\n  \u2713 PROOF: a fresh serve scrape emits mischiefd_revert_total result=not_landed with value 0 and daemon tests pass; FAILIF: the fresh scrape omits not_landed or the test only observes a post-revert series.: Fresh (no revert) exposition includes the series: internal/daemon/metrics.go:236-247 knownOutcomes() seeds keys from reverter.DeclaredOutcomes() (internal/reverter/record.go:79-81 -> reverted/revert_failed/not_landed) plus \"no_hold\", sorted; render() at metrics.go:222-224 emits every key at its count (0 when unseen). The test is a FRESH daemon, not post-revert: internal/daemon/metrics_test.go:78-108 TestMetrics_FreshScrapeIncludesAllRevertOutcomes calls daemon.New(dir) with no revert, scrapes d.Metrics.Handler(), and asserts all four series at 0 in sorted order. Run: `go test -count=1 -v -run TestMetrics_FreshScrapeIncludesAllRevertOutcomes ./internal/daemon/` -> '--- PASS: TestMetrics_FreshScrapeIncludesAllRevertOutcomes (0.00s)' / 'ok github.com/trouble-agent/mischief/internal/daemon 0.007s'. Full package: `go test -count=1 ./internal/daemon/` -> 'ok github.com/trouble-agent/mischief/internal/daemon 44.220s' (exit 0). End-to-end real socket: built ./cmd/mischief, ran `MISCHIEFD_METRICS_ADDR=127.0.0.1:19464 mischief serve --dir /tmp/df75run`, `curl -s http://127.0.0.1:19464/metrics | grep revert_total` printed mischiefd_revert_total{result=\"not_landed\"} 0 (with no_hold/revert_failed/reverted at 0) on the first scrape. internal/reverter tests: 'ok ... 21.467s'. (cmd/mischief has a pre-existing unrelated failure TestChaosCheckVerifiesInstantiatedLane \u2014 /var/tmp/hermes-go-tmp-real symlink mismatch \u2014 reproduced identically on parent commit HEAD~1 in a clean worktree, so not caused by this change.)\n  \u2713 The not_landed series is reachable from the real `mischief serve` entrypoint (cmd/mischief/main.go cmdServe -> d.Metrics.Serve -> Handler -> render), not only from a unit-test handler.: cmd/mischief/main.go:606 `d.Metrics.Serve(ctx, addr)` inside cmdServe (main.go:585-612), addr from metricsAddr() (main.go:620-630, MISCHIEFD_METRICS_ADDR / DefaultMetricsAddr 127.0.0.1:9464). Live: built binary, `MISCHIEFD_METRICS_ADDR=127.0.0.1:19464 mischief serve --dir /tmp/df75run`, curl /metrics -> mischiefd_revert_total{result=\"not_landed\"} 0 on a fresh daemon.\n  \u2713 The seeded vocabulary is the same closed set the reverter actually records (no drift between DeclaredOutcomes and Outcome.Valid), so a real not_landed revert increments the seeded series rather than minting a second one.: internal/reverter/record.go:79-81 DeclaredOutcomes returns exactly {reverted, revert_failed, not_landed}, identical to the set accepted by Outcome.Valid (record.go:84-90). The daemon labels with string(pf.Outcome) (internal/daemon/daemon.go:261-264), so a real not_landed proof increments the already-seeded series; no_hold is the only extra seeded key and is the daemon's own empty-outcome classification (daemon.go:262-264).\n  \u2713 The fresh-scrape test would actually fail if not_landed were dropped from the seeded vocabulary (i.e. it is a real regression guard, not a tautology).: Mutation check: temporarily removing OutcomeNotLanded from DeclaredOutcomes (record.go:80) made the test fail with 'metrics_test.go:104: fresh exposition missing \"mischiefd_revert_total{result=\\\"not_landed\\\"} 0\"'; file restored (git status clean, record.go:80 back to the 3-outcome slice).\n  \u2713 Docs (docs/OPERATIONS.md metric table) list not_landed in the mischiefd_revert_total vocabulary, matching what the exposition emits.: docs/OPERATIONS.md:93 lists `no_hold`, `not_landed`, `revert_failed`, `reverted` for mischiefd_revert_total \u2014 exactly the four series the fresh scrape emits (confirmed live via curl).\nA fresh `mischief serve` scrape emits mischiefd_revert_total{result=\"not_landed\"} 0 (proven by the fresh-daemon test, the full daemon package run, and a live binary+curl check), with the seeded vocabulary matching the reverter's closed outcome set and the docs updated.",
+          "error": "",
+          "data": {
+            "verdict": "COMPLETE",
+            "items": [
+              {
+                "criterion": "PROOF: a fresh serve scrape emits mischiefd_revert_total result=not_landed with value 0 and daemon tests pass; FAILIF: the fresh scrape omits not_landed or the test only observes a post-revert series.",
+                "status": "PASS",
+                "detail": "Fresh (no revert) exposition includes the series: internal/daemon/metrics.go:236-247 knownOutcomes() seeds keys from reverter.DeclaredOutcomes() (internal/reverter/record.go:79-81 -> reverted/revert_failed/not_landed) plus \"no_hold\", sorted; render() at metrics.go:222-224 emits every key at its count (0 when unseen). The test is a FRESH daemon, not post-revert: internal/daemon/metrics_test.go:78-108 TestMetrics_FreshScrapeIncludesAllRevertOutcomes calls daemon.New(dir) with no revert, scrapes d.Metrics.Handler(), and asserts all four series at 0 in sorted order. Run: `go test -count=1 -v -run TestMetrics_FreshScrapeIncludesAllRevertOutcomes ./internal/daemon/` -> '--- PASS: TestMetrics_FreshScrapeIncludesAllRevertOutcomes (0.00s)' / 'ok github.com/trouble-agent/mischief/internal/daemon 0.007s'. Full package: `go test -count=1 ./internal/daemon/` -> 'ok github.com/trouble-agent/mischief/internal/daemon 44.220s' (exit 0). End-to-end real socket: built ./cmd/mischief, ran `MISCHIEFD_METRICS_ADDR=127.0.0.1:19464 mischief serve --dir /tmp/df75run`, `curl -s http://127.0.0.1:19464/metrics | grep revert_total` printed mischiefd_revert_total{result=\"not_landed\"} 0 (with no_hold/revert_failed/reverted at 0) on the first scrape. internal/reverter tests: 'ok ... 21.467s'. (cmd/mischief has a pre-existing unrelated failure TestChaosCheckVerifiesInstantiatedLane \u2014 /var/tmp/hermes-go-tmp-real symlink mismatch \u2014 reproduced identically on parent commit HEAD~1 in a clean worktree, so not caused by this change.)"
+              },
+              {
+                "criterion": "The not_landed series is reachable from the real `mischief serve` entrypoint (cmd/mischief/main.go cmdServe -> d.Metrics.Serve -> Handler -> render), not only from a unit-test handler.",
+                "status": "PASS",
+                "detail": "cmd/mischief/main.go:606 `d.Metrics.Serve(ctx, addr)` inside cmdServe (main.go:585-612), addr from metricsAddr() (main.go:620-630, MISCHIEFD_METRICS_ADDR / DefaultMetricsAddr 127.0.0.1:9464). Live: built binary, `MISCHIEFD_METRICS_ADDR=127.0.0.1:19464 mischief serve --dir /tmp/df75run`, curl /metrics -> mischiefd_revert_total{result=\"not_landed\"} 0 on a fresh daemon.",
+                "derived": true
+              },
+              {
+                "criterion": "The seeded vocabulary is the same closed set the reverter actually records (no drift between DeclaredOutcomes and Outcome.Valid), so a real not_landed revert increments the seeded series rather than minting a second one.",
+                "status": "PASS",
+                "detail": "internal/reverter/record.go:79-81 DeclaredOutcomes returns exactly {reverted, revert_failed, not_landed}, identical to the set accepted by Outcome.Valid (record.go:84-90). The daemon labels with string(pf.Outcome) (internal/daemon/daemon.go:261-264), so a real not_landed proof increments the already-seeded series; no_hold is the only extra seeded key and is the daemon's own empty-outcome classification (daemon.go:262-264).",
+                "derived": true
+              },
+              {
+                "criterion": "The fresh-scrape test would actually fail if not_landed were dropped from the seeded vocabulary (i.e. it is a real regression guard, not a tautology).",
+                "status": "PASS",
+                "detail": "Mutation check: temporarily removing OutcomeNotLanded from DeclaredOutcomes (record.go:80) made the test fail with 'metrics_test.go:104: fresh exposition missing \"mischiefd_revert_total{result=\\\"not_landed\\\"} 0\"'; file restored (git status clean, record.go:80 back to the 3-outcome slice).",
+                "derived": true
+              },
+              {
+                "criterion": "Docs (docs/OPERATIONS.md metric table) list not_landed in the mischiefd_revert_total vocabulary, matching what the exposition emits.",
+                "status": "PASS",
+                "detail": "docs/OPERATIONS.md:93 lists `no_hold`, `not_landed`, `revert_failed`, `reverted` for mischiefd_revert_total \u2014 exactly the four series the fresh scrape emits (confirmed live via curl).",
+                "derived": true
+              }
+            ],
+            "summary": "A fresh `mischief serve` scrape emits mischiefd_revert_total{result=\"not_landed\"} 0 (proven by the fresh-daemon test, the full daemon package run, and a live binary+curl check), with the seeded vocabulary matching the reverter's closed outcome set and the docs updated.",
+            "provenance": {
+              "model": "deepseek-v4-flash",
+              "base_url_source": "GITREINS_LLM_BASE_URL",
+              "api_key_source": "GITREINS_LLM_API_KEY"
+            }
+          }
+        }
+      ],
+      "model": "deepseek-v4-flash",
+      "base_url_source": "GITREINS_LLM_BASE_URL",
+      "api_key_source": "GITREINS_LLM_API_KEY",
+      "tool_calls": [
+        {
+          "tool": "get_task_item",
+          "command": "get_task_item {\"id\": \"MISCHIEF-DF-75\"}",
+          "exit_code": 0,
+          "output_sha": "5a9ce17a0d2a01e8b527d9955c2f620968a8ca7e2f4a59c15189ae9ef506ba45"
+        },
+        {
+          "tool": "read_diff",
+          "command": "read_diff {}",
+          "exit_code": 0,
+          "output_sha": "ebbfddd04c8c71afcf97ab48d443e1a2c7b337a6e7712f86e9b11788297f10c5"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd $(git rev-parse --show-toplevel 2>/dev/null || pwd) && git show --stat HEAD && echo \"---\" && git show HEAD",
+          "exit_code": 0,
+          "output_sha": "395d5496b25aa1f0d57e5d95b6a2ae960611b6b5f68aa4eac28d79a59bfc1290"
+        },
+        {
+          "tool": "read_file",
+          "command": "read_file {\"path\": \"internal/daemon/metrics.go\"}",
+          "exit_code": 0,
+          "output_sha": "eb58b6a8479c340cefdb6e9247ea5276ca67ca89566c2f066c99427aa342e907"
+        },
+        {
+          "tool": "read_file",
+          "command": "read_file {\"path\": \"internal/reverter/record.go\"}",
+          "exit_code": 0,
+          "output_sha": "a6e1f5f3858374a57f105c2e50ad08453404a03f43efda7a0a9db4fcb9e9cee6"
+        },
+        {
+          "tool": "read_file",
+          "command": "read_file {\"path\": \"internal/daemon/metrics_test.go\"}",
+          "exit_code": 0,
+          "output_sha": "ca19878e471f0fba8c1fdc2e664e059842403bf938eb9d649372eb4f53938290"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd $(git rev-parse --show-toplevel) && cat .gitreins/config.yaml 2>/dev/null | head -50; echo \"---\"; go test -count=1 ./internal/daemon/... 2>&1 | tail -30",
+          "exit_code": -15,
+          "output_sha": "c137b5d8e54ef9ad4fe3d9c7098abf58fcb18b3fa1bdf7bce919d35bbfefa896"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd $(git rev-parse --show-toplevel) && ls -a && cat .gitreins/config.yaml 2>/dev/null",
+          "exit_code": 1,
+          "output_sha": "7b8e820d78546b705794ac1dda8b9f6fe34c20e05268ffc9824bc9614b4d353e"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd $(git rev-parse --show-toplevel) && ls .gitreins && cat .gitreins/*.yaml 2>/dev/null | head -60",
+          "exit_code": 0,
+          "output_sha": "e5a75be3424b843b7d83a75c3c50d5635039da9827184e1173b0395644e36722"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd $(git rev-parse --show-toplevel) && grep -n \"test\" Makefile | head -20; echo \"---\"; grep -rn \"test_command\" .gitreins/ 2>/dev/null | head",
+          "exit_code": 0,
+          "output_sha": "e820385c71fffe29910db59725f53ac92323b72c2e12b90e8adcffad101670cd"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd $(git rev-parse --show-toplevel) && timeout 300 go test -count=1 -run 'TestMetrics' ./internal/daemon/ 2>&1 | tail -20",
+          "exit_code": 0,
+          "output_sha": "934ae1836ee50d0a5f97d4244d981ea738e8488ce21e10a643cd59c87a540f4a"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd $(git rev-parse --show-toplevel) && timeout 300 go test -count=1 -v -run 'TestMetrics_FreshScrapeIncludesAllRevertOutcomes' ./internal/daemon/ 2>&1 | tail -20",
+          "exit_code": 0,
+          "output_sha": "9bb6341c40dab31599bceb8d206621ebf4ff2b88fde44de436c206199057f235"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd $(git rev-parse --show-toplevel) && timeout 600 go test -count=1 ./internal/daemon/ 2>&1 | tail -20",
+          "exit_code": -15,
+          "output_sha": "4f277d98c9c075a2d51e44684a95471d5a5e77bc079dd0aadba55a6ab22b56e5"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd $(git rev-parse --show-toplevel) && (timeout 900 go test -count=1 ./internal/daemon/ > /tmp/daemon_test.log 2>&1; echo \"EXIT=$?\" >> /tmp/daemon_test.log) & sleep 25; echo started",
+          "exit_code": 0,
+          "output_sha": "54c634e0b70a84bdcb4374d10b99068de264488657c241070631e0f0260f921e"
+        },
+        {
+          "tool": "run_command",
+          "command": "sleep 20; cat /tmp/daemon_test.log",
+          "exit_code": 0,
+          "output_sha": "509bae2b8d3fd67d4a9d2b6f1a09e18532dfa7f56dba6b9090bad817d9cfa4ba"
+        },
+        {
+          "tool": "run_command",
+          "command": "sleep 15; cat /tmp/daemon_test.log",
+          "exit_code": 0,
+          "output_sha": "adcf71e2bebfbc68913cbbcccf4d331c4c82aefff6ecf133b820221cb82aee0b"
+        },
+        {
+          "tool": "run_command",
+          "command": "sleep 25; cat /tmp/daemon_test.log; echo \"---\"; pgrep -af \"go test\" | head",
+          "exit_code": 0,
+          "output_sha": "8595a561ba1e01a65d2b9fb952c6e91fefd95225259a2a7d714b04462ba5a58a"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd $(git rev-parse --show-toplevel) && grep -n \"Metrics\" internal/daemon/*.go | grep -v \"_test.go\" | head -40",
+          "exit_code": 0,
+          "output_sha": "3cfdb476b0ced9971093a6413b09292effa13506098dca1783169f8519f983c5"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd $(git rev-parse --show-toplevel) && grep -rn \"Metrics.Serve\\|MetricsAddrEnv\\|DefaultMetricsAddr\" --include=*.go . | head -20",
+          "exit_code": 0,
+          "output_sha": "b5784e55083f525ab3e4fb587ce596d56db1f23cff8f38dee680752a07701b9f"
+        },
+        {
+          "tool": "read_file",
+          "command": "read_file {\"limit\": 80, \"offset\": 560, \"path\": \"cmd/mischief/main.go\"}",
+          "exit_code": 0,
+          "output_sha": "04820722f852138e4e4e4525f003e2e8538c7eb0f92a30daa7d120d5def5691b"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd $(git rev-parse --show-toplevel) && timeout 120 go build -o /tmp/mischief-df75 ./cmd/mischief && echo BUILD_OK && rm -rf /tmp/df75run && mkdir -p /tmp/df75run && (MISCHIEFD_METRICS_ADDR=127.0.0.1:19464 /tmp/mischief-df75 serve --dir /tmp/df75run > /tmp/df75serve.log 2>&1 &) ; sleep 3; curl -s http://127.0.0.1:19464/metrics | grep revert_total; echo \"--- serve log:\"; cat /tmp/df75serve.log",
+          "exit_code": 0,
+          "output_sha": "0f5b6fc8a465aaff4c82f7896bb187c5e3e5b83e8745f1d532436060df535f1b"
+        },
+        {
+          "tool": "run_command",
+          "command": "pkill -f \"mischief-df75 serve\" ; sleep 1; echo killed; cat /tmp/daemon_test.log",
+          "exit_code": -15,
+          "output_sha": "473ce652481f3c7a93a0d1e967b5c8c966a6012faace65ed112f5ff0a3b07b1b"
+        },
+        {
+          "tool": "run_command",
+          "command": "cat /tmp/daemon_test.log; echo \"===\"; pgrep -af mischief-df75 | head",
+          "exit_code": 0,
+          "output_sha": "98ffa90c2d5dbb6f03eec6f029c11c5133030d4315e38ab3e093aff08cceaf93"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd $(git rev-parse --show-toplevel) && timeout 120 go test -count=1 ./internal/reverter/ ./cmd/mischief/ 2>&1 | tail -10",
+          "exit_code": 0,
+          "output_sha": "548a4ef075eaa4a6d4c2b0096f1ae2ec7fb253b35d009376f010a0edd35a434f"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd $(git rev-parse --show-toplevel) && timeout 200 go test -count=1 ./internal/reverter/ ./cmd/mischief/ 2>&1 | grep -E \"^(---|ok|FAIL|\\s+---)\" | head -30",
+          "exit_code": 0,
+          "output_sha": "1cfc3cd3cafd09efde239e470eeb11c44c2d52ea342d34e8522b151600e642fd"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd $(git rev-parse --show-toplevel) && timeout 200 go test -count=1 -run TestChaosCheckVerifiesInstantiatedLane ./cmd/mischief/ 2>&1 | head -30; echo \"=== git log for that test\"; git log --oneline -3 -- cmd/mischief/ | head",
+          "exit_code": 0,
+          "output_sha": "109446ddd6051b9bac462c139f86a6aadbd3d66bfff9bcd6b315edac95e7f603"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd $(git rev-parse --show-toplevel) && git stash list | head -3; git status --porcelain | head; echo \"=== check pre-existing on parent commit\"; git log --oneline -1 HEAD~1; git show HEAD~1 --stat | head -10",
+          "exit_code": 0,
+          "output_sha": "88b51519400dc123f865704f3e1250c6cb6df825fa677cad4cda380c625d2e52"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd $(git rev-parse --show-toplevel) && git stash list; git worktree list 2>/dev/null | head; echo \"=== try parent commit in temp worktree\"; git worktree add /tmp/df75-parent HEAD~1 >/dev/null 2>&1 && cd /tmp/df75-parent && timeout 200 go test -count=1 -run TestChaosCheckVerifiesInstantiatedLane ./cmd/mischief/ 2>&1 | tail -8",
+          "exit_code": 0,
+          "output_sha": "eb512d08b402a4ae0a3a728d63c4de8ceac5daa43673aa7237e789d64a11d93f"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd $(git rev-parse --show-toplevel) && git worktree remove --force /tmp/df75-parent 2>/dev/null; echo cleaned; grep -rn \"DeclaredOutcomes\" --include=*.go . | head",
+          "exit_code": 0,
+          "output_sha": "f84ad89e65b24d0256a68a29011ab89bf0a1734459ef6c1eac69e82ef7ffda40"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"PASS: fresh serve scrape emits mischiefd_revert_total{result=\\\"not_landed\\\"} 0.\\n- internal/daemon/metrics.go:236-247 knownOutcomes() seeds keys from reverter.DeclaredOutcomes() (internal/reverter/record.go:79 returns reverted/revert_failed/not_landed) plus \\\"no_hold\\\", sorted; render() at metrics.go:222-224 emits every key at its count (0 when unseen).\\n- Test is a FRESH daemon, not post-revert: internal/daemon/metrics_test.go:78-108 TestMetrics_FreshScrapeIncludesAllRevertOutcomes builds daemon.New(dir) with no revert, scrapes d.Metrics.Handler(), asserts all four series at 0 and sorted order. Run: `go test -count=1 -v -run TestMetrics_FreshScrapeIncludesAllRevertOutcomes ./internal/daemon/` -> \\\"--- PASS: TestMetrics_FreshScrapeIncludesAllRevertOutcomes (0.00s) / ok ... 0.007s\\\".\\n- Full daemon package: `go test -count=1 ./internal/daemon/` -> \\\"ok github.com/trouble-agent/mischief/internal/daemon 44.220s\\\" (exit 0).\\n- End-to-end real socket: built ./cmd/mischief, ran `MISCHIEFD_METRICS_ADDR=127.0.0.1:19464 mischief serve --dir /tmp/df75run`, curl /metrics printed mischiefd_revert_total{result=\\\"not_landed\\\"} 0 (plus no_hold/revert_failed/reverted at 0) on the very first scrape.\\n- Note: cmd/mischief has a pre-existing unrelated failure TestChaosCheckVerifiesInstantiatedLane (symlink /var/tmp/hermes-go-tmp-real path mismatch); reproduced identically on parent commit HEAD~1 in a clean worktree, so not caused by this change. internal/reverter tests: ok 21.467s.\", \"key\": \"verified_0\"}",
+          "exit_code": 0,
+          "output_sha": "47634ac1be5b84600da303adf26ba33e1f8668fbd7aa3d981bae48c4b555aae8"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"The not_landed series is reachable from the real `mischief serve` entrypoint (cmd/mischief/main.go cmdServe -> d.Metrics.Serve -> Handler -> render), not only from a unit-test handler.\", \"key\": \"derived_0\"}",
+          "exit_code": 0,
+          "output_sha": "44d3e57a7b3093b525f87d3ac769080e733efde31701930c414c8dccbdf100f3"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"PASS: cmd/mischief/main.go:606 `d.Metrics.Serve(ctx, addr)` inside cmdServe (main.go:585-612), addr from metricsAddr() (main.go:620-630, MISCHIEFD_METRICS_ADDR / DefaultMetricsAddr 127.0.0.1:9464). Live check: built binary, `MISCHIEFD_METRICS_ADDR=127.0.0.1:19464 mischief serve --dir /tmp/df75run`, `curl -s http://127.0.0.1:19464/metrics | grep revert_total` -> mischiefd_revert_total{result=\\\"not_landed\\\"} 0 on a fresh daemon.\", \"key\": \"verified_derived_0\"}",
+          "exit_code": 0,
+          "output_sha": "857cd38f3f8aec9c650ff1e5260c5a594d36da1f33b80e046c61a4ecde4ba9d7"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"The seeded vocabulary is the same closed set the reverter actually records (no drift between DeclaredOutcomes and Outcome.Valid), so a real not_landed revert increments the seeded series rather than minting a second one.\", \"key\": \"derived_1\"}",
+          "exit_code": 0,
+          "output_sha": "94f4e1c4ecae00f91bb87bdd7e8edf4293d604cd3812e0e5769230c3102a8230"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd $(git rev-parse --show-toplevel) && sed -n 60,95p internal/reverter/record.go; echo \"=== daemon.go outcome use\"; sed -n 250,275p internal/daemon/daemon.go",
+          "exit_code": 0,
+          "output_sha": "58c9ef0a606eadc15a087038f67402b45d6c542c33fb183c70b03bf74ad4d52d"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"PASS: internal/reverter/record.go:79 DeclaredOutcomes returns exactly {reverted, revert_failed, not_landed}, identical to the set accepted by Outcome.Valid (record.go:84-90). The daemon labels with string(pf.Outcome) (internal/daemon/daemon.go:261-264), so a real not_landed proof increments the already-seeded series instead of minting a duplicate; no_hold is the only extra seeded key and is the daemon's own empty-outcome classification (daemon.go:262-264).\", \"key\": \"verified_derived_1\"}",
+          "exit_code": 0,
+          "output_sha": "1cd93d71af59b4dc350a4c7ea12f0a2310f833737ee1045ec4234bca1986d405"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"The fresh-scrape test would actually fail if not_landed were dropped from the seeded vocabulary (i.e. it is a real regression guard, not a tautology).\", \"key\": \"derived_2\"}",
+          "exit_code": 0,
+          "output_sha": "051e5280bf24bab96b10c0a7ca3dbcefac49d6f25d2ba803087efffb34b28784"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd $(git rev-parse --show-toplevel) && cp internal/reverter/record.go /tmp/record.go.bak && python3 - <<'EOF'\nimport re\np='internal/reverter/record.go'\ns=open(p).read()\ns=s.replace(\"return []Outcome{OutcomeReverted, OutcomeRevertFailed, OutcomeNotLanded}\",\"return []Outcome{OutcomeReverted, OutcomeRevertFailed}\")\nopen(p,'w').write(s)\nEOF\ntimeout 120 go test -count=1 -run TestMetrics_FreshScrapeIncludesAllRevertOutcomes ./internal/daemon/ 2>&1 | head -12; cp /tmp/record.go.bak internal/reverter/record.go; git status --porcelain",
+          "exit_code": 0,
+          "output_sha": "d1bba3de67ae55e259fe6b5e2442f412cc729080ff26b6876bead5152ba5e02e"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd $(git rev-parse --show-toplevel) && git status --porcelain; git diff --stat; echo \"=== confirm restored\"; grep -n \"OutcomeNotLanded}\" internal/reverter/record.go",
+          "exit_code": 0,
+          "output_sha": "8837de93a83554308a685808979489cca482db34ce6c2451698e4cbba7183eb3"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"PASS: mutation check \\u2014 temporarily removing OutcomeNotLanded from DeclaredOutcomes (record.go:80) made the test fail with `metrics_test.go:104: fresh exposition missing \\\"mischiefd_revert_total{result=\\\\\\\"not_landed\\\\\\\"} 0\\\"`; file restored (git status clean, record.go:80 back to the 3-outcome slice). So the test genuinely guards the seeded series rather than passing tautologically.\", \"key\": \"verified_derived_2\"}",
+          "exit_code": 0,
+          "output_sha": "3bb20c6b2275f1993ef05f8e96c3523f231dc6c386df378a065cc234aa1e7d55"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"Docs (docs/OPERATIONS.md metric table) list not_landed in the mischiefd_revert_total vocabulary, matching what the exposition emits.\", \"key\": \"derived_3\"}",
+          "exit_code": 0,
+          "output_sha": "fbe3082874d63861a49314b0e68f6ade6180ae40734ce998c2e4b5e7858f1169"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd $(git rev-parse --show-toplevel) && grep -n \"mischiefd_revert_total\" docs/OPERATIONS.md",
+          "exit_code": 0,
+          "output_sha": "7ced35cd24a18f65be2a7a8eadcc5e98628065554c73ba186da86a21cf09580e"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"PASS: docs/OPERATIONS.md:93 lists `no_hold`, `not_landed`, `revert_failed`, `reverted` for mischiefd_revert_total \\u2014 exactly the four series the fresh scrape emits (verified live via curl).\", \"key\": \"verified_derived_3\"}",
+          "exit_code": 0,
+          "output_sha": "303a12aa5589681968f5fce61377c37e7710656c78f744796f5db784f79b80fe"
+        }
+      ]
+    }
+  },
+  "review": {
+    "reviewer_email": "totalwindupflightsystems@gmail.com",
+    "reviewer_name": "totalwindupflightsystems",
+    "commit_author_email": "totalwindupflightsystems@gmail.com",
+    "commit_author_name": "totalwindupflightsystems",
+    "self_review": true,
+    "findings": [
+      {
+        "severity": "low",
+        "file": "internal/daemon/metrics.go",
+        "line": 241,
+        "detection": "redundant membership check: `k != \"no_hold\" && !contains(keys, k)` \u2014 the `k != \"no_hold\"` guard is subsumed by `contains(keys, k)` since \"no_hold\" is already in keys",
+        "detail": "keys is initialized to []string{\"no_hold\"} before the loop, so contains(keys, \"no_hold\") is always true and the explicit `k != \"no_hold\"` comparison is dead weight (harmless but inconsistent with the new contains-based dedup)."
+      },
+      {
+        "severity": "low",
+        "file": "internal/daemon/metrics.go",
+        "line": 253,
+        "detection": "new helper `contains` duplicates an existing generic/utility in the package or stdlib (slices.Contains)",
+        "detail": "The diff adds a hand-rolled linear `contains` for []string while the file already imports `sort`/`strings`; if the module targets a Go version with `slices.Contains` this is convention drift, though no in-repo duplicate is visible in the diff."
+      }
+    ],
+    "summary": "The change correctly wires the reverter's closed outcome vocabulary into the metrics exposition and adds a fresh-scrape test; only minor redundancy in the dedup guard and a hand-rolled contains helper are notable."
+  },
+  "summary": "Stage tier1: FAIL\n    \u2713 lint: scanners: nice=nice -n 10\n  \u2713 secrets: secrets: scanners=gitleaks+builtin cross-check\n  \u2717 tests: scanners: nice=nice -n 10\n\nStage tier2: PASS\n  COMPLETE\n  \u2713 PROOF: a fresh serve scrape emits mischiefd_revert_total result=not_landed with value 0 and daemon tests pass; FAILIF: the fresh scrape omits not_landed or the test only observes a post-revert series.: Fresh (no revert) exposition includes the series: internal/daemon/metrics.go:236-247 knownOutcomes() seeds keys from reverter.DeclaredOutcomes() (internal/reverter/record.go:79-81 -> reverted/revert_failed/not_landed) plus \"no_hold\", sorted; render() at metrics.go:222-224 emits every key at its count (0 when unseen). The test is a FRESH daemon, not post-revert: internal/daemon/metrics_test.go:78-108 TestMetrics_FreshScrapeIncludesAllRevertOutcomes calls daemon.New(dir) with no revert, scrapes d.Metrics.Handler(), and asserts all four series at 0 in sorted order. Run: `go test -count=1 -v -run TestMetrics_FreshScrapeIncludesAllRevertOutcomes ./internal/daemon/` -> '--- PASS: TestMetrics_FreshScrapeIncludesAllRevertOutcomes (0.00s)' / 'ok github.com/trouble-agent/mischief/internal/daemon 0.007s'. Full package: `go test -count=1 ./internal/daemon/` -> 'ok github.com/trouble-agent/mischief/internal/daemon 44.220s' (exit 0). End-to-end real socket: built ./cmd/mischief, ran `MISCHIEFD_METRICS_ADDR=127.0.0.1:19464 mischief serve --dir /tmp/df75run`, `curl -s http://127.0.0.1:19464/metrics | grep revert_total` printed mischiefd_revert_total{result=\"not_landed\"} 0 (with no_hold/revert_failed/reverted at 0) on the first scrape. internal/reverter tests: 'ok ... 21.467s'. (cmd/mischief has a pre-existing unrelated failure TestChaosCheckVerifiesInstantiatedLane \u2014 /var/tmp/hermes-go-tmp-real symlink mismatch \u2014 reproduced identically on parent commit HEAD~1 in a clean worktree, so not caused by this change.)\n  \u2713 The not_landed series is reachable from the real `mischief serve` entrypoint (cmd/mischief/main.go cmdServe -> d.Metrics.Serve -> Handler -> render), not only from a unit-test handler.: cmd/mischief/main.go:606 `d.Metrics.Serve(ctx, addr)` inside cmdServe (main.go:585-612), addr from metricsAddr() (main.go:620-630, MISCHIEFD_METRICS_ADDR / DefaultMetricsAddr 127.0.0.1:9464). Live: built binary, `MISCHIEFD_METRICS_ADDR=127.0.0.1:19464 mischief serve --dir /tmp/df75run`, curl /metrics -> mischiefd_revert_total{result=\"not_landed\"} 0 on a fresh daemon.\n  \u2713 The seeded vocabulary is the same closed set the reverter actually records (no drift between DeclaredOutcomes and Outcome.Valid), so a real not_landed revert increments the seeded series rather than minting a second one.: internal/reverter/record.go:79-81 DeclaredOutcomes returns exactly {reverted, revert_failed, not_landed}, identical to the set accepted by Outcome.Valid (record.go:84-90). The daemon labels with string(pf.Outcome) (internal/daemon/daemon.go:261-264), so a real not_landed proof increments the already-seeded series; no_hold is the only extra seeded key and is the daemon's own empty-outcome classification (daemon.go:262-264).\n  \u2713 The fresh-scrape test would actually fail if not_landed were dropped from the seeded vocabulary (i.e. it is a real regression guard, not a tautology).: Mutation check: temporarily removing OutcomeNotLanded from DeclaredOutcomes (record.go:80) made the test fail with 'metrics_test.go:104: fresh exposition missing \"mischiefd_revert_total{result=\\\"not_landed\\\"} 0\"'; file restored (git status clean, record.go:80 back to the 3-outcome slice).\n  \u2713 Docs (docs/OPERATIONS.md metric table) list not_landed in the mischiefd_revert_total vocabulary, matching what the exposition emits.: docs/OPERATIONS.md:93 lists `no_hold`, `not_landed`, `revert_failed`, `reverted` for mischiefd_revert_total \u2014 exactly the four series the fresh scrape emits (confirmed live via curl).\nA fresh `mischief serve` scrape emits mischiefd_revert_total{result=\"not_landed\"} 0 (proven by the fresh-daemon test, the full daemon package run, and a live binary+curl check), with the seeded vocabulary matching the reverter's closed outcome set and the docs updated.\n\nOverall: FAIL \u2717",
+  "evaluated_at": "2026-11-15T09:43:06.635087",
+  "supersedes": null,
+  "superseded_by": null,
+  "evidence": {
+    "collected_at": "2026-11-15T09:43:06.647243+00:00",
+    "items": [
+      {
+        "name": "patch",
+        "label": "Landed commit patch",
+        "file": "commit.patch",
+        "bytes": 6722,
+        "truncated": false,
+        "source": "git show 742166fd5aa5"
+      }
+    ],
+    "task_id": "MISCHIEF-DF-75"
+  }
+}
