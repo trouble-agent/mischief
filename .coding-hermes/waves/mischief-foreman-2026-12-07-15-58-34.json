@@ -16,7 +16,7 @@
       "base_sha": "cba9d07",
       "brief": "/home/kara/.hermes/cache/scratch/mf-20261207-1558/mischief-foreman-2026-12-07-15-58-34-MISCHIEF-OPS-006-brief.md",
       "gitreins_task": "MISCHIEF-OPS-006",
-      "status": "dispatched 2026-12-07T16:08Z"
+      "status": "superseded 2026-12-07T17:20Z: mischief-ops tick -16-07-14 raced the row; its rework 8e07753 landed, was pushed, judged (91aa38df evidence-bound, needs_review close disclosed in row), and closed the row. Own worker commit 003c262 kept on pushed branch wt/MISCHIEF-OPS-006 as evidence; worker seat disclosed (morph 429 on 83K-token brief -> glm-5.3-flash@ollama-cloud fallback). Disposition: duplicate triage, keep-theirs."
     }
   ]
 }
