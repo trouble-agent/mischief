@@ -1,0 +1,29 @@
+{
+  "wave_id": "mischief-foreman-2026-12-08-04-06-18",
+  "tick": "mischief-foreman-2026-12-08-04-06-18",
+  "project": "mischief",
+  "workdir": "/home/kara/mischief",
+  "worker_model": "morph-kimik31",
+  "worker_provider": "morph",
+  "budget": 12,
+  "dispatched": 4,
+  "created_utc": "2026-12-08T04:20:00Z",
+  "premise_probes": {
+    "DOC-047": "LIVE: ls catalog/faults/*.yaml | wc -l = 19; skills/mischief-usage/SKILL.md grep 'exactly the 18 ids' = 1 hit",
+    "DOC-048": "LIVE: README.md:48 and catalog/profiles/README.md:62/63/131 state scratch base ($TMPDIR or /tmp); internal/profile/executor.go underScratchBase accepts os.TempDir()+GOTMPDIR+/tmp",
+    "DOC-049": "LIVE: git grep -F MISCHIEF_QA_PORT over docs/ = 0 hits; scripts/bunker-qa-mischief.sh consumes it",
+    "QA-MISCHIEF-012": "LIVE: .github/workflows/ci.yml Registry drift gate runs python3 tools/check_registry_drift.py with no PyYAML provisioning; checker line 12 imports yaml"
+  },
+  "workers": [
+    {"task_id": "DOC-047", "worktree": "/home/kara/worktrees/mischief-DOC-047", "branch": "wt/DOC-047", "base": "origin/main", "base_sha": "34bc85c", "brief": "/tmp/mischief-wave-20261208-040618-DOC-047-brief.md"},
+    {"task_id": "DOC-048", "worktree": "/home/kara/worktrees/mischief-DOC-048", "branch": "wt/DOC-048", "base": "origin/main", "base_sha": "34bc85c", "brief": "/tmp/mischief-wave-20261208-040618-DOC-048-brief.md"},
+    {"task_id": "DOC-049", "worktree": "/home/kara/worktrees/mischief-DOC-049", "branch": "wt/DOC-049", "base": "origin/main", "base_sha": "34bc85c", "brief": "/tmp/mischief-wave-20261208-040618-DOC-049-brief.md"},
+    {"task_id": "QA-MISCHIEF-012", "worktree": "/home/kara/worktrees/mischief-QA-MISCHIEF-012", "branch": "wt/QA-MISCHIEF-012", "base": "origin/main", "base_sha": "34bc85c", "brief": "/tmp/mischief-wave-20261208-040618-QA-MISCHIEF-012-brief.md"}
+  ],
+  "rejected_for_wave": [
+    {"task_id": "QA-MISCHIEF-002-R3", "reason": "requires fresh private-/tmp JIT bunker agent runs x3 consecutive full suites — serialized bunker-plane resource, not an independent worktree edit; left for a QA tick"},
+    {"task_id": "RELEASE-013-DOGFOOD-R1", "reason": "requires live sanctioned profile-run observation on the ephemeral bunker plane (chaos satellite arm); serialized plane resource, not an independent worktree edit"},
+    {"task_id": "NEVER-DONE", "reason": "standing fixture row, never completes"},
+    {"task_id": "RELEASE-013", "sweeps": true, "reason": "release-readiness sweep record; current pass (NO-CUT, owner authorization outstanding) re-fires on its own lane"}
+  ]
+}
