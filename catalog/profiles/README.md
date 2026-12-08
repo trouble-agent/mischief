@@ -59,8 +59,8 @@ vocabulary and is resolved against the host at run time:
 | token | met when |
 |---|---|
 | `cc` | a C compiler is on `PATH` (the shim is generated and built per run). |
-| `scratch-target` | the target is an absolute path under the scratch base (`$TMPDIR` or `/tmp`) and names a regular FILE — the file the scenario writer creates (absent is fine). A directory target is unmet: `arm`'s `scratch:<path>` names a directory, `profile run`'s names a file. |
-| `durability-target` | the target is a `dbdurability:<fsync|none>:<path>` selector — an absolute database path under the scratch base, and a commit discipline this build ships (`fsync` or `none`). The executor builds and spawns the controlled commit-log database child with that discipline at that path (the `database/durability` profile). |
+| `scratch-target` | the target is an absolute path under a scratch base (`os.TempDir()`, meaning `$TMPDIR` or `/tmp`, `$GOTMPDIR` when set, or `/tmp`) and names a regular FILE — the file the scenario writer creates (absent is fine). A directory target is unmet: `arm`'s `scratch:<path>` names a directory, `profile run`'s names a file. |
+| `durability-target` | the target is a `dbdurability:<fsync|none>:<path>` selector — an absolute database path under the same scratch bases as `scratch-target`, and a commit discipline this build ships (`fsync` or `none`). The executor builds and spawns the controlled commit-log database child with that discipline at that path (the `database/durability` profile). |
 | `writable-target` | the target's parent directory is writable. |
 
 Any other token — a typo included — is an **unmet** requirement: the run grades
