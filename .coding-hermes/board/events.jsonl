@@ -797,3 +797,7 @@
 {"id": 712, "actor": "foreman", "created_at": null, "detail": "{\"status\":\"in_progress\"}", "event_type": "task_updated", "marker": null, "task_id": "DOC-048", "tick": null, "timestamp": "2026-12-08T04:12:55Z"}
 {"id": 713, "actor": "foreman", "created_at": null, "detail": "{\"status\":\"in_progress\"}", "event_type": "task_updated", "marker": null, "task_id": "DOC-049", "tick": null, "timestamp": "2026-12-08T04:12:55Z"}
 {"id": 714, "actor": "foreman", "created_at": null, "detail": "{\"status\":\"in_progress\"}", "event_type": "task_updated", "marker": null, "task_id": "QA-MISCHIEF-012", "tick": null, "timestamp": "2026-12-08T04:12:55Z"}
+{"id": 715, "actor": "foreman", "created_at": null, "detail": "{\"status\":\"review\"}", "event_type": "task_updated", "marker": null, "task_id": "DOC-047", "tick": null, "timestamp": "2026-12-08T05:41:24Z"}
+{"id": 716, "actor": "foreman", "created_at": null, "detail": "{\"status\":\"review\"}", "event_type": "task_updated", "marker": null, "task_id": "DOC-048", "tick": null, "timestamp": "2026-12-08T05:41:24Z"}
+{"id": 717, "actor": "foreman", "created_at": null, "detail": "{\"status\":\"review\"}", "event_type": "task_updated", "marker": null, "task_id": "DOC-049", "tick": null, "timestamp": "2026-12-08T05:41:24Z"}
+{"id": 718, "actor": "foreman", "created_at": null, "detail": "{\"status\":\"review\"}", "event_type": "task_updated", "marker": null, "task_id": "QA-MISCHIEF-012", "tick": null, "timestamp": "2026-12-08T05:41:24Z"}
