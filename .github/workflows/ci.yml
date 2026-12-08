@@ -79,7 +79,7 @@ jobs:
         run: python3 tools/check_row_drift.py
 
       - name: Install registry drift gate dependency
-        run: python3 -m pip install PyYAML==6.0.2
+        run: python3 -m pip install --break-system-packages PyYAML==6.0.2  # PEP 668: act image ships an externally-managed pip
 
       - name: Registry drift gate (active gitreins tasks must match terminal board rows)
         run: python3 tools/check_registry_drift.py
