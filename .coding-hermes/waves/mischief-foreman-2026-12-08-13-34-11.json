@@ -1,0 +1,8 @@
+{
+  "tick_id": "mischief-foreman-2026-12-08-13-34-11",
+  "base_sha": "3a837c3",
+  "wave_budget": 12,
+  "plan_review": "unreviewed: COS review not completed",
+  "tasks": [{"task": "QA-MISCHIEF-002-R4", "worktree": "/home/kara/worktrees/mischief-QA-MISCHIEF-002-R4", "branch": "wt/QA-MISCHIEF-002-R4", "brief": "/home/kara/.hermes/cache/scratch/mischief-tick-20261208T1339/brief-QA-MISCHIEF-002-R4.md", "model": "morph-kimik31", "provider": "morph", "status": "blocked: worker exited without changes; bunker-mvp admission below 8 GiB"}],
+  "notes": "R3 and R4 concern the same defect and are not independently dispatchable. OPS-010 is scheduler operations, not coding; health gate fails."
+}
