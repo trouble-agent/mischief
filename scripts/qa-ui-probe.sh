@@ -39,10 +39,12 @@
 #                         `make bin` when missing)
 #   QA_UI_METRICS_ADDR    serve+poll this addr (default: the documented
 #                         127.0.0.1:9464, collision-safe fallback to a free
-#                         port in 7670..7699 with a printed note — an occupied
-#                         9464 would otherwise grade a FOREIGN daemon as ours,
-#                         because a metrics bind failure is non-fatal inside
-#                         `mischief serve`)
+#                         port in 7670..7699 with a printed note; if every
+#                         fallback is also occupied the probe refuses with
+#                         exit 1 rather than poll an occupied port — an
+#                         occupied 9464 would otherwise grade a FOREIGN daemon
+#                         as ours, because a metrics bind failure is non-fatal
+#                         inside `mischief serve`)
 #   QA_UI_PROBE_TIMEOUT   bounded poll seconds (default 30)
 #   QA_UI_PROBE_URL       probe-only arm: poll this URL, do not start serve
 # ═══════════════════════════════════════════════════════════════════════════
@@ -116,15 +118,22 @@ if [ -z "$addr" ]; then
   addr="127.0.0.1:9464"
   if (exec 3<>"/dev/tcp/127.0.0.1/9464") 2>/dev/null; then
     exec 3<&- 2>/dev/null || true
+    free_port=""
     for p in $(seq 7670 7699); do
       if ! (exec 3<>"/dev/tcp/127.0.0.1/$p") 2>/dev/null; then
         exec 3<&- 2>/dev/null || true
-        addr="127.0.0.1:$p"
+        free_port="$p"
         break
       fi
       exec 3<&- 2>/dev/null || true
     done
-    say "note: default 127.0.0.1:9464 occupied — serving+polling the allocated $addr instead (an occupied default would grade a foreign surface)"
+    if [ -n "$free_port" ]; then
+      addr="127.0.0.1:$free_port"
+      say "note: default 127.0.0.1:9464 occupied — serving+polling the allocated $addr instead (an occupied default would grade a foreign surface)"
+    else
+      say "refusal: default 127.0.0.1:9464 occupied and every fallback port 7670..7699 is also occupied — no honest metrics addr can be allocated; polling the occupied default would grade a foreign/local surface as ours (probe cannot run, not a surface verdict)"
+      exit 1
+    fi
   fi
 fi
 url="http://$addr/metrics"
