@@ -194,6 +194,33 @@ curl -s http://127.0.0.1:9464/metrics | grep '^mischiefd_'
 A bind failure is logged (`serve: metrics: daemon: metrics listen …`) and does NOT stop
 containment: losing the metric surface must never stop the daemon from reverting faults.
 
+### Serve-surface probe contract (MISCHIEF-OPS-009)
+
+The daemon has no HTML surface by design — the only HTTP surface is the metrics listener
+(`text/plain`), and `health.json` is a file in the run dir. The fleet QA harness's ui-probe cell
+accepts only `200 text/html`, so it structurally records "serves but no 200 text/html surface
+found" for mischief no matter what. `scripts/qa-ui-probe.sh` is the repo's declared,
+product-aware probe: `HTTP 200` + non-empty `text/plain` body on the documented metrics URL,
+never a text/html assertion.
+
+```bash
+# full arm: builds bin/mischief if missing, starts its own scratch `mischief serve`,
+# polls the metrics URL, exits 0 on hit
+scripts/qa-ui-probe.sh
+
+# closed-port arm: probe an URL where nothing listens, bounded, refusal named, exit 2
+QA_UI_PROBE_URL=http://127.0.0.1:9464/metrics scripts/qa-ui-probe.sh
+```
+
+Exit codes: `0` = measured 200 + non-empty text/plain body (the exact serve command, URL, status
+and body bytes are printed); `2` = measured NO HTTP surface within the timeout — bounded, never
+a hang, with the refusal named (the `serve: metrics:` log line or the transport error); `1` = the
+probe could not run (no binary, build failed) — not a surface verdict. Knobs: `QA_UI_PROBE_BIN`
+(binary), `QA_UI_METRICS_ADDR` (serve+poll address; the documented `127.0.0.1:9464` is the
+default, falling back to an allocated free port when occupied, because a binding failure inside
+`mischief serve` is non-fatal and an occupied default would grade a foreign surface as ours),
+`QA_UI_PROBE_TIMEOUT` (default 30 s), `QA_UI_PROBE_URL` (probe-only arm — no serve started).
+
 ### Families
 
 | metric | type | meaning |
