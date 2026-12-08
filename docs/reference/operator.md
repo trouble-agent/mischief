@@ -349,7 +349,7 @@ metrics surface is a separately bound listener exposing Prometheus text at
   including a systemd unit example and the full `mischiefd_*` metric-family
   table.
 
-### MISCHIEF_QA_SERVE / MISCHIEF_QA_RUN_DIR — QA battery contract (not read on the operator surface)
+### MISCHIEF_QA_SERVE / MISCHIEF_QA_RUN_DIR / MISCHIEF_QA_PORT — QA battery contract (not read on the operator surface)
 
 - **Purpose:** arms the repo-declared QA contract the fleet QA battery needs
   (QA-MISCHIEF-008). The battery derives a go.mod repo's start command from
@@ -365,6 +365,13 @@ metrics surface is a separately bound listener exposing Prometheus text at
   harness (the harness resets `BIN`, so exporting `BIN` would not survive).
 - **Default / absence:** unset — the operator surface is unchanged: `mischief`
   with no arguments prints usage and exits 2. A real verb is never rewritten.
+- **Port purpose:** `MISCHIEF_QA_PORT` pins the probe's metrics port.
+- **Who sets the port:** the caller of `scripts/bunker-qa-mischief.sh` may set
+  it; otherwise the script scans ports 7670–7699 for a free port, falling back
+  to 7699 if none is found.
+- **Derived port settings:** unless independently set, `MISCHIEFD_METRICS_ADDR`
+  defaults to `127.0.0.1:$MISCHIEF_QA_PORT` and `BUNKER_QA_UI_PORTS` defaults
+  to `$MISCHIEF_QA_PORT 7661 9464`.
 - **Honest grading:** the product surface is `GET /metrics` (Prometheus text)
   and `health.json` as a FILE, so the battery records the exact HTTP status it
   observes on the declared port (`/` answers 404 text/plain, `/metrics` 200
