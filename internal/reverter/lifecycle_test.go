@@ -1,6 +1,7 @@
 package reverter
 
 import (
+	"bufio"
 	"context"
 	"errors"
 	"fmt"
@@ -590,6 +591,19 @@ func testOwnerSurvivesKill9AndRevertsAtTTL(t *testing.T) string {
 	// still EXPIRES while the CLI is dead — the duration being proven is
 	// owner-outlives-CLI, not speed.
 	const ttlMs = 6000
+	// QA-MISCHIEF-002-R3 (AC-1): the kill-9 restore wait is EXPIRY-relative,
+	// not kill-relative. The owner wakes at the DURABLE expiry (arm + TTL,
+	// plus up to 1s of documented wall-grid overshoot — journal.go's
+	// MISCHIEF-DF-59 wall half) and then must still fold, revert and fsync
+	// under the full suite's CPU contention. A kill that lands early must
+	// not shrink that slack: the 2026-12-08 battery red (kill ~0.4s after
+	// arm) left the owner only ~3.4s past its advertised wake before the
+	// fixed kill+10s window closed. restoreSlackAfterOwnerExpiry is the
+	// guaranteed slack AFTER the expiry the journal handed the owner, and
+	// minRestoreWait keeps the window at least as wide as the old shape
+	// when the expiry already passed (a loaded parent killed late).
+	const restoreSlackAfterOwnerExpiry = 12 * time.Second
+	const minRestoreWait = 10 * time.Second
 	cmd := exec.Command(self, "__cli",
 		"-dir", dir, "-file", file, "-backup", backup,
 		"-ttl-ms", fmt.Sprintf("%d", ttlMs))
@@ -600,6 +614,19 @@ func testOwnerSurvivesKill9AndRevertsAtTTL(t *testing.T) string {
 	}
 	cliPID := cmd.Process.Pid
 	t.Cleanup(func() { _ = cmd.Process.Kill() })
+	// QA-MISCHIEF-002-R3 (AC-2): on ANY failure path, capture the owner
+	// evidence BEFORE teardown. This cleanup is registered AFTER the CLI
+	// kill's, so LIFO ordering runs it FIRST: at capture time the scratch
+	// dir still exists, the journal still holds every record, and the
+	// mischief-owner-* unit (when the detach used the systemd-run shape)
+	// has not been reaped by anything the test itself does. The capture is
+	// read-only and best-effort: it grades nothing, so it can neither mask
+	// nor soften the failure it serves.
+	t.Cleanup(func() {
+		if t.Failed() {
+			captureOwnerTeardownState(t, dir)
+		}
+	})
 
 	// The child writes cli.pid only after the owner spawn succeeded (the
 	// detach's hold_expired record names the owner pid — wait for THAT too,
@@ -607,6 +634,8 @@ func testOwnerSurvivesKill9AndRevertsAtTTL(t *testing.T) string {
 	pidFile := filepath.Join(dir, "cli.pid")
 	deadline := time.Now().Add(15 * time.Second)
 	ownerPIDFromJournal := 0
+	detachMode := ""
+	expiryAt := time.Time{}
 	for ownerPIDFromJournal == 0 {
 		if _, err := os.Stat(pidFile); err != nil && time.Now().After(deadline) {
 			t.Fatalf("cli child never signalled owner-spawned (pid %d)", cliPID)
@@ -614,6 +643,11 @@ func testOwnerSurvivesKill9AndRevertsAtTTL(t *testing.T) string {
 		for _, l := range journalLines(t, dir) {
 			if recordTypeOf(t, l) == string(RecordHoldExpired) {
 				ownerPIDFromJournal = 1 // present; exact pid parsed below
+				// QA-MISCHIEF-002-R3: record WHICH detach shape the CLI
+				// selected and WHEN the owner was told to wake — the two
+				// facts the 203/EXEC and timing hypotheses hinge on.
+				detachMode = jsonLineStrField(l, "mode")
+				expiryAt = jsonLineTimeField(l, "expiry_unix")
 			}
 		}
 		if ownerPIDFromJournal == 0 {
@@ -625,6 +659,15 @@ func testOwnerSurvivesKill9AndRevertsAtTTL(t *testing.T) string {
 	}
 	if ownerPIDFromJournal != 1 {
 		t.Fatalf("owner spawn confirmation in bad state: %d", ownerPIDFromJournal)
+	}
+	if expiryAt.IsZero() {
+		// A hold_expired record without a parsable expiry_unix means the
+		// expiry-relative restore window below has no anchor; name it (the
+		// capture discipline of this row) and fall back to the floor window.
+		t.Log("hold_expired record carries no parsable expiry_unix (falling back to the minimum restore window)")
+	} else {
+		t.Logf("owner detach mode: %s, durable expiry: %s, restore window: until expiry+%v",
+			detachMode, expiryAt.Format(time.RFC3339), restoreSlackAfterOwnerExpiry)
 	}
 
 	// The fault is really landed (the CLI corrupted the file after the
@@ -644,8 +687,15 @@ func testOwnerSurvivesKill9AndRevertsAtTTL(t *testing.T) string {
 	}
 
 	// The owner must revert at expiry WITHOUT the CLI: wait for the file's
-	// pre-fault state to be measured back.
-	waitFor(t, 10*time.Second, "pre-fault state restored after CLI kill -9", func() bool {
+	// pre-fault state to be measured back. The window is EXPIRY-relative
+	// (QA-MISCHIEF-002-R3 AC-1): the owner gets restoreSlackAfterOwnerExpiry
+	// of guaranteed slack AFTER the expiry the journal handed it, floor at
+	// minRestoreWait when the kill landed late.
+	restoreFrom := time.Until(expiryAt) + restoreSlackAfterOwnerExpiry
+	if restoreFrom < minRestoreWait {
+		restoreFrom = minRestoreWait
+	}
+	waitFor(t, restoreFrom, "pre-fault state restored after CLI kill -9", func() bool {
 		b, err := os.ReadFile(file)
 		return err == nil && strings.Contains(string(b), "PRE-FAULT-STATE")
 	})
@@ -936,4 +986,183 @@ func waitFor(t *testing.T, d time.Duration, what string, cond func() bool) {
 		time.Sleep(20 * time.Millisecond)
 	}
 	t.Fatalf("timeout waiting for: %s", what)
+}
+
+// ── QA-MISCHIEF-002-R3: failure-capture and expiry-relative restore window.
+// Three full-suite battery cycles (latest 2026-12-08) lost the TTL revert
+// after the CLI kill -9 with NO evidence of which detach shape or owner
+// state produced it. ────────────────────────────────────────────────────────
+
+// jsonLineStrField extracts a quoted JSON string field's value by raw byte
+// surgery (the same discipline as recordTypeOf/pidFromProof: the test sees
+// the BYTES). The journal's Fields map marshals values as JSON strings, so
+// "mode"/"hold_id"/"expiry_unix" all arrive in this shape. Returns "" when
+// the field is absent or malformed — callers treat "" as unknown.
+func jsonLineStrField(line, key string) string {
+	needle := `"` + key + `":"`
+	i := strings.Index(line, needle)
+	if i < 0 {
+		return ""
+	}
+	rest := line[i+len(needle):]
+	j := strings.IndexByte(rest, '"')
+	if j < 0 {
+		return ""
+	}
+	return rest[:j]
+}
+
+// jsonLineTimeField reads a whole-second unix-epoch STRING field into a
+// wall time; zero for an absent/invalid value.
+func jsonLineTimeField(line, key string) time.Time {
+	n, err := strconv.ParseInt(jsonLineStrField(line, key), 10, 64)
+	if err != nil || n <= 0 {
+		return time.Time{}
+	}
+	return time.Unix(n, 0)
+}
+
+// jsonLineIntField extracts a top-level NUMERIC JSON field (`"key":123`,
+// the armPayload/record scalars — NOT the Fields map, which marshals
+// strings). Returns 0 when absent or malformed. Same tolerant surgery as
+// pidFromProof, but the pidFromProof contract is byte-strict on proof
+// lines; the capture uses this forgiving form.
+func jsonLineIntField(line, key string) int64 {
+	needle := `"` + key + `":`
+	i := strings.Index(line, needle)
+	if i < 0 {
+		return 0
+	}
+	rest := line[i+len(needle):]
+	j := 0
+	for j < len(rest) && rest[j] >= '0' && rest[j] <= '9' {
+		j++
+	}
+	if j == 0 {
+		return 0
+	}
+	n, err := strconv.ParseInt(rest[:j], 10, 64)
+	if err != nil {
+		return 0
+	}
+	return n
+}
+
+// journalLineType is recordTypeOf's TOLERANT twin: the capture runs out of
+// a cleanup, where t.Fatalf is not available — a malformed line yields ""
+// instead of failing. Only this helper may be trusted inside capture
+// paths; recordTypeOf keeps its strict contract for the assertions.
+func journalLineType(line string) string {
+	const key = `"type":"`
+	i := strings.Index(line, key)
+	if i < 0 {
+		return ""
+	}
+	rest := line[i+len(key):]
+	j := strings.IndexByte(rest, '"')
+	if j < 0 {
+		return ""
+	}
+	return rest[:j]
+}
+
+// captureOwnerTeardownState (QA-MISCHIEF-002-R3 AC-2): on a failure path,
+// record BEFORE any teardown the facts the 203/EXEC, timing and order/load
+// hypotheses hinge on:
+//
+//   - the detach mode the CLI recorded (the hold_expired record's mode
+//     field) and the durable expiry the owner was handed;
+//   - every revert_proof row, with role and measured outcome — this
+//     separates "the owner ran but the revert failed" (revert_failed rows
+//     present) from "no owner ever reverted" (no owner-role proof);
+//   - the live target's byte state (FAULTED-CONTENT = not reverted);
+//   - when a user manager exists and the hold id is known: the
+//     mischief-owner-* unit's ActiveState/SubState/ExecMainStatus via
+//     `systemctl --user show` (the exec-formation class reads
+//     ExecMainStatus=203 on a still-collectable corpse), plus any leftover
+//     mischief-owner-* units.
+//
+// Read-only and best-effort through every probe: the capture must never
+// fail (or mask) the failure it serves. Callers run it from a cleanup
+// registered so it fires BEFORE the CLI kill and the scratch-dir removal.
+func captureOwnerTeardownState(t *testing.T, dir string) {
+	t.Helper()
+	jl := filepath.Join(dir, journalFileName)
+	f, err := os.Open(jl)
+	if err != nil {
+		t.Logf("capture: journal %s unreadable: %v", jl, err)
+		f = nil
+	} else {
+		defer func() { _ = f.Close() }()
+	}
+	mode, holdID := "", ""
+	proofs := 0
+	if f != nil {
+		sc := bufio.NewScanner(f)
+		sc.Buffer(make([]byte, 0, 64*1024), 4*1024*1024)
+		for sc.Scan() {
+			line := strings.TrimSpace(sc.Text())
+			if line == "" {
+				continue
+			}
+			switch journalLineType(line) {
+			case string(RecordHoldExpired):
+				mode = jsonLineStrField(line, "mode")
+				holdID = jsonLineStrField(line, "hold_id")
+				expiryAt := jsonLineTimeField(line, "expiry_unix")
+				expiry := "unknown"
+				if !expiryAt.IsZero() {
+					expiry = expiryAt.Format(time.RFC3339)
+				}
+				t.Logf("capture: hold_expired: mode=%q hold=%q durable expiry=%s own_pid=%d",
+					mode, holdID, expiry, jsonLineIntField(line, "own_pid"))
+			case string(RecordRevertProof):
+				proofs++
+				t.Logf("capture: revert_proof #%d: role=%q outcome=%q detail=%q",
+					proofs, jsonLineStrField(line, "role"),
+					jsonLineStrField(line, "outcome"), jsonLineStrField(line, "detail"))
+			}
+		}
+		if err := sc.Err(); err != nil {
+			t.Logf("capture: journal scan error: %v", err)
+		}
+	}
+	t.Logf("capture: hold=%q detach mode=%q revert_proofs=%d (revert_proofs>0 with a non-reverted target means the owner RAN and its revert failed; 0 means no owner ever completed a revert)", holdID, mode, proofs)
+	if b, err := os.ReadFile(filepath.Join(dir, "cli.pid")); err == nil {
+		t.Logf("capture: cli.pid: %s", strings.TrimSpace(string(b)))
+	} else {
+		t.Logf("capture: cli.pid unreadable: %v", err)
+	}
+	if b, err := os.ReadFile(filepath.Join(dir, "target.live")); err != nil {
+		t.Logf("capture: target.live unreadable: %v", err)
+	} else {
+		state := "other"
+		switch {
+		case strings.Contains(string(b), "PRE-FAULT-STATE"):
+			state = "PRE-FAULT-STATE (reverted)"
+		case strings.Contains(string(b), "FAULTED-CONTENT"):
+			state = "FAULTED-CONTENT (not reverted)"
+		}
+		t.Logf("capture: target.live state: %s (%d bytes)", state, len(b))
+	}
+	if holdID == "" {
+		t.Log("capture: no hold_expired record — the detach never completed; no mischief-owner-* unit is expected")
+		return
+	}
+	rd := os.Getenv("XDG_RUNTIME_DIR")
+	if _, err := os.Stat(rd + "/systemd"); err != nil || rd == "" {
+		t.Logf("capture: no user manager runtime dir (XDG_RUNTIME_DIR=%q): unit state not observable", rd)
+		return
+	}
+	unit := "mischief-owner-" + holdID + ".service"
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+	show := exec.CommandContext(ctx, "systemctl", "--user", "show",
+		"-p", "LoadState", "-p", "ActiveState", "-p", "SubState",
+		"-p", "ExecMainStatus", "-p", "ExecMainPID", "--", unit)
+	out, serr := show.CombinedOutput()
+	t.Logf("capture: systemctl --user show %s: err=%v out:\n%s", unit, serr, strings.TrimSpace(string(out)))
+	lst := exec.Command("systemctl", "--user", "list-units", "--all", "--no-legend", "--no-pager", "mischief-owner-*")
+	lout, lerr := lst.CombinedOutput()
+	t.Logf("capture: systemctl --user list-units 'mischief-owner-*': err=%v out:\n%s", lerr, strings.TrimSpace(string(lout)))
 }
