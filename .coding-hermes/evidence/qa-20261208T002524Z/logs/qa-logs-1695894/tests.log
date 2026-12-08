@@ -1,0 +1,29 @@
+ok  	github.com/trouble-agent/mischief/cmd/mischief	10.787s
+ok  	github.com/trouble-agent/mischief/internal/backend_docker	9.119s
+ok  	github.com/trouble-agent/mischief/internal/backend_net	0.094s
+ok  	github.com/trouble-agent/mischief/internal/backend_resource	0.379s
+ok  	github.com/trouble-agent/mischief/internal/backend_signal	1.051s
+ok  	github.com/trouble-agent/mischief/internal/backend_sim	1.701s
+ok  	github.com/trouble-agent/mischief/internal/battery	0.249s
+ok  	github.com/trouble-agent/mischief/internal/catalog	0.068s
+ok  	github.com/trouble-agent/mischief/internal/chaos	0.013s
+ok  	github.com/trouble-agent/mischief/internal/cloudallow	0.003s
+ok  	github.com/trouble-agent/mischief/internal/daemon	44.494s
+ok  	github.com/trouble-agent/mischief/internal/doctor	0.014s
+ok  	github.com/trouble-agent/mischief/internal/journal	0.014s
+ok  	github.com/trouble-agent/mischief/internal/observe	0.025s
+ok  	github.com/trouble-agent/mischief/internal/ops	0.023s
+ok  	github.com/trouble-agent/mischief/internal/plan	0.017s
+ok  	github.com/trouble-agent/mischief/internal/plane	0.003s
+ok  	github.com/trouble-agent/mischief/internal/profile	2.139s
+ok  	github.com/trouble-agent/mischief/internal/profile/findingschema	0.007s
+ok  	github.com/trouble-agent/mischief/internal/rails	0.003s
+--- FAIL: TestOwnerSurvivesKill9AndRevertsAtTTL (10.46s)
+    lifecycle_test.go:643: cli reaped
+    lifecycle_test.go:648: timeout waiting for: pre-fault state restored after CLI kill -9
+FAIL
+FAIL	github.com/trouble-agent/mischief/internal/reverter	24.498s
+ok  	github.com/trouble-agent/mischief/internal/sanction	0.006s
+ok  	github.com/trouble-agent/mischief/internal/selftest	2.119s
+ok  	github.com/trouble-agent/mischief/internal/verdict	0.016s
+FAIL

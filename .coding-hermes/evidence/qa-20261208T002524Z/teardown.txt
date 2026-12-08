@@ -1,0 +1,5 @@
+precollect: bunker exec --server bunker-mvp 5b6bc415 -- true => rc=0
+collect: COLLECTED agent=5b6bc415 rows=24
+postcollect-list: bunker list --server bunker-mvp --status all => 2 agents (ci-e2e-01, cf-node); 5b6bc415 absent
+postcollect-exec: bunker exec --server bunker-mvp 5b6bc415 -- true => not_found: agent "5b6bc415" not found (rc=1)
+teardown=VERIFIED

@@ -1,0 +1,26 @@
+toolchain-bootstrap	OK	go 1.27.4 installed (discovered; ~/tools/go; floor=1.24 ambient=1.22.2 installed=1.27.4); TMPDIR=/home/bunker-5b6bc415/.bunker-qa/tmp filesystem=/dev/sda1 mount=/ available_bytes=78455107584
+toolchain-bootstrap	OK	system gcc/g++ toolchain (~/tools/bin wrappers -> gcc/g++) — preferred over zig-cc for C++ cgo deps (MCP-008); TMPDIR=/home/bunker-5b6bc415/.bunker-qa/tmp filesystem=/dev/sda1 mount=/ available_bytes=78056939520
+toolchain-bootstrap	OK	make available (preinstalled) — GNU Make 4.3; TMPDIR=/home/bunker-5b6bc415/.bunker-qa/tmp filesystem=/dev/sda1 mount=/ available_bytes=78056935424
+toolchain-bootstrap	OK	jq installed (static jq-linux64 -> jq-1.8.2 at /home/bunker-5b6bc415/tools/bin/jq); TMPDIR=/home/bunker-5b6bc415/.bunker-qa/tmp filesystem=/dev/sda1 mount=/ available_bytes=78054658048
+fresh-install	OK	go: downloading golang.org/x/sys v0.30.0; no artifact expected for [go build ./...] — a compile/dependency-install leg ships code, not binaries (set QA_EXPECTED_ARTIFACT=<name> to assert one); TMPDIR=/home/bunker-5b6bc415/.bunker-qa/tmp filesystem=/dev/sda1 mo
+lint	OK	go vet ./... (rc=0); TMPDIR=/home/bunker-5b6bc415/.bunker-qa/tmp filesystem=/dev/sda1 mount=/ available_bytes=77910220800
+tests	FAIL	rc=1 cmd=[go test ./... -count=1] — ok github.com/trouble-agent/mischief/cmd/mischief 10.787s|ok github.com/trouble-agent/mischief/internal/backend_docker 9.119s|ok github.com/trouble-agent/mischief/internal/backend_net 0.094s|ok github.com/trouble-agent/misch
+docker_build	N/A	no Dockerfile trigger; TMPDIR=/home/bunker-5b6bc415/.bunker-qa/tmp filesystem=/dev/sda1 mount=/ available_bytes=77871185920
+compose_config	N/A	no compose file trigger; TMPDIR=/home/bunker-5b6bc415/.bunker-qa/tmp filesystem=/dev/sda1 mount=/ available_bytes=77871181824
+toolchain-bootstrap	OK	compose plugin installed (~/.docker/cli-plugins/docker-compose); TMPDIR=/home/bunker-5b6bc415/.bunker-qa/tmp filesystem=/dev/sda1 mount=/ available_bytes=77815488512
+toolchain-bootstrap	OK	buildx plugin installed (github.com/docker/buildx v0.39.1 334b63fe2bb0f0e89a8fd067704a0d113f57ec25); TMPDIR=/home/bunker-5b6bc415/.bunker-qa/tmp filesystem=/dev/sda1 mount=/ available_bytes=77747179520
+toolchain-bootstrap	OK	node+npm installed (v22.15.0); TMPDIR=/home/bunker-5b6bc415/.bunker-qa/tmp filesystem=/dev/sda1 mount=/ available_bytes=77515620352
+toolchain-bootstrap	OK	HARNESS-COMPOSE=ok (docker compose version passes); TMPDIR=/home/bunker-5b6bc415/.bunker-qa/tmp filesystem=/dev/sda1 mount=/ available_bytes=77515612160
+toolchain-bootstrap	OK	HARNESS_NODE=ok (node v22.15.0, npm 10.9.2); TMPDIR=/home/bunker-5b6bc415/.bunker-qa/tmp filesystem=/dev/sda1 mount=/ available_bytes=77515169792
+ci-pass	UNVERIFIED	native build failure without compiler diagnostics or agent disk exhausted (ENOSPC) — environment fault, NOT a product verdict (QA-CHS-201): disk 69G free (53% used); native rc=1, diagnostic-free build-failure signature in native.log, full log: /home/bunker-5b6
+upgrade	OK	previous release v0.1.0 (tree via git archive) → HEAD reinstall clean; TMPDIR=/home/bunker-5b6bc415/.bunker-qa/tmp filesystem=/dev/sda1 mount=/ available_bytes=74747564032
+docker-deploy	N/A	no compose file; TMPDIR=/home/bunker-5b6bc415/.bunker-qa/tmp filesystem=/dev/sda1 mount=/ available_bytes=74747559936
+ui-probe	FAIL	go-native start command exited without an HTML surface; candidate ports [3000 5173 8000 8080 8081 8766 8767 9000 9090] (preoccupied ports skipped: [ 8080 8766 ]): finding's notes rather than implying the gate ran. exit status 2; TMPDIR=/home/bunker-5b6bc415/.b
+tmpdir-preflight	OK	before chaos TMPDIR=/home/bunker-5b6bc415/.bunker-qa/tmp filesystem=/dev/sda1 mount=/ available_bytes=74737434624; TMPDIR=/home/bunker-5b6bc415/.bunker-qa/tmp filesystem=/dev/sda1 mount=/ available_bytes=74737434624
+chaos-disconnect	OK	chaos-disconnect tests: fails fast on disconnect (rc=1): NETWORK_CUT_APPLIED ok github.com/trouble-agent/mischief/cmd/mischief 12.799s; TMPDIR=/home/bunker-5b6bc415/.bunker-qa/tmp filesystem=/dev/sda1 mount=/ available_bytes=74728288256
+chaos-shutdown	N/A	no compose file; TMPDIR=/home/bunker-5b6bc415/.bunker-qa/tmp filesystem=/dev/sda1 mount=/ available_bytes=74728284160
+chaos-corruption	INFO	text/append-log state ./.coding-hermes/board/tasks.jsonl (referenced by ./cmd/mischief/selftest.go); torn-line control: INFO — truncated ./.coding-hermes/board/tasks.jsonl (referenced by ./cmd/mischief/selftest.go): next start exited rc=2 but the log never men
+chaos-resource	FAIL	rc=1 under the 3G cap with NO kill/OOM signature in the log (so the cap did not kill the runner — this is a suite result, not a cap artifact): what failed under the cap: packages=[github.com/trouble-agent/mischief/internal/reverter] tests=[TestOwnerSurvivesKil
+chaos-errorpath	OK	clean error on missing config (rc=2); TMPDIR=/home/bunker-5b6bc415/.bunker-qa/tmp filesystem=/dev/sda1 mount=/ available_bytes=74684338176
+rows=24 parseable=24 malformed=0
+COUNTS: FAIL=3 INFO=1 N/A=4 OK=15 UNVERIFIED=1

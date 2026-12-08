@@ -1,0 +1,17 @@
+TARGET-BINDING repo=/home/kara/mischief
+  target=mischief
+  runner=mischief-qa
+  repo-identity=mischief (source=origin-remote)
+  evidence-project=mischief
+  verdict=bound
+→ QA LAUNCH project: mischief — detached battery on bunker-mvp (ttl 4h)
+→ agent=5b6bc415 @ bunker-mvp (tailscale)
+→ CELL fresh-install: sync repo → ~/qa-mischief
+→ CELL upgrade-prep: previous release tree v0.1.0 -> ~/qa-up-prev
+/home/kara/.hermes/scripts/bunker-qa.sh: line 2160: with:: command not found
+/home/kara/.hermes/scripts/bunker-qa.sh: line 2160: with:: command not found
+→ QA launch complete — no cells waited on locally (phase B: collect --evidence /home/kara/.hermes/qa/logs/mischief-qa-2026-12-08-00-02-51/cycle2-evidence.jsonl)
+Total time: ? | Passed: 0 | Failed: 0 | Audited: 0 | Findings: 0 | NotVerified: 0 — NOTHING AUDITED (0 cells with a verdict; wrapper steps do not count)
+LAUNCHED agent=5b6bc415 evidence=/home/kara/.hermes/qa/logs/mischief-qa-2026-12-08-00-02-51/cycle2-evidence.jsonl
+TARGET-PROJECT=mischief
+EVIDENCE_SHA256=6eafbf8534ebc5a74f9293d64c3128ee14d2017ecd2433af04e00f82b124e669

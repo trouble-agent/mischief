@@ -1,0 +1,32 @@
+PARENT_CAP=unlimited
+SUBSHELL_CAP=3145728
+CAP_EFFECTIVE=3145728 CAP_REQUESTED=3145728
+ok  	github.com/trouble-agent/mischief/cmd/mischief	12.598s
+ok  	github.com/trouble-agent/mischief/internal/backend_docker	13.928s
+ok  	github.com/trouble-agent/mischief/internal/backend_net	0.057s
+ok  	github.com/trouble-agent/mischief/internal/backend_resource	0.353s
+ok  	github.com/trouble-agent/mischief/internal/backend_signal	1.136s
+ok  	github.com/trouble-agent/mischief/internal/backend_sim	1.735s
+ok  	github.com/trouble-agent/mischief/internal/battery	1.346s
+ok  	github.com/trouble-agent/mischief/internal/catalog	0.070s
+ok  	github.com/trouble-agent/mischief/internal/chaos	0.025s
+ok  	github.com/trouble-agent/mischief/internal/cloudallow	0.004s
+ok  	github.com/trouble-agent/mischief/internal/daemon	44.490s
+ok  	github.com/trouble-agent/mischief/internal/doctor	0.012s
+ok  	github.com/trouble-agent/mischief/internal/journal	0.012s
+ok  	github.com/trouble-agent/mischief/internal/observe	0.034s
+ok  	github.com/trouble-agent/mischief/internal/ops	0.034s
+ok  	github.com/trouble-agent/mischief/internal/plan	0.010s
+ok  	github.com/trouble-agent/mischief/internal/plane	0.005s
+ok  	github.com/trouble-agent/mischief/internal/profile	2.353s
+ok  	github.com/trouble-agent/mischief/internal/profile/findingschema	0.004s
+ok  	github.com/trouble-agent/mischief/internal/rails	0.003s
+--- FAIL: TestOwnerSurvivesKill9AndRevertsAtTTL (10.47s)
+    lifecycle_test.go:643: cli reaped
+    lifecycle_test.go:648: timeout waiting for: pre-fault state restored after CLI kill -9
+FAIL
+FAIL	github.com/trouble-agent/mischief/internal/reverter	24.357s
+ok  	github.com/trouble-agent/mischief/internal/sanction	0.006s
+ok  	github.com/trouble-agent/mischief/internal/selftest	3.178s
+ok  	github.com/trouble-agent/mischief/internal/verdict	0.014s
+FAIL

@@ -1,0 +1,8 @@
+TARGET-BINDING repo=/home/kara/mischief
+  target=mischief
+  runner=mischief-qa
+  repo-identity=mischief (source=origin-remote)
+  evidence-project=mischief
+  verdict=bound
+→ QA LAUNCH project: mischief — detached battery on bunker-las-02 (ttl 4h)
+PREFLIGHT FAIL: TMP-PREFLIGHT-FAIL target=bunker-las-02 path=/tmp available_kib=7709400 floor_gib=8 — refusing launch (QA-CHS-193) (controller log: /home/kara/.hermes/qa/logs/mischief-qa-2026-12-08-00-02-51/evidence.jsonl.qa-run.log)

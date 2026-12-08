@@ -1,0 +1,6 @@
+COLLECT-ADOPT reason=recent tick-death-orphan agent=5b6bc415 new_tick_pid=2027106
+EVIDENCE-DIR=/home/kara/.hermes/qa/evidence/mischief/qa-20261208T002524Z
+EVIDENCE-LOGS=/home/kara/.hermes/qa/evidence/mischief/qa-20261208T002524Z/logs
+EVIDENCE-SHA256=6aac87a1f93110ba663bcce38a83a1a3f8b8239dd6dfe9b539c20930add0b091 EVIDENCE-ROWS=28
+→ QA collect complete — evidence: /home/kara/.hermes/qa/logs/mischief-qa-2026-12-08-00-02-51/cycle2-evidence.jsonl
+COLLECTED agent=5b6bc415 rows=24 evidence=/home/kara/.hermes/qa/logs/mischief-qa-2026-12-08-00-02-51/cycle2-evidence.jsonl

@@ -1,0 +1,17 @@
+cycle=1
+server=bunker-las-02
+result=PREFLIGHT_FAIL
+reason=TMP-PREFLIGHT-FAIL available_kib=7709400 floor_gib=8
+root_available_bytes=69554896896
+tmp_available_bytes=7894425600
+registered_agents=0
+notes=SSH key accepted with launcher exact identity shape. Existing stale lock 3eed60a3 references absent agent; no registered agents. Docker workloads inspected: crier ecosystem ports 19103-19106/29001-29002/29101-29102/28767 and 9router 20128; no concrete collision with mischief default metrics 9464. Launch refused before spawn.
+
+cycle=2 candidate
+server=bunker-mvp
+registered_agents=2 (cf-node, ci-e2e-01; unrelated long-lived agents)
+root_available_bytes=79027343360
+tmp_available_bytes=79027343360 (same filesystem, private per-session namespace reported)
+docker_containers=cadvisor,fleet-alloy
+capacity=2/50
+notes=Private /tmp active. No published ports on either foreign agent or containers. Launcher orphan cleanup filters by exact server and skips live agents; it does not destroy these foreign agents. No concrete shared loopback/port or filesystem collision identified. Existing mvp locks reference absent agents f4a5e6a4/60e8f0eb/437c251f/91154516; no cleanup target is a registered agent.
