@@ -1,0 +1,2 @@
+mischiefd: run_dir=/home/bunker-4fbe9663/.mischief-qa-supplement-run boot=folding health=/home/bunker-4fbe9663/.mischief-qa-supplement-run/health.json
+mischiefd: metrics=http://127.0.0.1:7670/metrics

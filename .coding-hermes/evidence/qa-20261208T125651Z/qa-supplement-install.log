@@ -1,0 +1,3 @@
+toolchain: go1.27.4 via 'go' (satisfies go.mod's toolchain go1.26.11)
+bin: bin/mischief (mischief 0067ac5bc10a, toolchain go1.27.4)
+ARTIFACT-OK: /home/bunker-4fbe9663/qa-mischief/bin/mischief version=0067ac5bc10a tool=mischief

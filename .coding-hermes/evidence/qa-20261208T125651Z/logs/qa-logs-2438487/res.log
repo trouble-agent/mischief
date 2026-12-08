@@ -1,0 +1,27 @@
+PARENT_CAP=unlimited
+SUBSHELL_CAP=3145728
+CAP_EFFECTIVE=3145728 CAP_REQUESTED=3145728
+ok  	github.com/trouble-agent/mischief/cmd/mischief	11.391s
+ok  	github.com/trouble-agent/mischief/internal/backend_docker	12.061s
+ok  	github.com/trouble-agent/mischief/internal/backend_net	0.095s
+ok  	github.com/trouble-agent/mischief/internal/backend_resource	0.367s
+ok  	github.com/trouble-agent/mischief/internal/backend_signal	1.076s
+ok  	github.com/trouble-agent/mischief/internal/backend_sim	1.622s
+ok  	github.com/trouble-agent/mischief/internal/battery	1.032s
+ok  	github.com/trouble-agent/mischief/internal/catalog	0.039s
+ok  	github.com/trouble-agent/mischief/internal/chaos	0.014s
+ok  	github.com/trouble-agent/mischief/internal/cloudallow	0.002s
+ok  	github.com/trouble-agent/mischief/internal/daemon	44.468s
+ok  	github.com/trouble-agent/mischief/internal/doctor	0.042s
+ok  	github.com/trouble-agent/mischief/internal/journal	0.013s
+ok  	github.com/trouble-agent/mischief/internal/observe	0.010s
+ok  	github.com/trouble-agent/mischief/internal/ops	0.025s
+ok  	github.com/trouble-agent/mischief/internal/plan	0.006s
+ok  	github.com/trouble-agent/mischief/internal/plane	0.002s
+ok  	github.com/trouble-agent/mischief/internal/profile	1.735s
+ok  	github.com/trouble-agent/mischief/internal/profile/findingschema	0.003s
+ok  	github.com/trouble-agent/mischief/internal/rails	0.002s
+ok  	github.com/trouble-agent/mischief/internal/reverter	15.882s
+ok  	github.com/trouble-agent/mischief/internal/sanction	0.004s
+ok  	github.com/trouble-agent/mischief/internal/selftest	2.516s
+ok  	github.com/trouble-agent/mischief/internal/verdict	0.010s

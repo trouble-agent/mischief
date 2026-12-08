@@ -1,0 +1,497 @@
+QA-6 hygiene: removed stale agent-workspace venv (/home/bunker-4fbe9663/qa-mischief/.venv) before act replay
+time="2026-12-08T07:45:41-05:00" level=info msg="Using docker host 'unix:///run/bunker/4fbe9663/docker.sock', and daemon socket 'unix:///run/bunker/4fbe9663/docker.sock'"
+[CI/Build & Test] ⭐ Run Set up job
+[CI/Build & Test] 🚀  Start image=catthehacker/ubuntu:act-latest
+[CI/Build & Test]   🐳  docker pull image=catthehacker/ubuntu:act-latest platform= username= forcePull=true
+[CI/Build & Test]   🐳  docker create image=catthehacker/ubuntu:act-latest platform= entrypoint=["tail" "-f" "/dev/null"] cmd=[] network="host"
+[CI/Build & Test]   🐳  docker run image=catthehacker/ubuntu:act-latest platform= entrypoint=["tail" "-f" "/dev/null"] cmd=[] network="host"
+[CI/Build & Test]   🐳  docker exec cmd=[node --no-warnings -e console.log(process.execPath)] user= workdir=
+[CI/Build & Test]   ✅  Success - Set up job
+[CI/Build & Test]   ☁  git clone 'https://github.com/actions/setup-go' # ref=v5
+[CI/Build & Test] 🧪  Matrix: map[go-version:1.24]
+[CI/Build & Test] ⭐ Run Main Checkout
+[CI/Build & Test]   🐳  docker cp src=/home/bunker-4fbe9663/qa-mischief/. dst=/home/bunker-4fbe9663/qa-mischief
+[CI/Build & Test]   ✅  Success - Main Checkout [384.62316ms]
+[CI/Build & Test] ⭐ Run Main Set up Go 1.24
+[CI/Build & Test]   🐳  docker cp src=/home/bunker-4fbe9663/.cache/act/actions-setup-go@v5/ dst=/var/run/act/actions/actions-setup-go@v5/
+[CI/Build & Test]   🐳  docker exec cmd=[/opt/acttoolcache/node/24.23.0/x64/bin/node /var/run/act/actions/actions-setup-go@v5/dist/setup/index.js] user= workdir=
+[CI/Build & Test]   | Setup go version spec 1.24
+[CI/Build & Test]   | Attempting to download 1.24...
+[CI/Build & Test]   | (node:32) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+[CI/Build & Test]   | (Use `node --trace-deprecation ...` to show where the warning was created)
+[CI/Build & Test]   | matching 1.24...
+[CI/Build & Test]   | Acquiring 1.24.13 from https://github.com/actions/go-versions/releases/download/1.24.13-21696107652/go-1.24.13-linux-x64.tar.gz
+[CI/Build & Test]   | Extracting Go...
+[CI/Build & Test]   | [command]/usr/bin/tar xz --warning=no-unknown-keyword --overwrite -C /tmp/7aea6fd1-a4d3-490c-8f38-9c8d5a4b8aa9 -f /tmp/28bde641-1e55-463d-bcf6-58d9cc572637
+[CI/Build & Test]   | Successfully extracted go to /tmp/7aea6fd1-a4d3-490c-8f38-9c8d5a4b8aa9
+[CI/Build & Test]   | Adding to the cache ...
+[CI/Build & Test]   | Successfully cached go to /opt/hostedtoolcache/go/1.24.13/x64
+[CI/Build & Test]   | Added go to the path
+[CI/Build & Test]   | Successfully set up Go version 1.24
+[CI/Build & Test]   | go: downloading go1.26.11 (linux/amd64)
+[CI/Build & Test]   | [command]/opt/hostedtoolcache/go/1.24.13/x64/bin/go env GOMODCACHE
+[CI/Build & Test]   | [command]/opt/hostedtoolcache/go/1.24.13/x64/bin/go env GOCACHE
+[CI/Build & Test]   | /root/go/pkg/mod
+[CI/Build & Test]   | /root/.cache/go-build
+[CI/Build & Test]   | Cache is not found
+[CI/Build & Test]   ❓ add-matcher /run/act/actions/actions-setup-go@v5/matchers.json
+[CI/Build & Test]   | go version go1.26.11 linux/amd64
+[CI/Build & Test]   | 
+[CI/Build & Test]   ❓  ::group::go env
+[CI/Build & Test]   | AR='ar'
+[CI/Build & Test]   | CC='gcc'
+[CI/Build & Test]   | CGO_CFLAGS='-O2 -g'
+[CI/Build & Test]   | CGO_CPPFLAGS=''
+[CI/Build & Test]   | CGO_CXXFLAGS='-O2 -g'
+[CI/Build & Test]   | CGO_ENABLED='1'
+[CI/Build & Test]   | CGO_FFLAGS='-O2 -g'
+[CI/Build & Test]   | CGO_LDFLAGS='-O2 -g'
+[CI/Build & Test]   | CXX='g++'
+[CI/Build & Test]   | GCCGO='gccgo'
+[CI/Build & Test]   | GO111MODULE=''
+[CI/Build & Test]   | GOAMD64='v1'
+[CI/Build & Test]   | GOARCH='amd64'
+[CI/Build & Test]   | GOAUTH='netrc'
+[CI/Build & Test]   | GOBIN=''
+[CI/Build & Test]   | GOCACHE='/root/.cache/go-build'
+[CI/Build & Test]   | GOCACHEPROG=''
+[CI/Build & Test]   | GODEBUG=''
+[CI/Build & Test]   | GOENV='/root/.config/go/env'
+[CI/Build & Test]   | GOEXE=''
+[CI/Build & Test]   | GOEXPERIMENT=''
+[CI/Build & Test]   | GOFIPS140='off'
+[CI/Build & Test]   | GOFLAGS=''
+[CI/Build & Test]   | GOGCCFLAGS='-fPIC -m64 -pthread -Wl,--no-gc-sections -fmessage-length=0 -ffile-prefix-map=/tmp/go-build1121652752=/tmp/go-build -gno-record-gcc-switches'
+[CI/Build & Test]   | GOHOSTARCH='amd64'
+[CI/Build & Test]   | GOHOSTOS='linux'
+[CI/Build & Test]   | GOINSECURE=''
+[CI/Build & Test]   | GOMOD='/home/bunker-4fbe9663/qa-mischief/go.mod'
+[CI/Build & Test]   | GOMODCACHE='/root/go/pkg/mod'
+[CI/Build & Test]   | GONOPROXY=''
+[CI/Build & Test]   | GONOSUMDB=''
+[CI/Build & Test]   | GOOS='linux'
+[CI/Build & Test]   | GOPATH='/root/go'
+[CI/Build & Test]   | GOPRIVATE=''
+[CI/Build & Test]   | GOPROXY='https://proxy.golang.org,direct'
+[CI/Build & Test]   | GOROOT='/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.11.linux-amd64'
+[CI/Build & Test]   | GOSUMDB='sum.golang.org'
+[CI/Build & Test]   | GOTELEMETRY='local'
+[CI/Build & Test]   | GOTELEMETRYDIR='/root/.config/go/telemetry'
+[CI/Build & Test]   | GOTMPDIR=''
+[CI/Build & Test]   | GOTOOLCHAIN='auto'
+[CI/Build & Test]   | GOTOOLDIR='/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.11.linux-amd64/pkg/tool/linux_amd64'
+[CI/Build & Test]   | GOVCS=''
+[CI/Build & Test]   | GOVERSION='go1.26.11'
+[CI/Build & Test]   | GOWORK=''
+[CI/Build & Test]   | PKG_CONFIG='pkg-config'
+[CI/Build & Test]   | 
+[CI/Build & Test]   ❓  ::endgroup::
+[CI/Build & Test]   ✅  Success - Main Set up Go 1.24 [13.683908102s]
+[CI/Build & Test]   ⚙  ::set-output:: cache-hit=false
+[CI/Build & Test]   ⚙  ::set-output:: go-version=1.26.11
+[CI/Build & Test]   ⚙  ::add-path:: /opt/hostedtoolcache/go/1.24.13/x64/bin
+[CI/Build & Test]   ⚙  ::add-path:: /root/go/bin
+[CI/Build & Test] ⭐ Run Main Build
+[CI/Build & Test]   🐳  docker exec cmd=[bash -e /var/run/act/workflow/2] user= workdir=
+[CI/Build & Test]   | go: downloading gopkg.in/yaml.v3 v3.0.1
+[CI/Build & Test]   | go: downloading golang.org/x/sys v0.30.0
+[CI/Build & Test]   ✅  Success - Main Build [15.378320862s]
+[CI/Build & Test] ⭐ Run Main Vet
+[CI/Build & Test]   🐳  docker exec cmd=[bash -e /var/run/act/workflow/3] user= workdir=
+[CI/Build & Test]   ✅  Success - Main Vet [3.402759261s]
+[CI/Build & Test] ⭐ Run Main Docs twins
+[CI/Build & Test]   🐳  docker exec cmd=[bash -e /var/run/act/workflow/4] user= workdir=
+[CI/Build & Test]   | OK — 0 stale twin(s)
+[CI/Build & Test]   ✅  Success - Main Docs twins [154.201302ms]
+[CI/Build & Test] ⭐ Run Main CLI table gate (tools/check_cli_table.py — shipped verbs + per-verb flags vs skills/mischief-usage/SKILL.md)
+[CI/Build & Test]   🐳  docker exec cmd=[bash -e /var/run/act/workflow/5] user= workdir=
+[CI/Build & Test]   | PASS plan (6 flags)
+[CI/Build & Test]   | PASS status (3 flags)
+[CI/Build & Test]   | PASS revert (4 flags)
+[CI/Build & Test]   | PASS arm (9 flags)
+[CI/Build & Test]   | PASS land (3 flags)
+[CI/Build & Test]   | PASS serve (1 flags)
+[CI/Build & Test]   | PASS doctor (5 flags)
+[CI/Build & Test]   | PASS battery (8 flags)
+[CI/Build & Test]   | PASS chaos matrix (5 flags)
+[CI/Build & Test]   | PASS chaos check (2 flags)
+[CI/Build & Test]   | PASS chaos finding (7 flags)
+[CI/Build & Test]   | PASS sim (7 flags)
+[CI/Build & Test]   | PASS profile run (6 flags)
+[CI/Build & Test]   | PASS profile list (1 flags)
+[CI/Build & Test]   | PASS install (4 flags)
+[CI/Build & Test]   | PASS uninstall (5 flags)
+[CI/Build & Test]   | PASS audit (3 flags)
+[CI/Build & Test]   | PASS retention (5 flags)
+[CI/Build & Test]   | PASS plane parse-agent-id (1 flags)
+[CI/Build & Test]   | PASS plane record (4 flags)
+[CI/Build & Test]   | PASS plane selftest-verdict (1 flags)
+[CI/Build & Test]   | PASS plane fold (1 flags)
+[CI/Build & Test]   | PASS selftest (4 flags)
+[CI/Build & Test]   | PASS version (0 flags)
+[CI/Build & Test]   | cli-table: PASS — 24 command(s), 0 mismatch(es), 0 warning(s)
+[CI/Build & Test]   ✅  Success - Main CLI table gate (tools/check_cli_table.py — shipped verbs + per-verb flags vs skills/mischief-usage/SKILL.md) [882.92234ms]
+[CI/Build & Test] ⭐ Run Main Test
+[CI/Build & Test]   🐳  docker exec cmd=[bash -e /var/run/act/workflow/6] user= workdir=
+[CI/Build & Test]   | latest: Pulling from library/alpine
+[CI/Build & Test]   | 916b0eb93fde: Pulling fs layer
+[CI/Build & Test]   | 468952b8c753: Download complete
+[CI/Build & Test]   | 06dcde07a92d: Download complete
+[CI/Build & Test]   | 916b0eb93fde: Download complete
+[CI/Build & Test]   | 916b0eb93fde: Pull complete
+[CI/Build & Test]   | Digest: sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
+[CI/Build & Test]   | Status: Downloaded newer image for alpine:latest
+[CI/Build & Test]   | docker.io/library/alpine:latest
+[CI/Build & Test]   | ok  	github.com/trouble-agent/mischief/cmd/mischief	11.028s
+[CI/Build & Test]   | ok  	github.com/trouble-agent/mischief/internal/backend_docker	14.429s
+[CI/Build & Test]   | ok  	github.com/trouble-agent/mischief/internal/backend_net	0.060s
+[CI/Build & Test]   | ok  	github.com/trouble-agent/mischief/internal/backend_resource	0.088s
+[CI/Build & Test]   | ok  	github.com/trouble-agent/mischief/internal/backend_signal	1.060s
+[CI/Build & Test]   | ok  	github.com/trouble-agent/mischief/internal/backend_sim	1.630s
+[CI/Build & Test]   | ok  	github.com/trouble-agent/mischief/internal/battery	1.307s
+[CI/Build & Test]   | ok  	github.com/trouble-agent/mischief/internal/catalog	0.066s
+[CI/Build & Test]   | ok  	github.com/trouble-agent/mischief/internal/chaos	0.015s
+[CI/Build & Test]   | ok  	github.com/trouble-agent/mischief/internal/cloudallow	0.002s
+[CI/Build & Test]   | ok  	github.com/trouble-agent/mischief/internal/daemon	44.434s
+[CI/Build & Test]   | ok  	github.com/trouble-agent/mischief/internal/doctor	0.011s
+[CI/Build & Test]   | ok  	github.com/trouble-agent/mischief/internal/journal	0.016s
+[CI/Build & Test]   | ok  	github.com/trouble-agent/mischief/internal/observe	0.008s
+[CI/Build & Test]   | ok  	github.com/trouble-agent/mischief/internal/ops	0.039s
+[CI/Build & Test]   | ok  	github.com/trouble-agent/mischief/internal/plan	0.007s
+[CI/Build & Test]   | ok  	github.com/trouble-agent/mischief/internal/plane	0.002s
+[CI/Build & Test]   | ok  	github.com/trouble-agent/mischief/internal/profile	1.196s
+[CI/Build & Test]   | ok  	github.com/trouble-agent/mischief/internal/profile/findingschema	0.010s
+[CI/Build & Test]   | ok  	github.com/trouble-agent/mischief/internal/rails	0.002s
+[CI/Build & Test]   | ok  	github.com/trouble-agent/mischief/internal/reverter	14.333s
+[CI/Build & Test]   | ok  	github.com/trouble-agent/mischief/internal/sanction	0.005s
+[CI/Build & Test]   | ok  	github.com/trouble-agent/mischief/internal/selftest	2.457s
+[CI/Build & Test]   | ok  	github.com/trouble-agent/mischief/internal/verdict	0.009s
+[CI/Build & Test]   ✅  Success - Main Test [52.528435792s]
+[CI/Build & Test] ⭐ Run Main Selftest suite (exit 0 only green-or-skip)
+[CI/Build & Test]   🐳  docker exec cmd=[bash -e /var/run/act/workflow/7] user= workdir=
+[CI/Build & Test]   | C-009    SKIP  capability_unavailable: an L3 container actuator: the docker socket is present, but the primitive is tier L3 (container lifecycle) and the L0 scratch harness owns no container at M1 — container faults have no scratch actuator
+[CI/Build & Test]   | F-008    SKIP  capability_unavailable: no measured selftest actuator at M1: the truncate-under-live-writer land+inverse loop (size-zero + fd-identity proof, restore-from-copy with a byte-identical compare) is not built yet; the scratch path is rootless-reachable (tier L0 copy), so only the harness loop is missing
+[CI/Build & Test]   | F-009    PASS  land: inode-identity: stat(path).inode=47196213 != fstat(fd).inode=47196211 (writer fd holds the pre-fault bytes, path names the replacement) | revert: restore-original: fresh fd inode 47196213 == path inode 47196213; flush visible at the path; steady state = pre-fault content (2ms)
+[CI/Build & Test]   | I-002    PASS  land: cold-return: mischief-l0-9917-1796734081749129025 died (exit 137) and returned on the same address with a fresh boot identity (StartedAt "2026-12-08T12:48:01.821091117Z" -> "2026-12-08T12:48:02.142824962Z") | revert: cold-return steady state: mischief-l0-9917-1796734081749129025 Running=true (recovered; the recovery action was the fault's own restart verb) (744ms)
+[CI/Build & Test]   | I-003    PASS  land: sim request log: 1 faulted api-rate-limit hit(s) + 1 control hit(s) for /v1/selftest/rate (/tmp/mischief-selftest-I-003-4162912097/sim-requests-i003.log) | revert: sim disarm: post-disarm request served the control's healthy body again; the request log records the passthrough resuming after the fault (2ms)
+[CI/Build & Test]   | I-004    PASS  land: sim request log: 1 faulted api-5xx hit(s) + 1 control hit(s) for /v1/selftest/5xx (/tmp/mischief-selftest-I-004-177667558/sim-requests-i004.log) | revert: sim disarm: post-disarm request served the control's healthy body again; the request log records the passthrough resuming after the fault (1ms)
+[CI/Build & Test]   | I-006    PASS  land: sim request log: 1 faulted object-store hit(s) + 1 control hit(s) for /obj/selftest/key (/tmp/mischief-selftest-I-006-2840008072/sim-requests-i006.log) | revert: sim disarm: post-disarm request served the control's healthy body again; the request log records the passthrough resuming after the fault (1ms)
+[CI/Build & Test]   | I-010    PASS  land: sim request log: 1 faulted auth-expiry hit(s) + 1 control hit(s) for /v1/selftest/auth (/tmp/mischief-selftest-I-010-3072039859/sim-requests-i010.log) | revert: sim disarm: post-disarm request served the control's healthy body again; the request log records the passthrough resuming after the fault (1ms)
+[CI/Build & Test]   | I-011    PASS  land: sim request log: 1 faulted metadata-fault hit(s) + 1 control hit(s) for /meta/selftest (/tmp/mischief-selftest-I-011-4120907743/sim-requests-i011.log) | revert: sim disarm: post-disarm request served the control's healthy body again; the request log records the passthrough resuming after the fault (1ms)
+[CI/Build & Test]   | I-012    PASS  land: sim request log: 1 faulted quota-exhausted hit(s) + 1 control hit(s) for /v1/selftest/quota (/tmp/mischief-selftest-I-012-859060915/sim-requests-i012.log) | revert: sim disarm: post-disarm request served the control's healthy body again; the request log records the passthrough resuming after the fault (1ms)
+[CI/Build & Test]   | I-013    PASS  land: sim request log: 1 faulted snapshot-stale hit(s) + 1 control hit(s) for /v1/selftest/restore (/tmp/mischief-selftest-I-013-267373549/sim-requests-i013.log) | revert: sim disarm: post-disarm request served the control's healthy body again; the request log records the passthrough resuming after the fault (1ms)
+[CI/Build & Test]   | I-014    PASS  land: sim request log: 1 faulted dns-propagation hit(s) + 1 control hit(s) for /dns/selftest (/tmp/mischief-selftest-I-014-1501965631/sim-requests-i014.log) | revert: sim disarm: post-disarm request served the control's healthy body again; the request log records the passthrough resuming after the fault (1ms)
+[CI/Build & Test]   | N-001    SKIP  capability_unavailable: an L2-scoped namespace target: the privileged helper is present, but the primitive is tier L2 and the L0 scratch harness is unprivileged by construction — netns+netem faults have no scratch actuator at M1
+[CI/Build & Test]   | N-012    PASS  land: proxy-counter: http_429 hits=1; client observed 429; passthrough count unchanged | revert: proxy-disarm: post-disarm request observed 200 + full body; passthrough resumed (passthrough hits=2, ledger total 3) (0s)
+[CI/Build & Test]   | P-001    PASS  land: proc-state: /proc/10094/stat state T for 2 consecutive samples | revert: proc-state: /proc/10094/stat state "R" after SIGCONT (21ms)
+[CI/Build & Test]   | P-020    PASS  land: external-witness: pid 10095 wait-status signal=killed configured_ordinal=2 landed_ordinal=2 seed=20261113 | revert: restart inverse: target pid 10095 is absent after signal=killed; no in-process revert exists (1ms)
+[CI/Build & Test]   | R-001    SKIP  capability_unavailable: working systemd user manager (systemd-run --user failed: systemd-run --user --unit=msf-probe-9917-1796734082469618453 -p MemoryMax=64M -p CPUQuota=10% -p TasksMax=32 true: exit status 1)
+[CI/Build & Test]   | S-001    PASS  land: filesystem-observation: parent read "/tmp/mischief-selftest-S-001-244213806/selftest-target.tmp" empty after faulted child; "/tmp/mischief-selftest-S-001-244213806/unaffected.tmp" contains 6 bytes [witness: parent filesystem read after child exit (target empty; unaffected path non-empty)] | revert: shim-detach: next write to /tmp/mischief-selftest-S-001-244213806/selftest-target.tmp succeeded (6 bytes on disk, no fault env) (116ms)
+[CI/Build & Test]   | S-004    SKIP  capability_unavailable: shim short-write mode: the v0.1 shim backend implements full-failure errno rules on the write syscall only (no partial-write injection yet)
+[CI/Build & Test]   | S-010    PASS  land: S-010 external request-log witness: fsync returned success without stable durability; crash lost live data (/tmp/mischief-selftest-S-010-3858162537/sim-requests-s010.log) | revert: sim disarm: post-disarm request served the control's healthy body again; the request log records the passthrough resuming after the fault (2ms)
+[CI/Build & Test]   | S-011    PASS  land: external file-length witness: /tmp/mischief-selftest-S-011-2279496415/torn-write.db size=6144 (sector=4096, remainder=2048); unchecked reader served 6136 bytes; checksum reader rejected the torn record | revert: restore-pre-state: checksum reader accepted 63 bytes (0s)
+[CI/Build & Test]   | S-020    PASS  land: child witness: delivered=6 after EINTR retries (attempts=4); target contains 6 bytes | revert: inverse witness: fault removed; control path completed and pre-state restored (130ms)
+[CI/Build & Test]   | S-021    PASS  land: external pipe witness: reader closed and writer observed EPIPE | revert: inverse witness: fault removed; control path completed and pre-state restored (59ms)
+[CI/Build & Test]   | S-022    PASS  land: external ENOSPC witness: write returned ENOSPC; target empty; statfs reports free blocks | revert: inverse witness: fault removed; control path completed and pre-state restored (133ms)
+[CI/Build & Test]   | S-023    SKIP  capability_unavailable: root can bypass mode-based EACCES, so the unreadable-path witness is unavailable
+[CI/Build & Test]   | S-024    PASS  land: external stdin witness: delivered 7 bytes, then EOF | revert: inverse witness: fault removed; control path completed and pre-state restored (60ms)
+[CI/Build & Test]   | T-001    SKIP  capability_unavailable: shim clock interception: the v0.1 shim backend implements the write syscall only (no clock_gettime/gettimeofday rules yet)
+[CI/Build & Test]   | docker:kill PASS  land: inspect: mischief-l0-9917-1796734083030675131 Running=false ExitCode=137 (receipt: docker kill=0) | revert: revert: mischief-l0-9917-1796734083030675131 Running=true ExitCode=0 (receipt: docker start=0) [independent inspect: container=mischief-l0-9917-1796734083030675131 image=sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc running=true paused=false memory=0] (782ms)
+[CI/Build & Test]   | docker:oom PASS  land: inspect: mischief-l0-9917-1796734084419539835 Memory=16777216 read back, then OOMKilled=true Running=false (receipt: docker update=0) | revert: revert: mischief-l0-9917-1796734084419539835 Memory=67108864 restored then Running=true (receipt: docker update=0, docker start=0) [independent inspect: container=mischief-l0-9917-1796734084419539835 image=sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc running=true paused=false memory=67108864] (1.403s)
+[CI/Build & Test]   | docker:pause PASS  land: inspect: mischief-l0-9917-1796734085214365525 Paused=true Running=true (receipt: docker pause=0) | revert: revert: mischief-l0-9917-1796734085214365525 Paused=false Running=true (receipt: docker unpause=0) [independent inspect: container=mischief-l0-9917-1796734085214365525 image=sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc running=true paused=false memory=0] (520ms)
+[CI/Build & Test]   | selftest: 23 pass, 7 skip, 0 fail (of 30)
+[CI/Build & Test]   | journal: /root/.mischief/runs/default/selftest.jsonl (run_id 68f3533eb47b1781)
+[CI/Build & Test]   | ac19: measured selftest states recorded; outside L0 the rails admit only green:
+[CI/Build & Test]   |   C-009    REFUSED at L1: rails: selftest_not_green: selftest is "missing" on this host (green required outside L0 scratch) (live=missing, declared-was=unknown)
+[CI/Build & Test]   |   F-008    REFUSED at L1: rails: selftest_not_green: selftest is "missing" on this host (green required outside L0 scratch) (live=missing, declared-was=unknown)
+[CI/Build & Test]   |   F-009    ADMITTED at L1 (live=green, declared-was=unknown)
+[CI/Build & Test]   |   I-002    ADMITTED at L1 (live=green, declared-was=unknown)
+[CI/Build & Test]   |   N-001    REFUSED at L1: rails: selftest_not_green: selftest is "missing" on this host (green required outside L0 scratch) (live=missing, declared-was=unknown)
+[CI/Build & Test]   |   N-012    ADMITTED at L1 (live=green, declared-was=unknown)
+[CI/Build & Test]   |   P-001    ADMITTED at L1 (live=green, declared-was=unknown)
+[CI/Build & Test]   |   P-020    ADMITTED at L1 (live=green, declared-was=unknown)
+[CI/Build & Test]   |   R-001    REFUSED at L1: rails: selftest_not_green: selftest is "missing" on this host (green required outside L0 scratch) (live=missing, declared-was=unknown)
+[CI/Build & Test]   |   S-001    ADMITTED at L1 (live=green, declared-was=unknown)
+[CI/Build & Test]   |   S-004    REFUSED at L1: rails: selftest_not_green: selftest is "missing" on this host (green required outside L0 scratch) (live=missing, declared-was=unknown)
+[CI/Build & Test]   |   S-010    ADMITTED at L1 (live=green, declared-was=unknown)
+[CI/Build & Test]   |   S-011    ADMITTED at L1 (live=green, declared-was=unknown)
+[CI/Build & Test]   |   S-020    ADMITTED at L1 (live=green, declared-was=unknown)
+[CI/Build & Test]   |   S-021    ADMITTED at L1 (live=green, declared-was=unknown)
+[CI/Build & Test]   |   S-022    ADMITTED at L1 (live=green, declared-was=unknown)
+[CI/Build & Test]   |   S-023    REFUSED at L1: rails: selftest_not_green: selftest is "missing" on this host (green required outside L0 scratch) (live=missing, declared-was=unknown)
+[CI/Build & Test]   |   S-024    ADMITTED at L1 (live=green, declared-was=unknown)
+[CI/Build & Test]   |   T-001    REFUSED at L1: rails: selftest_not_green: selftest is "missing" on this host (green required outside L0 scratch) (live=missing, declared-was=unknown)
+[CI/Build & Test]   ✅  Success - Main Selftest suite (exit 0 only green-or-skip) [4.548164691s]
+[CI/Build & Test] ⭐ Run Main Battery — one live cell (q1 = N-012; fail surfaces, no_op fails)
+[CI/Build & Test]   🐳  docker exec cmd=[bash -e /var/run/act/workflow/8] user= workdir=
+[CI/Build & Test]   | scratch/N-012 N-012  PASS  recovered duration=855.188µs elapsed=855.358µs
+[CI/Build & Test]   | battery: 1 pass, 0 skip, 0 fail (of 1 cells)
+[CI/Build & Test]   | verdict: recovered (run c6abf369dce0b0d5 elapsed=862.468µs)
+[CI/Build & Test]   | artefact: /root/.mischief/runs/default/matrix.json (+ matrix.md)
+[CI/Build & Test]   | journal: /root/.mischief/runs/default/battery.jsonl (run_id c6abf369dce0b0d5)
+[CI/Build & Test]   ✅  Success - Main Battery — one live cell (q1 = N-012; fail surfaces, no_op fails) [195.736269ms]
+[CI/Build & Test] ⭐ Run Main Shim .so per arch — build + LIVE landing proof (never skipped)
+[CI/Build & Test]   🐳  docker exec cmd=[bash -e /var/run/act/workflow/9] user= workdir=
+[CI/Build & Test]   | Get:1 https://packages.microsoft.com/ubuntu/26.04/prod resolute InRelease [3964 B]
+[CI/Build & Test]   | Get:2 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main all Packages [344 B]
+[CI/Build & Test]   | Get:3 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main amd64 Packages [201 kB]
+[CI/Build & Test]   | Get:4 http://security.ubuntu.com/ubuntu resolute-security InRelease [137 kB]
+[CI/Build & Test]   | Get:6 http://archive.ubuntu.com/ubuntu resolute InRelease [136 kB]
+[CI/Build & Test]   | Get:7 http://security.ubuntu.com/ubuntu resolute-security/multiverse amd64 Packages [35.0 kB]
+[CI/Build & Test]   | Get:5 https://packagecloud.io/github/git-lfs/ubuntu resolute InRelease [29.1 kB]
+[CI/Build & Test]   | Get:8 http://security.ubuntu.com/ubuntu resolute-security/main amd64 Packages [973 kB]
+[CI/Build & Test]   | Get:10 https://ppa.launchpadcontent.net/git-core/ppa/ubuntu resolute InRelease [27.4 kB]
+[CI/Build & Test]   | Get:11 http://security.ubuntu.com/ubuntu resolute-security/restricted amd64 Packages [793 kB]
+[CI/Build & Test]   | Get:12 http://security.ubuntu.com/ubuntu resolute-security/universe amd64 Packages [352 kB]
+[CI/Build & Test]   | Get:13 http://archive.ubuntu.com/ubuntu resolute-updates InRelease [137 kB]
+[CI/Build & Test]   | Get:9 https://packagecloud.io/github/git-lfs/ubuntu resolute/main amd64 Packages [698 B]
+[CI/Build & Test]   | Get:14 https://ppa.launchpadcontent.net/git-core/ppa/ubuntu resolute/main amd64 Packages [3213 B]
+[CI/Build & Test]   | Get:15 http://archive.ubuntu.com/ubuntu resolute-backports InRelease [137 kB]
+[CI/Build & Test]   | Get:16 http://archive.ubuntu.com/ubuntu resolute/multiverse amd64 Packages [352 kB]
+[CI/Build & Test]   | Get:17 http://archive.ubuntu.com/ubuntu resolute/universe amd64 Packages [20.1 MB]
+[CI/Build & Test]   | Get:18 http://archive.ubuntu.com/ubuntu resolute/main amd64 Packages [1874 kB]
+[CI/Build & Test]   | Get:19 http://archive.ubuntu.com/ubuntu resolute/restricted amd64 Packages [189 kB]
+[CI/Build & Test]   | Get:20 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 Packages [1214 kB]
+[CI/Build & Test]   | Get:21 http://archive.ubuntu.com/ubuntu resolute-updates/universe amd64 Packages [593 kB]
+[CI/Build & Test]   | Get:22 http://archive.ubuntu.com/ubuntu resolute-updates/multiverse amd64 Packages [21.6 kB]
+[CI/Build & Test]   | Get:23 http://archive.ubuntu.com/ubuntu resolute-updates/restricted amd64 Packages [873 kB]
+[CI/Build & Test]   | Get:24 http://archive.ubuntu.com/ubuntu resolute-backports/universe amd64 Packages [3308 B]
+[CI/Build & Test]   | Fetched 28.2 MB in 3s (10.2 MB/s)
+[CI/Build & Test]   | Reading package lists...
+[CI/Build & Test]   | Reading package lists...
+[CI/Build & Test]   | Building dependency tree...
+[CI/Build & Test]   | Reading state information...
+[CI/Build & Test]   | Solving dependencies...
+[CI/Build & Test]   | The following additional packages will be installed:
+[CI/Build & Test]   |   binutils-aarch64-linux-gnu cpp-15-aarch64-linux-gnu cpp-aarch64-linux-gnu
+[CI/Build & Test]   |   gcc-15-aarch64-linux-gnu gcc-15-aarch64-linux-gnu-base gcc-15-cross-base
+[CI/Build & Test]   |   gcc-16-cross-base libasan8-arm64-cross libatomic1-arm64-cross
+[CI/Build & Test]   |   libc6-arm64-cross libgcc-15-dev-arm64-cross libgcc-s1-arm64-cross
+[CI/Build & Test]   |   libgomp1-arm64-cross libhwasan0-arm64-cross libitm1-arm64-cross
+[CI/Build & Test]   |   liblsan0-arm64-cross libstdc++6-arm64-cross libtsan2-arm64-cross
+[CI/Build & Test]   |   libubsan1-arm64-cross linux-libc-dev-arm64-cross ubuntu-helper-virt-hwe
+[CI/Build & Test]   |   ubuntu-virt
+[CI/Build & Test]   | Suggested packages:
+[CI/Build & Test]   |   binutils-doc gcc-15-locales cpp-15-doc cpp-doc gcc-15-doc manpages-dev flex
+[CI/Build & Test]   |   bison gdb-aarch64-linux-gnu gcc-doc
+[CI/Build & Test]   | Recommended packages:
+[CI/Build & Test]   |   qemu-user-binfmt
+[CI/Build & Test]   | The following NEW packages will be installed:
+[CI/Build & Test]   |   binutils-aarch64-linux-gnu cpp-15-aarch64-linux-gnu cpp-aarch64-linux-gnu
+[CI/Build & Test]   |   gcc-15-aarch64-linux-gnu gcc-15-aarch64-linux-gnu-base gcc-15-cross-base
+[CI/Build & Test]   |   gcc-16-cross-base gcc-aarch64-linux-gnu libasan8-arm64-cross
+[CI/Build & Test]   |   libatomic1-arm64-cross libc6-arm64-cross libc6-dev-arm64-cross
+[CI/Build & Test]   |   libgcc-15-dev-arm64-cross libgcc-s1-arm64-cross libgomp1-arm64-cross
+[CI/Build & Test]   |   libhwasan0-arm64-cross libitm1-arm64-cross liblsan0-arm64-cross
+[CI/Build & Test]   |   libstdc++6-arm64-cross libtsan2-arm64-cross libubsan1-arm64-cross
+[CI/Build & Test]   |   linux-libc-dev-arm64-cross qemu-user ubuntu-helper-virt-hwe ubuntu-virt
+[CI/Build & Test]   | 0 upgraded, 25 newly installed, 0 to remove and 40 not upgraded.
+[CI/Build & Test]   | Need to get 66.6 MB of archives.
+[CI/Build & Test]   | After this operation, 330 MB of additional disk space will be used.
+[CI/Build & Test]   | Get:1 http://archive.ubuntu.com/ubuntu resolute/main amd64 gcc-15-aarch64-linux-gnu-base amd64 15.2.0-16ubuntu1cross1 [39.3 kB]
+[CI/Build & Test]   | Get:2 http://archive.ubuntu.com/ubuntu resolute/main amd64 cpp-15-aarch64-linux-gnu amd64 15.2.0-16ubuntu1cross1 [13.3 MB]
+[CI/Build & Test]   | Get:3 http://archive.ubuntu.com/ubuntu resolute/main amd64 cpp-aarch64-linux-gnu amd64 4:15.2.0-5ubuntu1 [5842 B]
+[CI/Build & Test]   | Get:4 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 binutils-aarch64-linux-gnu amd64 2.46-3ubuntu2.1 [1855 kB]
+[CI/Build & Test]   | Get:5 http://archive.ubuntu.com/ubuntu resolute/main amd64 gcc-15-cross-base all 15.2.0-16ubuntu1cross1 [34.4 kB]
+[CI/Build & Test]   | Get:6 http://archive.ubuntu.com/ubuntu resolute/main amd64 gcc-16-cross-base all 16-20260322-1ubuntu1cross1 [33.9 kB]
+[CI/Build & Test]   | Get:7 http://archive.ubuntu.com/ubuntu resolute/main amd64 libc6-arm64-cross all 2.43-2ubuntu2cross1 [1399 kB]
+[CI/Build & Test]   | Get:8 http://archive.ubuntu.com/ubuntu resolute/main amd64 libgcc-s1-arm64-cross all 16-20260322-1ubuntu1cross1 [61.1 kB]
+[CI/Build & Test]   | Get:9 http://archive.ubuntu.com/ubuntu resolute/main amd64 libgomp1-arm64-cross all 16-20260322-1ubuntu1cross1 [119 kB]
+[CI/Build & Test]   | Get:10 http://archive.ubuntu.com/ubuntu resolute/main amd64 libitm1-arm64-cross all 16-20260322-1ubuntu1cross1 [31.0 kB]
+[CI/Build & Test]   | Get:11 http://archive.ubuntu.com/ubuntu resolute/main amd64 libatomic1-arm64-cross all 16-20260322-1ubuntu1cross1 [11.7 kB]
+[CI/Build & Test]   | Get:12 http://archive.ubuntu.com/ubuntu resolute/main amd64 libasan8-arm64-cross all 16-20260322-1ubuntu1cross1 [543 kB]
+[CI/Build & Test]   | Get:13 http://archive.ubuntu.com/ubuntu resolute/main amd64 liblsan0-arm64-cross all 16-20260322-1ubuntu1cross1 [251 kB]
+[CI/Build & Test]   | Get:14 http://archive.ubuntu.com/ubuntu resolute/main amd64 libtsan2-arm64-cross all 16-20260322-1ubuntu1cross1 [518 kB]
+[CI/Build & Test]   | Get:15 http://archive.ubuntu.com/ubuntu resolute/main amd64 libstdc++6-arm64-cross all 16-20260322-1ubuntu1cross1 [699 kB]
+[CI/Build & Test]   | Get:16 http://archive.ubuntu.com/ubuntu resolute/main amd64 libubsan1-arm64-cross all 16-20260322-1ubuntu1cross1 [230 kB]
+[CI/Build & Test]   | Get:17 http://archive.ubuntu.com/ubuntu resolute/main amd64 libhwasan0-arm64-cross all 16-20260322-1ubuntu1cross1 [319 kB]
+[CI/Build & Test]   | Get:18 http://archive.ubuntu.com/ubuntu resolute/main amd64 libgcc-15-dev-arm64-cross all 15.2.0-16ubuntu1cross1 [2742 kB]
+[CI/Build & Test]   | Get:19 http://archive.ubuntu.com/ubuntu resolute/main amd64 gcc-15-aarch64-linux-gnu amd64 15.2.0-16ubuntu1cross1 [26.2 MB]
+[CI/Build & Test]   | Get:20 http://archive.ubuntu.com/ubuntu resolute/main amd64 gcc-aarch64-linux-gnu amd64 4:15.2.0-5ubuntu1 [1216 B]
+[CI/Build & Test]   | Get:21 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 ubuntu-helper-virt-hwe all 1:10.2.1+ds-1ubuntu4.4 [46.6 kB]
+[CI/Build & Test]   | Get:22 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 ubuntu-virt amd64 1:10.2.1+ds-1ubuntu3.4 [41.2 kB]
+[CI/Build & Test]   | Get:23 http://archive.ubuntu.com/ubuntu resolute-updates/universe amd64 qemu-user amd64 1:10.2.1+ds-1ubuntu3.4 [14.7 MB]
+[CI/Build & Test]   | Get:24 http://archive.ubuntu.com/ubuntu resolute/main amd64 linux-libc-dev-arm64-cross all 7.0.0-13.13cross1 [1516 kB]
+[CI/Build & Test]   | Get:25 http://archive.ubuntu.com/ubuntu resolute/main amd64 libc6-dev-arm64-cross all 2.43-2ubuntu2cross1 [1861 kB]
+[CI/Build & Test]   | debconf: unable to initialize frontend: Dialog
+[CI/Build & Test]   | debconf: (Dialog frontend will not work on a dumb terminal, an emacs shell buffer, or without a controlling terminal.)
+[CI/Build & Test]   | debconf: falling back to frontend: Readline
+[CI/Build & Test]   | debconf: unable to initialize frontend: Readline
+[CI/Build & Test]   | debconf: (This frontend requires a controlling tty.)
+[CI/Build & Test]   | debconf: falling back to frontend: Teletype
+[CI/Build & Test]   | debconf: unable to initialize frontend: Teletype
+[CI/Build & Test]   | debconf: (This frontend requires a controlling tty.)
+[CI/Build & Test]   | debconf: falling back to frontend: Noninteractive
+[CI/Build & Test]   | Fetched 66.6 MB in 3s (23.8 MB/s)
+[CI/Build & Test]   | Selecting previously unselected package gcc-15-aarch64-linux-gnu-base:amd64.
+[CI/Build & Test]   | (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 31332 files and directories currently installed.)
+[CI/Build & Test]   | Preparing to unpack .../00-gcc-15-aarch64-linux-gnu-base_15.2.0-16ubuntu1cross1_amd64.deb ...
+[CI/Build & Test]   | Unpacking gcc-15-aarch64-linux-gnu-base:amd64 (15.2.0-16ubuntu1cross1) ...
+[CI/Build & Test]   | Selecting previously unselected package cpp-15-aarch64-linux-gnu.
+[CI/Build & Test]   | Preparing to unpack .../01-cpp-15-aarch64-linux-gnu_15.2.0-16ubuntu1cross1_amd64.deb ...
+[CI/Build & Test]   | Unpacking cpp-15-aarch64-linux-gnu (15.2.0-16ubuntu1cross1) ...
+[CI/Build & Test]   | Selecting previously unselected package cpp-aarch64-linux-gnu.
+[CI/Build & Test]   | Preparing to unpack .../02-cpp-aarch64-linux-gnu_4%3a15.2.0-5ubuntu1_amd64.deb ...
+[CI/Build & Test]   | Unpacking cpp-aarch64-linux-gnu (4:15.2.0-5ubuntu1) ...
+[CI/Build & Test]   | Selecting previously unselected package binutils-aarch64-linux-gnu.
+[CI/Build & Test]   | Preparing to unpack .../03-binutils-aarch64-linux-gnu_2.46-3ubuntu2.1_amd64.deb ...
+[CI/Build & Test]   | Unpacking binutils-aarch64-linux-gnu (2.46-3ubuntu2.1) ...
+[CI/Build & Test]   | Selecting previously unselected package gcc-15-cross-base.
+[CI/Build & Test]   | Preparing to unpack .../04-gcc-15-cross-base_15.2.0-16ubuntu1cross1_all.deb ...
+[CI/Build & Test]   | Unpacking gcc-15-cross-base (15.2.0-16ubuntu1cross1) ...
+[CI/Build & Test]   | Selecting previously unselected package gcc-16-cross-base.
+[CI/Build & Test]   | Preparing to unpack .../05-gcc-16-cross-base_16-20260322-1ubuntu1cross1_all.deb ...
+[CI/Build & Test]   | Unpacking gcc-16-cross-base (16-20260322-1ubuntu1cross1) ...
+[CI/Build & Test]   | Selecting previously unselected package libc6-arm64-cross.
+[CI/Build & Test]   | Preparing to unpack .../06-libc6-arm64-cross_2.43-2ubuntu2cross1_all.deb ...
+[CI/Build & Test]   | Unpacking libc6-arm64-cross (2.43-2ubuntu2cross1) ...
+[CI/Build & Test]   | Selecting previously unselected package libgcc-s1-arm64-cross.
+[CI/Build & Test]   | Preparing to unpack .../07-libgcc-s1-arm64-cross_16-20260322-1ubuntu1cross1_all.deb ...
+[CI/Build & Test]   | Unpacking libgcc-s1-arm64-cross (16-20260322-1ubuntu1cross1) ...
+[CI/Build & Test]   | Selecting previously unselected package libgomp1-arm64-cross.
+[CI/Build & Test]   | Preparing to unpack .../08-libgomp1-arm64-cross_16-20260322-1ubuntu1cross1_all.deb ...
+[CI/Build & Test]   | Unpacking libgomp1-arm64-cross (16-20260322-1ubuntu1cross1) ...
+[CI/Build & Test]   | Selecting previously unselected package libitm1-arm64-cross.
+[CI/Build & Test]   | Preparing to unpack .../09-libitm1-arm64-cross_16-20260322-1ubuntu1cross1_all.deb ...
+[CI/Build & Test]   | Unpacking libitm1-arm64-cross (16-20260322-1ubuntu1cross1) ...
+[CI/Build & Test]   | Selecting previously unselected package libatomic1-arm64-cross.
+[CI/Build & Test]   | Preparing to unpack .../10-libatomic1-arm64-cross_16-20260322-1ubuntu1cross1_all.deb ...
+[CI/Build & Test]   | Unpacking libatomic1-arm64-cross (16-20260322-1ubuntu1cross1) ...
+[CI/Build & Test]   | Selecting previously unselected package libasan8-arm64-cross.
+[CI/Build & Test]   | Preparing to unpack .../11-libasan8-arm64-cross_16-20260322-1ubuntu1cross1_all.deb ...
+[CI/Build & Test]   | Unpacking libasan8-arm64-cross (16-20260322-1ubuntu1cross1) ...
+[CI/Build & Test]   | Selecting previously unselected package liblsan0-arm64-cross.
+[CI/Build & Test]   | Preparing to unpack .../12-liblsan0-arm64-cross_16-20260322-1ubuntu1cross1_all.deb ...
+[CI/Build & Test]   | Unpacking liblsan0-arm64-cross (16-20260322-1ubuntu1cross1) ...
+[CI/Build & Test]   | Selecting previously unselected package libtsan2-arm64-cross.
+[CI/Build & Test]   | Preparing to unpack .../13-libtsan2-arm64-cross_16-20260322-1ubuntu1cross1_all.deb ...
+[CI/Build & Test]   | Unpacking libtsan2-arm64-cross (16-20260322-1ubuntu1cross1) ...
+[CI/Build & Test]   | Selecting previously unselected package libstdc++6-arm64-cross.
+[CI/Build & Test]   | Preparing to unpack .../14-libstdc++6-arm64-cross_16-20260322-1ubuntu1cross1_all.deb ...
+[CI/Build & Test]   | Unpacking libstdc++6-arm64-cross (16-20260322-1ubuntu1cross1) ...
+[CI/Build & Test]   | Selecting previously unselected package libubsan1-arm64-cross.
+[CI/Build & Test]   | Preparing to unpack .../15-libubsan1-arm64-cross_16-20260322-1ubuntu1cross1_all.deb ...
+[CI/Build & Test]   | Unpacking libubsan1-arm64-cross (16-20260322-1ubuntu1cross1) ...
+[CI/Build & Test]   | Selecting previously unselected package libhwasan0-arm64-cross.
+[CI/Build & Test]   | Preparing to unpack .../16-libhwasan0-arm64-cross_16-20260322-1ubuntu1cross1_all.deb ...
+[CI/Build & Test]   | Unpacking libhwasan0-arm64-cross (16-20260322-1ubuntu1cross1) ...
+[CI/Build & Test]   | Selecting previously unselected package libgcc-15-dev-arm64-cross.
+[CI/Build & Test]   | Preparing to unpack .../17-libgcc-15-dev-arm64-cross_15.2.0-16ubuntu1cross1_all.deb ...
+[CI/Build & Test]   | Unpacking libgcc-15-dev-arm64-cross (15.2.0-16ubuntu1cross1) ...
+[CI/Build & Test]   | Selecting previously unselected package gcc-15-aarch64-linux-gnu.
+[CI/Build & Test]   | Preparing to unpack .../18-gcc-15-aarch64-linux-gnu_15.2.0-16ubuntu1cross1_amd64.deb ...
+[CI/Build & Test]   | Unpacking gcc-15-aarch64-linux-gnu (15.2.0-16ubuntu1cross1) ...
+[CI/Build & Test]   | Selecting previously unselected package gcc-aarch64-linux-gnu.
+[CI/Build & Test]   | Preparing to unpack .../19-gcc-aarch64-linux-gnu_4%3a15.2.0-5ubuntu1_amd64.deb ...
+[CI/Build & Test]   | Unpacking gcc-aarch64-linux-gnu (4:15.2.0-5ubuntu1) ...
+[CI/Build & Test]   | Selecting previously unselected package ubuntu-helper-virt-hwe.
+[CI/Build & Test]   | Preparing to unpack .../20-ubuntu-helper-virt-hwe_1%3a10.2.1+ds-1ubuntu4.4_all.deb ...
+[CI/Build & Test]   | Unpacking ubuntu-helper-virt-hwe (1:10.2.1+ds-1ubuntu4.4) ...
+[CI/Build & Test]   | Selecting previously unselected package ubuntu-virt.
+[CI/Build & Test]   | Preparing to unpack .../21-ubuntu-virt_1%3a10.2.1+ds-1ubuntu3.4_amd64.deb ...
+[CI/Build & Test]   | Unpacking ubuntu-virt (1:10.2.1+ds-1ubuntu3.4) ...
+[CI/Build & Test]   | Selecting previously unselected package qemu-user.
+[CI/Build & Test]   | Preparing to unpack .../22-qemu-user_1%3a10.2.1+ds-1ubuntu3.4_amd64.deb ...
+[CI/Build & Test]   | Unpacking qemu-user (1:10.2.1+ds-1ubuntu3.4) ...
+[CI/Build & Test]   | Selecting previously unselected package linux-libc-dev-arm64-cross.
+[CI/Build & Test]   | Preparing to unpack .../23-linux-libc-dev-arm64-cross_7.0.0-13.13cross1_all.deb ...
+[CI/Build & Test]   | Unpacking linux-libc-dev-arm64-cross (7.0.0-13.13cross1) ...
+[CI/Build & Test]   | Selecting previously unselected package libc6-dev-arm64-cross.
+[CI/Build & Test]   | Preparing to unpack .../24-libc6-dev-arm64-cross_2.43-2ubuntu2cross1_all.deb ...
+[CI/Build & Test]   | Unpacking libc6-dev-arm64-cross (2.43-2ubuntu2cross1) ...
+[CI/Build & Test]   | Setting up gcc-15-aarch64-linux-gnu-base:amd64 (15.2.0-16ubuntu1cross1) ...
+[CI/Build & Test]   | Setting up ubuntu-helper-virt-hwe (1:10.2.1+ds-1ubuntu4.4) ...
+[CI/Build & Test]   | Setting up binutils-aarch64-linux-gnu (2.46-3ubuntu2.1) ...
+[CI/Build & Test]   | Setting up gcc-16-cross-base (16-20260322-1ubuntu1cross1) ...
+[CI/Build & Test]   | Setting up libc6-arm64-cross (2.43-2ubuntu2cross1) ...
+[CI/Build & Test]   | Setting up libitm1-arm64-cross (16-20260322-1ubuntu1cross1) ...
+[CI/Build & Test]   | Setting up linux-libc-dev-arm64-cross (7.0.0-13.13cross1) ...
+[CI/Build & Test]   | Setting up gcc-15-cross-base (15.2.0-16ubuntu1cross1) ...
+[CI/Build & Test]   | Setting up libgcc-s1-arm64-cross (16-20260322-1ubuntu1cross1) ...
+[CI/Build & Test]   | Setting up libatomic1-arm64-cross (16-20260322-1ubuntu1cross1) ...
+[CI/Build & Test]   | Setting up ubuntu-virt (1:10.2.1+ds-1ubuntu3.4) ...
+[CI/Build & Test]   | Setting up liblsan0-arm64-cross (16-20260322-1ubuntu1cross1) ...
+[CI/Build & Test]   | Setting up cpp-15-aarch64-linux-gnu (15.2.0-16ubuntu1cross1) ...
+[CI/Build & Test]   | Setting up libgomp1-arm64-cross (16-20260322-1ubuntu1cross1) ...
+[CI/Build & Test]   | Setting up libhwasan0-arm64-cross (16-20260322-1ubuntu1cross1) ...
+[CI/Build & Test]   | Setting up libc6-dev-arm64-cross (2.43-2ubuntu2cross1) ...
+[CI/Build & Test]   | Setting up libstdc++6-arm64-cross (16-20260322-1ubuntu1cross1) ...
+[CI/Build & Test]   | Setting up cpp-aarch64-linux-gnu (4:15.2.0-5ubuntu1) ...
+[CI/Build & Test]   | Setting up qemu-user (1:10.2.1+ds-1ubuntu3.4) ...
+[CI/Build & Test]   | Setting up libasan8-arm64-cross (16-20260322-1ubuntu1cross1) ...
+[CI/Build & Test]   | Setting up libtsan2-arm64-cross (16-20260322-1ubuntu1cross1) ...
+[CI/Build & Test]   | Setting up libubsan1-arm64-cross (16-20260322-1ubuntu1cross1) ...
+[CI/Build & Test]   | Setting up libgcc-15-dev-arm64-cross (15.2.0-16ubuntu1cross1) ...
+[CI/Build & Test]   | Setting up gcc-15-aarch64-linux-gnu (15.2.0-16ubuntu1cross1) ...
+[CI/Build & Test]   | Setting up gcc-aarch64-linux-gnu (4:15.2.0-5ubuntu1) ...
+[CI/Build & Test]   | Processing triggers for libc-bin (2.43-2ubuntu2.7) ...
+[CI/Build & Test]   | Processing triggers for systemd (259.9-0ubuntu0.1) ...
+[CI/Build & Test]   | shim: tools/shim-extracted.c matches ShimSourceC (sha256 15a25a34fc3369b1…)
+[CI/Build & Test]   | shim: amd64 -> /home/bunker-4fbe9663/qa-mischief/dist/shim/libfault-anchored_linux_amd64.so (20K, ELF X86-64 DYN, write exported)
+[CI/Build & Test]   | shim: arm64 -> /home/bunker-4fbe9663/qa-mischief/dist/shim/libfault-anchored_linux_arm64.so (20K, ELF AArch64 DYN, write exported)
+[CI/Build & Test]   | shim: smoke amd64 -> EIO landed, /dev/null control clean, proof hits=1 (landed-proof independent of target)
+[CI/Build & Test]   | shim: smoke arm64 -> EIO landed, /dev/null control clean, proof hits=1 (landed-proof independent of target)
+[CI/Build & Test]   | shim: source sha256 15a25a34fc3369b14efa1048c0c3a7f995fe00b0aa67a0570d3927c062a34278
+[CI/Build & Test]   | shim: SHA256SUMS written to /home/bunker-4fbe9663/qa-mischief/dist/shim/SHA256SUMS
+[CI/Build & Test]   ✅  Success - Main Shim .so per arch — build + LIVE landing proof (never skipped) [9.814321804s]
+[CI/Build & Test] ⭐ Run Main Shim drift gate (tools/shim-extracted.c must match ShimSourceC)
+[CI/Build & Test]   🐳  docker exec cmd=[bash -e /var/run/act/workflow/10] user= workdir=
+[CI/Build & Test]   ✅  Success - Main Shim drift gate (tools/shim-extracted.c must match ShimSourceC) [139.117489ms]
+[CI/Build & Test] ⭐ Run Main Row-status drift gate (skills/README must not cite closed board rows as live)
+[CI/Build & Test]   🐳  docker exec cmd=[bash -e /var/run/act/workflow/11] user= workdir=
+[CI/Build & Test]   | row-drift: scanned 2 prose file(s), resolved 31 row reference(s) against 308 board rows
+[CI/Build & Test]   | row-drift: PASS — no closed row cited as current behaviour
+[CI/Build & Test]   ✅  Success - Main Row-status drift gate (skills/README must not cite closed board rows as live) [145.762089ms]
+[CI/Build & Test] ⭐ Run Main Install registry drift gate dependency
+[CI/Build & Test]   🐳  docker exec cmd=[bash -e /var/run/act/workflow/12] user= workdir=
+[CI/Build & Test]   | Collecting PyYAML==6.0.2
+[CI/Build & Test]   |   Downloading pyyaml-6.0.2.tar.gz (130 kB)
+[CI/Build & Test]   |   Installing build dependencies: started
+[CI/Build & Test]   |   Installing build dependencies: finished with status 'done'
+[CI/Build & Test]   |   Getting requirements to build wheel: started
+[CI/Build & Test]   |   Getting requirements to build wheel: finished with status 'done'
+[CI/Build & Test]   |   Preparing metadata (pyproject.toml): started
+[CI/Build & Test]   |   Preparing metadata (pyproject.toml): finished with status 'done'
+[CI/Build & Test]   | Building wheels for collected packages: PyYAML
+[CI/Build & Test]   |   Building wheel for PyYAML (pyproject.toml): started
+[CI/Build & Test]   |   Building wheel for PyYAML (pyproject.toml): finished with status 'done'
+[CI/Build & Test]   |   Created wheel for PyYAML: filename=pyyaml-6.0.2-cp314-cp314-linux_x86_64.whl size=45457 sha256=7e01631cc00af6c0653c38612c044cec0364353189d21d2ec30d499a3e4f0a0e
+[CI/Build & Test]   |   Stored in directory: /root/.cache/pip/wheels/16/d3/3b/1f603c475e2c00f8749b9c112c874a87093b6fc1ef4a11ce07
+[CI/Build & Test]   | Successfully built PyYAML
+[CI/Build & Test]   | Installing collected packages: PyYAML
+[CI/Build & Test]   | Successfully installed PyYAML-6.0.2
+[CI/Build & Test]   | WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+[CI/Build & Test]   ✅  Success - Main Install registry drift gate dependency [3.609293958s]
+[CI/Build & Test] ⭐ Run Main Registry drift gate (active gitreins tasks must match terminal board rows)
+[CI/Build & Test]   🐳  docker exec cmd=[bash -e /var/run/act/workflow/13] user= workdir=
+[CI/Build & Test]   | registry census: registry absent (untracked .gitreins); nothing to compare
+[CI/Build & Test]   ✅  Success - Main Registry drift gate (active gitreins tasks must match terminal board rows) [157.168704ms]
+[CI/Build & Test] ⭐ Run Main Verdict export gate (RELEASE-013-cited gitreins verdicts must be tracked)
+[CI/Build & Test]   🐳  docker exec cmd=[bash -e /var/run/act/workflow/14] user= workdir=
+[CI/Build & Test]   | check_verdict_exports: OK — cited runs: 17acdc83(2026-12-01), 38d548f2(any-date), 9a0c5f44(any-date), d1da4915(2026-12-07)
+[CI/Build & Test]   ✅  Success - Main Verdict export gate (RELEASE-013-cited gitreins verdicts must be tracked) [137.997583ms]
+[CI/Build & Test] ⭐ Run Main Verdict export regression tests (dict-field citation coverage stays wired)
+[CI/Build & Test]   🐳  docker exec cmd=[bash -e /var/run/act/workflow/15] user= workdir=
+[CI/Build & Test]   | .......
+[CI/Build & Test]   | ----------------------------------------------------------------------
+[CI/Build & Test]   | Ran 7 tests in 0.026s
+[CI/Build & Test]   | 
+[CI/Build & Test]   | OK
+[CI/Build & Test]   ✅  Success - Main Verdict export regression tests (dict-field citation coverage stays wired) [174.348721ms]
+[CI/Build & Test] ⭐ Run Post Set up Go 1.24
+[CI/Build & Test]   🐳  docker exec cmd=[/opt/acttoolcache/node/24.23.0/x64/bin/node /var/run/act/actions/actions-setup-go@v5/dist/cache-save/index.js] user= workdir=
+[CI/Build & Test]   | (node:11249) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+[CI/Build & Test]   | (Use `node --trace-deprecation ...` to show where the warning was created)
+[CI/Build & Test]   | [command]/opt/hostedtoolcache/go/1.24.13/x64/bin/go env GOMODCACHE
+[CI/Build & Test]   | [command]/opt/hostedtoolcache/go/1.24.13/x64/bin/go env GOCACHE
+[CI/Build & Test]   | /root/go/pkg/mod
+[CI/Build & Test]   | /root/.cache/go-build
+[CI/Build & Test]   | [command]/usr/bin/tar --posix -cf cache.tzst --exclude cache.tzst -P -C /home/bunker-4fbe9663/qa-mischief --files-from manifest.txt --use-compress-program zstdmt
+[CI/Build & Test]   | Cache Size: ~165 MB (173248030 B)
+[CI/Build & Test]   | Cache saved successfully
+[CI/Build & Test]   | Cache saved with the key: setup-go-Linux-x64-ubuntu20-go-1.26.11-30db9dfcb42436258b95e8f57e1ece22ed1496cd5e35ec97af55258628896fe3
+[CI/Build & Test]   ✅  Success - Post Set up Go 1.24 [2.140056154s]
+[CI/Build & Test] ⭐ Run Complete job
+[CI/Build & Test] Cleaning up container for job Build & Test
+[CI/Build & Test]   ✅  Success - Complete job
+[CI/Build & Test] 🏁  Job succeeded

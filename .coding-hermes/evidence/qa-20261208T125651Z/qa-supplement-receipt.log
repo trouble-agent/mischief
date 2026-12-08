@@ -1,0 +1,8 @@
+tested_sha=f002022179cb9fba99ff06b0a543f3595695cfb6
+tree=0da8cd18fdb97bb8d23ea0cdf37f3a85c387cdfc
+fresh-install-contract make_rc=0 install_check_rc=0
+upgrade-contract previous_rc=0 head_rc=0
+ui-contract http_code=200 pid=2522268
+ui-contract health_json=present
+post-clean-status=0
+SUPPLEMENT-DONE
