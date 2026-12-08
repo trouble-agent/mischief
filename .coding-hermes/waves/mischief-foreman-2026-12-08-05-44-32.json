@@ -19,10 +19,11 @@
       "seat_note": "tick-injected seat morph-kimik31@morph UNAVAILABLE: -z probe returned 'Error: storage_unavailable' twice (identical); control probe glm-5.3-flash@ollama-cloud returned OK through the same CLI in the same minute; switched per the tick's 'only-switch-on-actual-unavailable-failure' clause; fallback is this project's historically served seat class (GLM-5.3-Flash family)",
       "gitreins_task": "QA-MISCHIEF-002-R3",
       "gitreins_status": "in_progress (created+started this tick from canonical checkout)",
-      "status": "prepared",
-      "commit": null,
-      "merge_sha": null,
-      "verdict": null
+      "status": "merged",
+      "commit": "f6f1df3",
+      "merge_sha": "c49f0a3",
+      "gate": "full env -u GOTMPDIR go build/vet rc0 + go test ./... -count=1 rc0 (24/24 packages, reverter 21.7s) on merged tree before push; parity 0/0",
+      "verdict": "none this tick — deliberate: gitreins ITEM-0 (3x clean-machine battery) unfired; lifecycle in_progress; judge-first close owed next tick"
     },
     {
       "task": "MISCHIEF-OPS-010",
