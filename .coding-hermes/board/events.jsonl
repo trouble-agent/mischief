@@ -805,3 +805,5 @@
 {"id": 720, "actor": "gitreins-qa", "created_at": null, "detail": "{\"run_id\":\"qa-20261208T125651Z\"}", "event_type": "audit", "marker": null, "task_id": "QA-MISCHIEF-008", "tick": null, "timestamp": "2026-12-08T13:03:15Z"}
 {"id": 721, "actor": "foreman", "created_at": null, "detail": "{\"status\":\"pending\"}", "event_type": "task_updated", "marker": null, "task_id": "MISCHIEF-OPS-010", "tick": null, "timestamp": "2026-12-08T15:20:50Z"}
 {"id": 722, "actor": "foreman", "created_at": null, "detail": "{\"status\":\"in_progress\"}", "event_type": "task_updated", "marker": null, "task_id": "QA-MISCHIEF-002-R4", "tick": null, "timestamp": "2026-12-09T02:27:00Z"}
+{"id": 723, "actor": "foreman", "created_at": null, "detail": "{\"status\":\"pending\"}", "event_type": "task_updated", "marker": null, "task_id": "QA-MISCHIEF-002-R4", "tick": null, "timestamp": "2026-12-09T14:01:50Z"}
+{"id": 724, "actor": "foreman", "created_at": null, "detail": "{\"status\":\"in_progress\"}", "event_type": "task_updated", "marker": null, "task_id": "QA-MISCHIEF-002-R4", "tick": null, "timestamp": "2026-12-09T14:06:24Z"}
