@@ -310,10 +310,12 @@ func probeOwnerUnit(ctx context.Context, b systemdRunBackend, env []string, unit
 // The spawn is LIVENESS-VERIFIED (QA-MISCHIEF-002): a 0 rc from systemd-run
 // is only the START_JOB's acceptance — the unit's main process can still
 // die inside its exec formation (status 203/EXEC) and the user manager
-// collects the corpse silently. detachSystemdRun therefore re-probes the
-// unit after a beat and grades the spawn by the MEASURED unit state:
+// collects the corpse silently. detachSystemdRun therefore probes the unit
+// twice, one bounded beat apart, and grades the spawn by the MEASURED unit
+// state:
 //
-//   - alive (active/running, live pid) → success.
+//   - alive (active/running, live pid) at both probes → success. The second
+//     sample catches a unit that looked live once and was then collected.
 //   - dead/never-ran → errOwnerExecClass failure naming the class, the
 //     unit's exec status and the show reading. When the DETACH_MODE pin
 //     forced this shape, the error is returned as-is (no silent shape
@@ -343,6 +345,14 @@ func detachSystemdRun(self string, req ownerRequest) (ownerResult, error) {
 		return ownerResult{}, fmt.Errorf("%w: systemd-run: %v: %s", ErrNoOwner, err, strings.TrimSpace(out))
 	}
 	probe, perr := probeOwnerUnit(context.Background(), b, env, unit)
+	if perr == nil && ownerUnitAlive(probe) {
+		// active/running is only a point-in-time sample: the owner can still
+		// die in exec formation and be --collect-reaped immediately after it.
+		// Require a second live sample one bounded beat later before grading
+		// success. A dead or unobservable second sample takes the same failure
+		// path as an initially dead unit, including the natural setsid fallback.
+		probe, perr = probeOwnerUnit(context.Background(), b, env, unit)
+	}
 	if perr == nil && ownerUnitAlive(probe) {
 		return ownerResult{Mode: "systemd-run", PID: 0, Unit: unit}, nil
 	}
