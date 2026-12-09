@@ -807,3 +807,4 @@
 {"id": 722, "actor": "foreman", "created_at": null, "detail": "{\"status\":\"in_progress\"}", "event_type": "task_updated", "marker": null, "task_id": "QA-MISCHIEF-002-R4", "tick": null, "timestamp": "2026-12-09T02:27:00Z"}
 {"id": 723, "actor": "foreman", "created_at": null, "detail": "{\"status\":\"pending\"}", "event_type": "task_updated", "marker": null, "task_id": "QA-MISCHIEF-002-R4", "tick": null, "timestamp": "2026-12-09T14:01:50Z"}
 {"id": 724, "actor": "foreman", "created_at": null, "detail": "{\"status\":\"in_progress\"}", "event_type": "task_updated", "marker": null, "task_id": "QA-MISCHIEF-002-R4", "tick": null, "timestamp": "2026-12-09T14:06:24Z"}
+{"id": 725, "actor": "foreman", "created_at": null, "detail": "{\"status\":\"pending\"}", "event_type": "task_updated", "marker": null, "task_id": "QA-MISCHIEF-002-R4", "tick": null, "timestamp": "2026-12-09T14:23:45Z"}
