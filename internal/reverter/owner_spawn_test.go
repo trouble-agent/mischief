@@ -88,6 +88,41 @@ exit 64
 	return bin
 }
 
+// spawnLiveThenCollectedProbeBinary returns a fake whose first show answer is
+// healthy and whose second answer is the measured --collect-reaped corpse.
+// The show log makes the bounded re-probe observable instead of merely
+// inferring it from the fallback result.
+func spawnLiveThenCollectedProbeBinary(t *testing.T) (bin, showLog string) {
+	t.Helper()
+	dir := t.TempDir()
+	bin = filepath.Join(dir, "fake-live-then-collected.sh")
+	showLog = filepath.Join(dir, "shows")
+	t.Setenv("FAKE_SHOW_LOG", showLog)
+	script := `#!/bin/sh
+if [ "$1" = "systemd-run" ]; then
+  printf 'Running as unit: mischief-owner-COLLECT.service\n'
+  exit 0
+fi
+if [ "$1" = "show" ]; then
+  if [ ! -f "$FAKE_SHOW_LOG" ]; then
+    printf 'first\n' > "$FAKE_SHOW_LOG"
+    printf 'LoadState=loaded\nActiveState=active\nSubState=running\n'
+    printf 'ExecMainStatus=0\nExecMainPID=4242\n'
+  else
+    printf 'collected\n' >> "$FAKE_SHOW_LOG"
+    printf 'LoadState=not-found\nActiveState=inactive\nSubState=dead\n'
+    printf 'ExecMainStatus=0\nExecMainPID=0\n'
+  fi
+  exit 0
+fi
+exit 64
+`
+	if err := os.WriteFile(bin, []byte(script), 0o755); err != nil {
+		t.Fatalf("write live-then-collected probe: %v", err)
+	}
+	return bin, showLog
+}
+
 // runDetachViaFake drives ONE Detach over the fake backend, with the show
 // answer's five state headers in the child env.
 func runDetachViaFake(t *testing.T, bin, load, active, sub, status, pid string) (ownerResult, error) {
@@ -239,6 +274,73 @@ exit 126
 	if !errorIs(err, ErrNoOwner) {
 		t.Fatalf("err=%v, want ErrNoOwner", err)
 	}
+}
+
+// TestNaturalPathReprobesLiveThenCollectedUnit is the R4 red-proof: the
+// first post-spawn probe sees active/running, then the unit silently dies and
+// --collect reaps it before the bounded confirmation probe. The natural path
+// must not accept the first reading as permanent proof; it must re-probe and
+// fall back to setsid. No DETACH_MODE pin is set.
+func TestNaturalPathReprobesLiveThenCollectedUnit(t *testing.T) {
+	t.Setenv(detachModeOverrideEnv, "")
+	setFakeSystemdRuntime(t)
+	bin, showLog := spawnLiveThenCollectedProbeBinary(t)
+	t.Setenv(spawnProbeEnv, bin)
+
+	// Keep this unit regression hermetic: the fallback exec only records that
+	// it ran. The end-to-end leg below proves the real fallback owner's revert.
+	fallback := filepath.Join(t.TempDir(), "fallback-owner.sh")
+	fallbackMarker := filepath.Join(t.TempDir(), "fallback-started")
+	t.Setenv("FALLBACK_MARKER", fallbackMarker)
+	if err := os.WriteFile(fallback, []byte("#!/bin/sh\nprintf 'started\\n' > \"$FALLBACK_MARKER\"\n"), 0o755); err != nil {
+		t.Fatalf("write fallback probe: %v", err)
+	}
+	prevSelf := selfExe
+	selfExe = func() (string, error) { return fallback, nil }
+	t.Cleanup(func() { selfExe = prevSelf })
+
+	_, lf := newTestStore(t)
+	hold, _, _ := scratchHold(t, "P-QAM2-R4")
+	hold.TTL = 30 * time.Second
+	id, err := lf.Arm(hold)
+	if err != nil {
+		t.Fatalf("arm: %v", err)
+	}
+	res, err := lf.Detach(id, hold.TTL)
+	if err != nil {
+		t.Fatalf("natural-path detach: %v", err)
+	}
+	if res.Mode != "setsid" {
+		t.Fatalf("alive-then-collected unit graded mode=%q (pid=%d unit=%q), want setsid fallback after a second probe", res.Mode, res.PID, res.Unit)
+	}
+	shows, err := os.ReadFile(showLog)
+	if err != nil {
+		t.Fatalf("read show log: %v", err)
+	}
+	if strings.Count(string(shows), "\n") < 2 {
+		t.Fatalf("unit accepted after show log %q; want a bounded second liveness probe", shows)
+	}
+	waitFor(t, 2*time.Second, "setsid fallback owner exec", func() bool {
+		_, err := os.Stat(fallbackMarker)
+		return err == nil
+	})
+}
+
+// TestNaturalPathCollectedOwnerFallsBackAndRevertsEndToEnd proves option 1:
+// after the alive-then-collected shape forces the natural path onto setsid, a
+// real fallback owner survives CLI kill -9 and writes the owner revert proof.
+func TestNaturalPathCollectedOwnerFallsBackAndRevertsEndToEnd(t *testing.T) {
+	t.Setenv(detachModeOverrideEnv, "")
+	setFakeSystemdRuntime(t)
+	bin, _ := spawnLiveThenCollectedProbeBinary(t)
+	t.Setenv(spawnProbeEnv, bin)
+	dir := testOwnerSurvivesKill9AndRevertsAtTTL(t)
+	for _, line := range journalLines(t, dir) {
+		if recordTypeOf(t, line) == string(RecordHoldExpired) && strings.Contains(line, `"mode":"setsid"`) {
+			return
+		}
+	}
+	t.Fatal("kill-9 flow completed but no hold_expired record names mode=setsid")
 }
 
 // TestRealSystemdRunLiveUnitEndToEnd (honest leg, this box): the REAL
