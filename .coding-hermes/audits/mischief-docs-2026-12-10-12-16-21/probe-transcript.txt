@@ -1,0 +1,563 @@
+mischief docs-lane probe transcript
+tick: mischief-docs-2026-12-10-12-16-21
+generated: 2026-12-10T12:24:29Z
+auditor host: karaHermes-mde-7840hs
+
+==================================================================
+### audited tip (canonical checkout)
+$ git -C /home/kara/mischief rev-parse HEAD
+fcaa90a8ae4f4c27cc6e8e1ce3ef3b826d51397e
+--- exit: 0
+
+==================================================================
+### published tip (origin/main)
+$ git -C /home/kara/mischief rev-parse origin/main
+fcaa90a8ae4f4c27cc6e8e1ce3ef3b826d51397e
+--- exit: 0
+
+==================================================================
+### checkout cleanliness
+$ git -C /home/kara/mischief status --porcelain
+?? .coding-hermes/audits/mischief-docs-2026-12-10-12-16-21/
+--- exit: 0
+
+==================================================================
+### binary vs audited tip: commits between
+$ git -C /home/kara/mischief log --format=%h 92e9c4608526..fcaa90a8ae4f4c27cc6e8e1ce3ef3b826d51397e
+fcaa90a
+fdaeefb
+--- exit: 0
+
+==================================================================
+### binary vs audited tip: changed paths
+$ git -C /home/kara/mischief diff --stat 92e9c4608526 fcaa90a8ae4f4c27cc6e8e1ce3ef3b826d51397e
+ .../audit-evidence.md                              | 347 +++++++++++++++++++++
+ .coding-hermes/board/events.jsonl                  |   5 +
+ .coding-hermes/board/tasks.jsonl                   |   7 +-
+ 3 files changed, 358 insertions(+), 1 deletion(-)
+--- exit: 0
+
+==================================================================
+### probed binary version
+$ /home/kara/mischief/bin/mischief version --json
+{"version":"92e9c4608526","tool":"mischief"}
+--- exit: 0
+
+==================================================================
+### docs/EXPERIMENTS.md target-kind section (claim)
+$ sed -n '41,68p' docs/EXPERIMENTS.md
+## Target-selector grammar (SPEC-03)
+
+The `target:` selector in every experiment YAML is `<kind>:<selector>`: a kind
+prefix, a literal colon, and a selector string whose meaning depends on the
+kind. The kinds shipped in `internal/rails/targets.go` (`TargetKind`) are
+exactly:
+
+| kind | selector form | example |
+|---|---|---|
+| `process` | a decimal PID or the component name of a fleet component (`pid:<n>` also accepted) | `process:1234`, `process:scheduler` |
+| `cgroup` | an absolute cgroup-v2 path | `cgroup:/users.slice/...` |
+| `container` | a container name | `container:trouble-hub` |
+| `host` | a host-rooted component name (`host:` with no suffix is also accepted) | `host:memory-daemon`, `host:` |
+
+A bare `<kind>:<selector>` with no colon is not a target; whitespace around
+the selector is trimmed; a selector that names nothing on the box is refused
+at resolution (exit 2, never a best guess). The resolver — `rails.Resolve` in
+`internal/rails/targets.go` — applies its rails in doctrine order BEFORE any
+actuator is chosen, so naming a different primitive cannot route around a
+refusal: declaring no target at all is refused with exit 2 and nothing landed
+(AC-2); PID 1, kernel threads, and mischief's own tree or executable are
+structurally excluded with no override at all; the scheduler, the gateway and
+the memory daemon are refused by default as protected targets, recorded if an
+operator override is explicitly given (AC-7). A protected target cannot be
+reached by picking a different kind: the protected list is matched on the
+selector's canonical form or any component (`process:scheduler`,
+`container:gateway`, `host:memory-daemon` are all the scheduler, the gateway
+and the memory daemon to the resolver).
+--- exit: 0
+
+==================================================================
+### source: every TargetKind constant
+$ grep -n TargetKind =  /home/kara/mischief/internal/rails/targets.go
+15:	TargetProcess TargetKind = "process"
+17:	TargetCgroup TargetKind = "cgroup"
+19:	TargetContainer TargetKind = "container"
+21:	TargetHost TargetKind = "host"
+23:	TargetCloud TargetKind = "cloud"
+--- exit: 0
+
+==================================================================
+### source: plan's selector prefix table
+$ grep -n rails.Target /home/kara/mischief/internal/plan/plan.go
+69:	Target rails.Target `json:"target"`
+102:		Target:         rails.Target{Kind: rails.TargetHost, Selector: exp.Target.Selector},
+198:func kindFor(selector string) rails.TargetKind {
+202:		kind   rails.TargetKind
+204:		{"process:", rails.TargetProcess},
+205:		{"pid:", rails.TargetProcess},
+206:		{"cgroup:", rails.TargetCgroup},
+207:		{"container:", rails.TargetContainer},
+208:		{"host:", rails.TargetHost},
+209:		{"cloud:", rails.TargetCloud},
+216:	return rails.TargetHost
+--- exit: 0
+
+==================================================================
+### source: battery names the five kinds in its refusal text
+$ grep -n process|cgroup|container|host|cloud /home/kara/mischief/internal/battery/runner.go
+372:	return fmt.Sprintf("cell %s: selector %q does not name a known target kind (process|cgroup|container|host|cloud)", e.Cell, e.Selector)
+--- exit: 0
+
+==================================================================
+### probe arm: plan with a cloud: selector (copy of ex-001, selector only)
+$ env MISCHIEF_SANCTION=1 /home/kara/mischief/bin/mischief plan -f /home/kara/.hermes/stand-in/docs/mischief/audit-20261210/probe-cloud-kind.yaml
+plan: probe-cloud-kind
+run_id: bda535208b44d2b5
+seed: 20260927
+catalog_version: 6236c4d15809179c12c1e514ea4b8509784652c3ec34cc5f9bf25b5c38ad9412
+target:
+  kind: cloud
+  selector: cloud:aws-s3://audit-probe-bucket/x
+faults:
+  - primitive: F-008
+    params: mode=truncate,path=<state_root>/state.db
+    ttl: 20s
+    tier: L0 (copy) / L1 (declared path)
+    capability: none
+    status: ready
+    selftest: unknown
+    landed_proof:
+      kind: size-zero + fd-identity
+      check: stat(path).size == 0 AND stat(path).inode == fstat(open_fd).inode for the target pid
+    inverse:
+      action: restore-from-copy
+      verify: the path's size and bytes match the pre-fault copy and the writer's next flush appends cleanly
+probes:
+  - name: process-alive
+    cmd: pgrep -f '<app>' >/dev/null
+    expect: 0
+budget:
+  recover_within: 30s
+  max_error_rate: 0
+--- exit: 0
+
+==================================================================
+### control arm: plan ex-001 (shipped, host: selector)
+$ env MISCHIEF_SANCTION=1 /home/kara/mischief/bin/mischief plan -f /home/kara/mischief/catalog/experiments/ex-001-noop-detector.yaml
+plan: ex-001-noop-detector
+run_id: 84c8a84cecf315c1
+seed: 20260927
+catalog_version: 6236c4d15809179c12c1e514ea4b8509784652c3ec34cc5f9bf25b5c38ad9412
+target:
+  kind: host
+  selector: host:.
+faults:
+  - primitive: F-008
+    params: mode=truncate,path=<state_root>/state.db
+    ttl: 20s
+    tier: L0 (copy) / L1 (declared path)
+    capability: none
+    status: ready
+    selftest: unknown
+    landed_proof:
+      kind: size-zero + fd-identity
+      check: stat(path).size == 0 AND stat(path).inode == fstat(open_fd).inode for the target pid
+    inverse:
+      action: restore-from-copy
+      verify: the path's size and bytes match the pre-fault copy and the writer's next flush appends cleanly
+probes:
+  - name: process-alive
+    cmd: pgrep -f '<app>' >/dev/null
+    expect: 0
+budget:
+  recover_within: 30s
+  max_error_rate: 0
+--- exit: 0
+
+==================================================================
+### control arm: plan ex-002 (shipped)
+$ env MISCHIEF_SANCTION=1 /home/kara/mischief/bin/mischief plan -f /home/kara/mischief/catalog/experiments/ex-002-redis-loss-recovery.yaml
+plan: ex-002-redis-loss-recovery
+run_id: ea5ebbc88a5093bd
+seed: 20260927
+catalog_version: 6236c4d15809179c12c1e514ea4b8509784652c3ec34cc5f9bf25b5c38ad9412
+target:
+  kind: container
+  selector: container:trouble-hub
+faults:
+  - primitive: I-002
+    params: mode=fresh-empty,restore_state=false,service=redis
+    ttl: 90s
+    tier: L3 / L4
+    capability: docker
+    status: ready
+    selftest: unknown
+    landed_proof:
+      kind: external-probe + state-diff
+      check: the port refuses for >= 1 sample, then accepts AND a known key/group is absent
+    inverse:
+      action: restore-state + restart-consumers
+      verify: the dependent service processes one unit of work end to end
+probes:
+  - name: health-ok
+    cmd: curl -sf -o /dev/null -w '%{http_code}' 127.0.0.1:7661/health.json
+    expect: 200
+  - name: ingest-accepts
+    cmd: curl -s -o /dev/null -w '%{http_code}' -X POST '127.0.0.1:7661/api/1/event/?sentry_key=<key>' -d '{"message":"probe","level":"error"}'
+    expect: 200
+  - name: group-present
+    cmd: redis-cli XPENDING <stream> <group>
+    expect: 0
+budget:
+  recover_within: 120s
+  max_error_rate: 0
+refusals:
+  - scope_below_minimum
+notes:
+  - I-002: rails: scope_below_minimum: scope L0 is below the primitive's declared minimum tier L3 (L3 / L4)
+--- exit: 2
+
+==================================================================
+### control arm: plan ex-003 (shipped)
+$ env MISCHIEF_SANCTION=1 /home/kara/mischief/bin/mischief plan -f /home/kara/mischief/catalog/experiments/ex-003-spool-kill-between.yaml
+plan: ex-003-spool-kill-between
+run_id: d39954ed923cddf2
+seed: 20260927
+catalog_version: 6236c4d15809179c12c1e514ea4b8509784652c3ec34cc5f9bf25b5c38ad9412
+target:
+  kind: process
+  selector: process:troubled
+faults:
+  - primitive: P-006
+    params: kill_when=after-enqueue-before-drain,signal=SIGKILL
+    ttl: 15s
+    tier: 
+    capability: 
+    status: unknown_primitive
+    selftest: 
+    landed_proof:
+      kind: 
+      check: 
+    inverse:
+      action: 
+probes:
+  - name: spool-drained
+    cmd: ls <state_root>/spool/flow/spawn | wc -l
+    expect: 0
+  - name: no-duplicate-dispatch
+    cmd: grep -c dispatch <state_root>/ledger/<date>.jsonl
+    expect: <expected exactly one per event>
+budget:
+  recover_within: 60s
+  max_error_rate: 0
+refusals:
+  - scope_below_minimum
+notes:
+  - P-006: not in the loaded catalog
+--- exit: 2
+
+==================================================================
+### control arm: plan ex-004 (shipped)
+$ env MISCHIEF_SANCTION=1 /home/kara/mischief/bin/mischief plan -f /home/kara/mischief/catalog/experiments/ex-004-live-file-replace.yaml
+plan: ex-004-live-file-replace
+run_id: 986710e9047c8acf
+seed: 20260927
+catalog_version: 6236c4d15809179c12c1e514ea4b8509784652c3ec34cc5f9bf25b5c38ad9412
+target:
+  kind: host
+  selector: process:hermes-gateway
+faults:
+probes:
+budget:
+  recover_within: 
+  max_error_rate: 0
+refusals:
+  - protected_target
+--- stderr ---
+plan: protected target "gateway" refused: fleet control plane: a fault pointed at it by accident is an outage, not an experiment (exit 2)
+--- exit: 2
+
+==================================================================
+### docs/CATALOG.md descriptor schema table (claim)
+$ sed -n '87,120p' docs/CATALOG.md
+## Descriptor schema overview
+
+A descriptor is one YAML file per primitive. Required fields (the loader
+refuses a file missing any of them, naming the field):
+
+| Field | Go type | Meaning |
+|---|---|---|
+| `id` | `string` | unique primitive id (`P-001`) |
+| `name` | `string` | short human name |
+| `what` | `string` | what the fault does (prose) |
+| `breaks` | `string` | what it breaks — the failure mode under test |
+| `params` | `Params` | declared param schema (see below); required non-empty |
+| `landed_proof` | `LandedProof` | `{kind, check}` — the independent observable proving the fault landed (AC-13 shape) |
+| `inverse` | `Inverse` | reverter contract: action (primitive id or named action), optional `params`, optional `verify` condition |
+| `capability` | `Capability` | `none` or a named host capability (`NET_ADMIN`, `cgroup2`, `docker`, ...), with optional prose detail |
+| `tier` | `*Tier` | scope-ladder placement; any `L0..L5` token in the string sets `Tier.Min` (the minimum scope) |
+| `backend` | `string` | injection backend (`sig`, `shim`, `net`, `docker`, `sim`, ... — legend in FAULT-CATALOG.md) |
+| `maturity` | `string` | declared maturity (`planned`, `landed`, ...) |
+| `selftest` | `SelftestState` | `green`/`missing`/`failing`/`unknown`; **absent decodes to `unknown`**, which refuses outside L0 (AC-19) |
+
+`params` is a mapping of name to declaration. A scalar declaration is parsed:
+a trailing `?` marks the param optional, `|`-separated tokens are known kinds
+(`str`, `int`, `float`, `bool`, `dur`, `ip:port`, `selector`, `list`, `any`)
+or enumeration values, and a declaration naming no known kind keeps the value
+verbatim in `Decl` with kind `any` (nothing is guessed into a type). A sequence
+declaration is a value list (`syscalls: [clock_gettime, gettimeofday]` → kind
+`list` with `Values`).
+
+Note: `params` is required and must be non-empty — a descriptor with an empty
+`params` mapping is refused. The fault contract itself — every primitive MUST
+state `landed_proof`, `inverse` and `capability` — is enforced by the loader,
+not by convention. SPEC-01's not-list (what the catalog does *not* promise) is
+in the package doc comment (`go doc ./internal/catalog`).
+
+--- exit: 0
+
+==================================================================
+### control: sibling page's required column for breaks/selftest
+$ grep -n `breaks`\|`selftest` /home/kara/mischief/internal/catalog/README.md
+19:| `breaks` | string | no | what the fault breaks (prose) |
+27:| `selftest` | enum | no | `green`/`missing`/`failing`/`unknown`; absent = `unknown` |
+104:upstream fix is a one-line edit per file (indent `breaks` flush, quote the
+--- exit: 0
+
+==================================================================
+### corpus: descriptors carrying a top-level breaks: line
+$ grep -c ^breaks: /home/kara/mischief/catalog/faults/C-009-rolling-replace.yaml /home/kara/mischief/catalog/faults/S-020-eintr.yaml
+/home/kara/mischief/catalog/faults/C-009-rolling-replace.yaml:0
+/home/kara/mischief/catalog/faults/S-020-eintr.yaml:0
+--- exit: 1
+
+==================================================================
+### corpus: descriptor S-020 (no breaks field at all)
+$ cat /home/kara/mischief/catalog/faults/S-020-eintr.yaml
+# syscall & libc layer
+id: S-020
+name: eintr
+what: "EINTR interrupts a write and the caller retries until all bytes are delivered; breaks retry loops and delivered-return accounting"
+params: {path: "str", budget: "int?"}
+landed_proof:
+  kind: external-child-witness
+  check: "the child reports delivered=6 after EINTR and the parent reads six target bytes"
+inverse: {action: detach-shim-rule, verify: "the control write completes without EINTR"}
+capability: none
+tier: L1
+backend: shim
+maturity: L1-only
+selftest: unknown
+--- exit: 0
+
+==================================================================
+### internal/catalog/README.md repair pre-pass section (claim)
+$ sed -n '88,107p' internal/catalog/README.md
+## The repair pre-pass (read this before "fixing" the YAML)
+
+All 11 `catalog/faults/*.yaml` inputs are syntactically INVALID YAML (strict
+yaml.v3 refuses every file). The corpus was authored with prose continuations
+inside plain scalars. The loader carries a small, named repair pre-pass that
+runs BEFORE strict parsing and rewrites exactly four mechanical classes —
+nothing else, and everything left is still parsed strictly:
+
+| rule | shape | repair |
+|---|---|---|
+| `prose-continuation-fieldish` | `breaks: ...` indented under `what:` prose | re-pointed as the mapping entry it was meant to be |
+| `prose-continuation-coloned` | prose with an embedded `": "` (`(the TRBL-031 shape: ...)`) | key line + segment merged into one quoted scalar |
+| `flow-scalar-reserved-char` | flow value with a bare `:` (`ip:port?`) or trailing `?` (`dur?`) | the whole value quoted |
+| — | `landed_proof:` children (`kind:`, `check:`) | never touched (block opener, not a scalar) |
+
+Every applied repair lands in `Catalog.Warnings` (`"rule: file"`). The
+upstream fix is a one-line edit per file (indent `breaks` flush, quote the
+prose/flow values) — at which point the pre-pass fires nowhere and the
+warnings list goes empty. Until then the repairs are load-bearing.
+
+--- exit: 0
+
+==================================================================
+### source: the repair rule constants the loader actually defines
+$ grep -n repairFieldish = \|repairUnindented = \|repairFlow =  /home/kara/mischief/internal/catalog/loader.go
+32:	repairFieldish = "prose-continuation-fieldish"
+35:	repairUnindented = "prose-continuation-coloned"
+40:	repairFlow = "flow-scalar-reserved-char"
+--- exit: 0
+
+==================================================================
+### corpus: descriptor count the page quantifies
+$ ls /home/kara/mischief/catalog/faults
+C-009-rolling-replace.yaml
+F-008-file-truncate-under-writer.yaml
+F-009-file-replaced-under-writer.yaml
+I-002-dependency-cold-return.yaml
+N-001-partition.yaml
+N-012-http-429.yaml
+P-001-sigstop.yaml
+P-020-power-loss-instant.yaml
+R-001-memory-max.yaml
+S-001-write-eio.yaml
+S-004-short-write.yaml
+S-010-fsync-lie.yaml
+S-011-torn-write.yaml
+S-020-eintr.yaml
+S-021-epipe.yaml
+S-022-enospc.yaml
+S-023-eacces.yaml
+S-024-partial-stdin.yaml
+T-001-clock-jump.yaml
+--- exit: 0
+
+==================================================================
+### probe root provenance: extracted tip archive is byte-identical to the audited blob set
+$ git -C /home/kara/mischief rev-parse fcaa90a8ae4f4c27cc6e8e1ce3ef3b826d51397e^{tree}
+1d0c8f2b543d746574eb9587fc0201d3b6a23de5
+--- exit: 0
+
+
+==================================================================
+### loader probe: go test ./internal/catalog -run TestAuditProbeCatalogDocClaims -v
+$ cd /home/kara/.hermes/stand-in/docs/mischief/audit-20261210/probe-root && go test ./internal/catalog -run TestAuditProbeCatalogDocClaims -v
+=== RUN   TestAuditProbeCatalogDocClaims
+PROBE corpus_files=19
+PROBE strict_invalid_raw=11 of 19
+PROBE strict_invalid_file=C-009-rolling-replace.yaml
+PROBE strict_invalid_file=F-008-file-truncate-under-writer.yaml
+PROBE strict_invalid_file=F-009-file-replaced-under-writer.yaml
+PROBE strict_invalid_file=I-002-dependency-cold-return.yaml
+PROBE strict_invalid_file=N-001-partition.yaml
+PROBE strict_invalid_file=N-012-http-429.yaml
+PROBE strict_invalid_file=P-001-sigstop.yaml
+PROBE strict_invalid_file=R-001-memory-max.yaml
+PROBE strict_invalid_file=S-001-write-eio.yaml
+PROBE strict_invalid_file=S-004-short-write.yaml
+PROBE strict_invalid_file=T-001-clock-jump.yaml
+PROBE files_with_toplevel_breaks=1 of 19
+PROBE files_with_toplevel_selftest=13 of 19
+PROBE loaded_primitives=19
+PROBE repair_warnings=18
+PROBE repair_warning=prose-continuation-fieldish: C-009-rolling-replace.yaml
+PROBE repair_warning=prose-continuation-fieldish: F-008-file-truncate-under-writer.yaml
+PROBE repair_warning=prose-continuation-fieldish: F-009-file-replaced-under-writer.yaml
+PROBE repair_warning=prose-continuation-fieldish: I-002-dependency-cold-return.yaml
+PROBE repair_warning=prose-continuation-coloned: I-002-dependency-cold-return.yaml
+PROBE repair_warning=prose-continuation-fieldish: N-001-partition.yaml
+PROBE repair_warning=flow-scalar-reserved-char: N-001-partition.yaml
+PROBE repair_warning=prose-continuation-fieldish: N-012-http-429.yaml
+PROBE repair_warning=flow-scalar-reserved-char: N-012-http-429.yaml
+PROBE repair_warning=prose-continuation-fieldish: P-001-sigstop.yaml
+PROBE repair_warning=flow-scalar-reserved-char: P-001-sigstop.yaml
+PROBE repair_warning=prose-continuation-fieldish: R-001-memory-max.yaml
+PROBE repair_warning=flow-scalar-reserved-char: R-001-memory-max.yaml
+PROBE repair_warning=prose-continuation-fieldish: S-001-write-eio.yaml
+PROBE repair_warning=flow-scalar-reserved-char: S-001-write-eio.yaml
+PROBE repair_warning=prose-continuation-fieldish: S-004-short-write.yaml
+PROBE repair_warning=flow-scalar-reserved-char: S-004-short-write.yaml
+PROBE repair_warning=prose-continuation-fieldish: T-001-clock-jump.yaml
+PROBE version=6236c4d15809179c12c1e514ea4b8509784652c3ec34cc5f9bf25b5c38ad9412 scheme=content-v1
+PROBE arm_no_breaks=ACCEPTED primitives=1 id=S-020
+PROBE arm_no_selftest=ACCEPTED selftest_defaulted="unknown"
+PROBE arm_control_no_landed_proof=REFUSED reason=S-020-no-landed-proof.yaml (S-020): S-020: landed_proof: missing (kind and check are required)
+--- PASS: TestAuditProbeCatalogDocClaims (0.00s)
+PASS
+ok  	github.com/trouble-agent/mischief/internal/catalog	(cached)
+--- exit: 0
+
+==================================================================
+### docs/RELEASE.md toolchain blocker section (claim)
+$ sed -n '29,40p' docs/RELEASE.md
+## v0.2.0 toolchain security blocker (RELEASE-018)
+
+The v0.2.0 archives MUST be built with Go 1.26.11 or newer. `go.mod` pins
+`toolchain go1.26.11`: GO-2026-6859 (`net/http`, fixed in 1.26.11) and
+GO-2026-6809 (`crypto/x509`, fixed in 1.26.10) are reachable from the
+published v0.1.0 tree. The release gate is
+`GOTOOLCHAIN=go1.26.11 govulncheck ./...` exiting 0 on the tagged commit.
+
+The already-published v0.1.0 archives were built with Go 1.24.13 and scan
+with 43 standard-library findings. Rebuilding or retracting that published
+surface is owner-gated; it is not changed by this blocker.
+
+--- exit: 0
+
+==================================================================
+### release workflow steps (what the tagged build actually runs)
+$ grep -n name:\|run: /home/kara/mischief/.github/workflows/release.yml
+11:# Flow + local dry-run: docs/RELEASE.md.
+13:name: Release
+24:    name: "Release (tag ${{ github.ref_name }})"
+27:      - name: Checkout
+32:      - name: Set up Go
+37:      - name: Cross toolchain (arm64 cc + qemu for the live landing proof)
+38:        run: |
+43:      - name: Build
+44:        run: go build ./...
+46:      - name: Vet
+47:        run: go vet ./...
+49:      - name: Test (unit, -count=1)
+56:        run: |
+60:      - name: "Selftest suite (exit 0 only green-or-skip)"
+63:        run: go run ./cmd/mischief selftest --all
+65:      - name: "Battery — one live cell (q1 = N-012; fail surfaces, no_op fails)"
+68:        run: go run ./cmd/mischief battery --primitive N-012
+70:      - name: "Shim .so per arch — build + LIVE landing proof (never skipped)"
+71:        run: ./tools/shim-build.sh --smoke
+73:      - name: Shim drift gate (tools/shim-extracted.c must match ShimSourceC)
+74:        run: git diff --exit-code -- tools/shim-extracted.c
+76:      - name: GoReleaser — install, config check, then release from the tag
+79:        run: |
+--- exit: 0
+
+==================================================================
+### ci workflow steps (what a v* tag also runs)
+$ grep -n name:\|run: /home/kara/mischief/.github/workflows/ci.yml
+6:name: CI
+18:    name: Build & Test
+25:      - name: Checkout
+28:      - name: Set up Go ${{ matrix.go-version }}
+33:      - name: Build
+34:        run: go build ./...
+36:      - name: Vet
+37:        run: go vet ./...
+39:      - name: Docs twins
+40:        run: python3 tools/gen-docs.py --check
+44:      - name: CLI table gate (tools/check_cli_table.py — shipped verbs + per-verb flags vs skills/mischief-usage/SKILL.md)
+45:        run: |
+49:      - name: Test
+54:        run: |
+58:      - name: "Selftest suite (exit 0 only green-or-skip)"
+61:        run: go run ./cmd/mischief selftest --all
+63:      - name: "Battery — one live cell (q1 = N-012; fail surfaces, no_op fails)"
+66:        run: go run ./cmd/mischief battery --primitive N-012
+68:      - name: "Shim .so per arch — build + LIVE landing proof (never skipped)"
+69:        run: |
+75:      - name: Shim drift gate (tools/shim-extracted.c must match ShimSourceC)
+76:        run: git diff --exit-code -- tools/shim-extracted.c
+78:      - name: Row-status drift gate (skills/README must not cite closed board rows as live)
+79:        run: python3 tools/check_row_drift.py
+81:      - name: Install registry drift gate dependency
+82:        run: python3 -m pip install --break-system-packages PyYAML==6.0.2  # PEP 668: act image ships an externally-managed pip
+84:      - name: Registry drift gate (active gitreins tasks must match terminal board rows)
+85:        run: python3 tools/check_registry_drift.py
+87:      - name: Verdict export gate (RELEASE-013-cited gitreins verdicts must be tracked)
+88:        run: python3 tools/check_verdict_exports.py
+90:      - name: Verdict export regression tests (dict-field citation coverage stays wired)
+91:        run: python3 tools/check_verdict_exports_test.py
+--- exit: 0
+
+==================================================================
+### repo-wide search for the gate the page names (workflows + Makefile + goreleaser)
+$ grep -rn govulncheck /home/kara/mischief/.github/workflows/ci.yml /home/kara/mischief/.github/workflows/release.yml /home/kara/mischief/Makefile /home/kara/mischief/.goreleaser.yml
+--- exit: 1
+
+==================================================================
+### go.mod toolchain pin the page cites
+$ grep -n toolchain /home/kara/mischief/go.mod
+5:toolchain go1.26.11
+--- exit: 0
+
+==================================================================
+### residue census: close-out footers in reader-facing pages
+$ grep -rn STATUS: PASS\|STATUS: complete\|TIER: T /home/kara/mischief/README.md /home/kara/mischief/CONTRIBUTING.md /home/kara/mischief/SECURITY.md /home/kara/mischief/docs/CATALOG.md /home/kara/mischief/docs/EXPERIMENTS.md /home/kara/mischief/docs/RELEASE.md /home/kara/mischief/docs/reference/operator.md
+--- exit: 1
+
+=== transcript complete: 2026-12-10T12:24:29Z ===
