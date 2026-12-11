@@ -1,0 +1,44 @@
+{
+  "tick_id": "mischief-foreman-2026-11-04-04-06-10",
+  "created_at": "2026-12-11T15:27:00Z",
+  "wave_budget": 12,
+  "legs_planned": 1,
+  "model": "gpt-6.2-astra",
+  "provider": "commandcode",
+  "seat_note": "PROVIDER SUBSTITUTION (disclosed): the tick's authoritative worker pair gpt-6.2-astra@openai-codex does not serve new sessions — probe session local-a2d3152757d4c9ee (2026-12-11T15:19Z) recorded 0 completed API calls and repeated HTTP 404 Not Found from https://chatgpt.com/backend-api/codex (agent.log attempts 5-7/17). Same model id probed live on provider commandcode (https://api.commandcode.ai/provider/v1) and answered OK, and that is the provider that served every prior gpt-6.2-astra session on this host (session_model_usage billing_base_url=api.commandcode.ai). Only the provider slug changed; the authorized model id is unchanged.",
+  "base_ref": "origin/main",
+  "base_sha": "5b2182491aa1e71d6733911aa3b0ad346dbc93d4",
+  "integration_root": "/home/kara/worktrees/mischief-control-20261211-1517",
+  "canonical_checkout": "/home/kara/mischief",
+  "workers": [
+    {
+      "task": "RELEASE-019",
+      "worktree": "/home/kara/worktrees/mischief-RELEASE-019",
+      "branch": "wt/RELEASE-019",
+      "base_sha": "5b2182491aa1e71d6733911aa3b0ad346dbc93d4",
+      "brief": "/home/kara/.hermes/cache/scratch/mischief-foreman-2026-11-04-04-06-10-nudge2/attempt-resume1/RELEASE-019-brief.md",
+      "gitreins": "started",
+      "status": "prepared",
+      "worker_commit": null,
+      "final_tip": null
+    }
+  ],
+  "excluded": [
+    {
+      "rows": [
+        "RELEASE-013"
+      ],
+      "reason": "owner-gated NO-CUT release sweep row (deferred: no owner cut authorization); not dispatchable"
+    },
+    {
+      "rows": [
+        "QA-MISCHIEF-002-R4"
+      ],
+      "reason": "QA-MISCHIEF-002-R4 already in_progress and owned by the QA lane; README-16..19 excluded as P4/P5 single-file doc rows below the P1 pick"
+    }
+  ],
+  "status": "dispatched",
+  "final_sha": null,
+  "finished_at": null,
+  "notes": "Single-leg serial tick inside a 12-worker budget: one P1 row chosen because it is the only unblocked P1 product defect on the canonical board (v0.2.0 security gate RED, filed 2026-12-11T09:03Z by the releng sweep)."
+}
