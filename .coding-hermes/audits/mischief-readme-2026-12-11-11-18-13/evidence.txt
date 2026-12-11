@@ -1,0 +1,15 @@
+mischief-readme-2026-12-11-11-18-13
+Audited published commit: 5e9092c7c423c332c487be983e12b79dbd6b66a5
+README.md lines 63-73: curl alternative downloads only archive, then verifies using checksums.txt.
+Fresh empty directory: /home/kara/.hermes/stand-in/readme/mischief/curl-20261211-111813
+$ curl -LO https://github.com/trouble-agent/mischief/releases/download/v0.1.0/mischief_v0.1.0_linux_amd64.tar.gz
+exit 0; downloaded 3.19M
+$ grep "mischief_v0.1.0_linux_amd64.tar.gz" checksums.txt | sha256sum -c -
+grep: checksums.txt: No such file or directory
+sha256sum: 'standard input': no properly formatted checksum lines found
+exit 1
+Control: separate directory; gh release download v0.1.0 -R trouble-agent/mischief exit 0; sha256sum -c checksums.txt exit 0 and printed:
+mischief_v0.1.0_linux_amd64.tar.gz: OK
+mischief_v0.1.0_linux_arm64.tar.gz: OK
+Prior README-3-R2 recorded this same defect as complete; the documented second curl command is absent at the audited tip.
+Other scope: make docs-check exit 0, includes cli-table: PASS — 24 command(s), 0 mismatch(es), 0 warning(s); README-16 already tracks omission. Fault injection, privileged writes and full clean-machine verification were not performed.
