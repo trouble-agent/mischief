@@ -31,8 +31,11 @@ workflow is disabled; the release job itself is what packages and uploads.
 The v0.2.0 archives MUST be built with Go 1.26.11 or newer. `go.mod` pins
 `toolchain go1.26.11`: GO-2026-6859 (`net/http`, fixed in 1.26.11) and
 GO-2026-6809 (`crypto/x509`, fixed in 1.26.10) are reachable from the
-published v0.1.0 tree. The release gate is
-`GOTOOLCHAIN=go1.26.11 govulncheck ./...` exiting 0 on the tagged commit.
+published v0.1.0 tree. Before releasing, run `make vulncheck` on the tagged
+commit with `govulncheck` on PATH. It runs
+`GOTOOLCHAIN=go1.26.11 govulncheck ./...` and reports known vulnerabilities
+reachable from the source packages; exit 0 means none were found. This is a
+manual release check, not an automated CI or release-workflow gate.
 
 The already-published v0.1.0 archives were built with Go 1.24.13 and scan
 with 43 standard-library findings. Rebuilding or retracting that published
@@ -108,9 +111,11 @@ make dist                        # local snapshot dry-run: gates + goreleaser --
    the selftest suite, and one live battery cell).
 2. `git tag -a vX.Y.Z -m "mischief vX.Y.Z" && git push origin vX.Y.Z`
    (`make tags` prints this — it never tags by itself).
-3. Watch `.github/workflows/release.yml` rerun every gate; goreleaser only
-   runs after all of them pass.
-4. Review the DRAFT release: both archives present, each contains
+3. Watch `.github/workflows/release.yml` rerun every automated gate; goreleaser
+   only runs after all of them pass.
+4. On the tagged commit, run the manual `make vulncheck` and resolve any
+   findings before publishing. This check is not enforced by the workflow.
+5. Review the DRAFT release: both archives present, each contains
    `mischief` + `libfault-anchored.so` (0755) + LICENSE + README,
    `checksums.txt` matches. Then publish.
 

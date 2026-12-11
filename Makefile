@@ -17,7 +17,7 @@ BIN := bin/mischief
 DIST := dist/release
 
 .PHONY: bin test vet build clean shim dist tags release-dry row-drift registry-drift docs-check \
-        toolchain-check artifact-check
+        toolchain-check artifact-check vulncheck
 
 # bin (MISCHIEF-DF-69): the documented fresh-machine build. scripts/build-bin.sh
 # resolves the toolchain go.mod DECLARES (via scripts/ensure-toolchain.sh, which
@@ -47,6 +47,10 @@ build:
 
 vet:
 	$(GO) vet ./...
+
+# Manual release vulnerability check; govulncheck must be on PATH.
+vulncheck:
+	GOTOOLCHAIN=go1.26.11 govulncheck ./...
 
 test:
 	$(GO) test ./...
