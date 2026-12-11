@@ -26,14 +26,20 @@ GitHub Release (DRAFT — a human reviews the archives, then publishes)
 so the ordinary gate battery runs on the tag's commit even if the release
 workflow is disabled; the release job itself is what packages and uploads.
 
-## v0.2.0 toolchain security blocker (RELEASE-018)
+## v0.2.0 toolchain security blocker (RELEASE-018, RELEASE-019)
 
-The v0.2.0 archives MUST be built with Go 1.26.11 or newer. `go.mod` pins
-`toolchain go1.26.11`: GO-2026-6859 (`net/http`, fixed in 1.26.11) and
-GO-2026-6809 (`crypto/x509`, fixed in 1.26.10) are reachable from the
-published v0.1.0 tree. Before releasing, run `make vulncheck` on the tagged
-commit with `govulncheck` on PATH. It runs
-`GOTOOLCHAIN=go1.26.11 govulncheck ./...` and reports known vulnerabilities
+The v0.2.0 archives MUST be built with Go 1.26.12 or newer. `go.mod` pins
+`toolchain go1.26.12`. GO-2026-7052, GO-2026-7051 and GO-2026-7049 are all
+reachable `net/http` standard-library advisories under `go1.26.11`; each is
+fixed in **go1.26.12**, and they trace through shipped code
+(`internal/backend_sim`, `internal/selftest`), so the pin is the fix
+(RELEASE-019). The earlier advisories the 1.26.11 bump closed stay closed:
+GO-2026-6859 (`net/http`, fixed in 1.26.11) and GO-2026-6809 (`crypto/x509`,
+fixed in 1.26.10) are reachable from the published v0.1.0 tree.
+
+Before releasing, run `make vulncheck` on the tagged commit with
+`govulncheck` on PATH. It runs
+`GOTOOLCHAIN=go1.26.12 govulncheck ./...` and reports known vulnerabilities
 reachable from the source packages; exit 0 means none were found. This is a
 manual release check, not an automated CI or release-workflow gate.
 
