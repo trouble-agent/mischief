@@ -225,7 +225,7 @@ operations, not quickstart steps.
 
 ### Option B — build from source
 
-Requirements: `git` and a Go toolchain. `go.mod` declares `toolchain go1.26.9`, and
+Requirements: `git` and a Go toolchain. `go.mod` declares `toolchain go1.26.11`, and
 `make bin` builds with exactly that declaration — it is self-contained under a fresh
 `$HOME`: when the `go` on your `PATH` is older, the target obtains the declared
 toolchain through the Go module cache (nothing is installed outside `$GOMODCACHE`,
@@ -244,7 +244,7 @@ bin/mischief version --json   # {"version":"<short-sha>","tool":"mischief"}
 ```
 
 Other `go` commands (`go vet ./...`, `go test ./...`) use whatever toolchain your
-`PATH` resolves, so give them one that satisfies `go.mod` (Go 1.26.9 or newer) — the
+`PATH` resolves, so give them one that satisfies `go.mod` (Go 1.26.11 or newer) — the
 `make` targets above are the path that guarantees it.
 
 Prove the primitives on your host before using it: `bin/mischief selftest --all`.
