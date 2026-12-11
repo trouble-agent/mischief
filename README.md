@@ -225,7 +225,7 @@ operations, not quickstart steps.
 
 ### Option B — build from source
 
-Requirements: `git` and a Go toolchain. `go.mod` declares `toolchain go1.26.11`, and
+Requirements: `git` and a Go toolchain. `go.mod` declares `toolchain go1.26.12`, and
 `make bin` builds with exactly that declaration — it is self-contained under a fresh
 `$HOME`: when the `go` on your `PATH` is older, the target obtains the declared
 toolchain through the Go module cache (nothing is installed outside `$GOMODCACHE`,
