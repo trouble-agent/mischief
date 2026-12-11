@@ -51,6 +51,7 @@ exactly:
 | `cgroup` | an absolute cgroup-v2 path | `cgroup:/users.slice/...` |
 | `container` | a container name | `container:trouble-hub` |
 | `host` | a host-rooted component name (`host:` with no suffix is also accepted) | `host:memory-daemon`, `host:` |
+| `cloud` | a cloud resource selector (real provider or simulator) | `cloud:example-resource` |
 
 A bare `<kind>:<selector>` with no colon is not a target; whitespace around
 the selector is trimmed; a selector that names nothing on the box is refused
