@@ -94,7 +94,6 @@ refuses a file missing any of them, naming the field):
 | `id` | `string` | unique primitive id (`P-001`) |
 | `name` | `string` | short human name |
 | `what` | `string` | what the fault does (prose) |
-| `breaks` | `string` | what it breaks — the failure mode under test |
 | `params` | `Params` | declared param schema (see below); required non-empty |
 | `landed_proof` | `LandedProof` | `{kind, check}` — the independent observable proving the fault landed (AC-13 shape) |
 | `inverse` | `Inverse` | reverter contract: action (primitive id or named action), optional `params`, optional `verify` condition |
@@ -102,6 +101,12 @@ refuses a file missing any of them, naming the field):
 | `tier` | `*Tier` | scope-ladder placement; any `L0..L5` token in the string sets `Tier.Min` (the minimum scope) |
 | `backend` | `string` | injection backend (`sig`, `shim`, `net`, `docker`, `sim`, ... — legend in FAULT-CATALOG.md) |
 | `maturity` | `string` | declared maturity (`planned`, `landed`, ...) |
+
+Optional fields:
+
+| Field | Go type | Meaning |
+|---|---|---|
+| `breaks` | `string` | what it breaks — the failure mode under test |
 | `selftest` | `SelftestState` | `green`/`missing`/`failing`/`unknown`; **absent decodes to `unknown`**, which refuses outside L0 (AC-19) |
 
 `params` is a mapping of name to declaration. A scalar declaration is parsed:
