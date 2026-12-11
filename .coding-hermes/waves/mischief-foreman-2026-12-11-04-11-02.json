@@ -10,16 +10,100 @@
   "base_sha": "6456ec6",
   "integration_root": "/home/kara/worktrees/mischief-control-20261211-0411",
   "workers": [
-    {"task": "README-15", "worktree": "/home/kara/worktrees/mischief-README-15", "branch": "wt/README-15", "base_sha": "6456ec6", "brief": "/home/kara/.hermes/cache/scratch/mischief-20261211-0411/README-15-brief.md", "gitreins": "started", "status": "prepared"},
-    {"task": "DOC-050", "worktree": "/home/kara/worktrees/mischief-DOC-050", "branch": "wt/DOC-050", "base_sha": "6456ec6", "brief": "/home/kara/.hermes/cache/scratch/mischief-20261211-0411/DOC-050-brief.md", "gitreins": "started", "status": "prepared"},
-    {"task": "DOC-051", "worktree": "/home/kara/worktrees/mischief-DOC-051", "branch": "wt/DOC-051", "base_sha": "6456ec6", "brief": "/home/kara/.hermes/cache/scratch/mischief-20261211-0411/DOC-051-brief.md", "gitreins": "started", "status": "prepared"},
-    {"task": "DOC-052", "worktree": "/home/kara/worktrees/mischief-DOC-052", "branch": "wt/DOC-052", "base_sha": "6456ec6", "brief": "/home/kara/.hermes/cache/scratch/mischief-20261211-0411/DOC-052-brief.md", "gitreins": "started", "status": "prepared"},
-    {"task": "DOC-053", "worktree": "/home/kara/worktrees/mischief-DOC-053", "branch": "wt/DOC-053", "base_sha": "6456ec6", "brief": "/home/kara/.hermes/cache/scratch/mischief-20261211-0411/DOC-053-brief.md", "gitreins": "started", "status": "prepared"}
+    {
+      "task": "README-15",
+      "worktree": "/home/kara/worktrees/mischief-README-15",
+      "branch": "wt/README-15",
+      "base_sha": "6456ec6",
+      "brief": "/home/kara/.hermes/cache/scratch/mischief-20261211-0411/README-15-brief.md",
+      "gitreins": "started",
+      "status": "merged",
+      "worker_commit": "cc8c50c",
+      "final_tip": "286b8f8",
+      "verdict_note": "3 attempts FAILED on harness artifacts (819e2765 zai-429/tier1-skip; 025bfab3, 3da4b450 tier2 band:pass but fix-verification unresolved flagged lines -> needs_review; tier1 DF-081-class flake). Row held in_progress with evidence-debt note."
+    },
+    {
+      "task": "DOC-050",
+      "worktree": "/home/kara/worktrees/mischief-DOC-050",
+      "branch": "wt/DOC-050",
+      "base_sha": "6456ec6",
+      "brief": "/home/kara/.hermes/cache/scratch/mischief-20261211-0411/DOC-050-brief.md",
+      "gitreins": "started",
+      "status": "merged",
+      "worker_commit": "cbf7e48",
+      "final_tip": "286b8f8",
+      "verdict_note": "not run; judge-cap artifact first proven on README-15 (WAVE-JUDGE-CAP-1)."
+    },
+    {
+      "task": "DOC-051",
+      "worktree": "/home/kara/worktrees/mischief-DOC-051",
+      "branch": "wt/DOC-051",
+      "base_sha": "6456ec6",
+      "brief": "/home/kara/.hermes/cache/scratch/mischief-20261211-0411/DOC-051-brief.md",
+      "gitreins": "started",
+      "status": "merged",
+      "worker_commit": "d98018a",
+      "final_tip": "286b8f8",
+      "verdict_note": "not run; same."
+    },
+    {
+      "task": "DOC-052",
+      "worktree": "/home/kara/worktrees/mischief-DOC-052",
+      "branch": "wt/DOC-052",
+      "base_sha": "6456ec6",
+      "brief": "/home/kara/.hermes/cache/scratch/mischief-20261211-0411/DOC-052-brief.md",
+      "gitreins": "started",
+      "status": "merged",
+      "worker_commit": "13725d1",
+      "final_tip": "286b8f8",
+      "verdict_note": "not run; same."
+    },
+    {
+      "task": "DOC-053",
+      "worktree": "/home/kara/worktrees/mischief-DOC-053",
+      "branch": "wt/DOC-053",
+      "base_sha": "6456ec6",
+      "brief": "/home/kara/.hermes/cache/scratch/mischief-20261211-0411/DOC-053-brief.md",
+      "gitreins": "started",
+      "status": "merged",
+      "worker_commit": "b001fb9",
+      "final_tip": "286b8f8",
+      "verdict_note": "not run; same."
+    }
   ],
   "excluded": [
-    {"rows": ["README-16", "README-17", "README-18", "README-19"], "reason": "same-file (README.md) conflict with the README-15 leg; not mutually independent"},
-    {"rows": ["QA-MISCHIEF-013"], "reason": "P3 harness fix with cross-package risk; next-tick candidate"},
-    {"rows": ["MISCHIEF-OPS-011", "QA-MISCHIEF-002-R4", "QA-MISCHIEF-012", "DOC-047", "DOC-048", "DOC-049", "RELEASE-013", "MISCHIEF-OPS-010", "RELEASE-013-DOGFOOD-R1"], "reason": "in_progress/review/blocked/deferred/owner-gated; not wave-eligible"}
+    {
+      "rows": [
+        "README-16",
+        "README-17",
+        "README-18",
+        "README-19"
+      ],
+      "reason": "same-file (README.md) conflict with the README-15 leg; not mutually independent"
+    },
+    {
+      "rows": [
+        "QA-MISCHIEF-013"
+      ],
+      "reason": "P3 harness fix with cross-package risk; next-tick candidate"
+    },
+    {
+      "rows": [
+        "MISCHIEF-OPS-011",
+        "QA-MISCHIEF-002-R4",
+        "QA-MISCHIEF-012",
+        "DOC-047",
+        "DOC-048",
+        "DOC-049",
+        "RELEASE-013",
+        "MISCHIEF-OPS-010",
+        "RELEASE-013-DOGFOOD-R1"
+      ],
+      "reason": "in_progress/review/blocked/deferred/owner-gated; not wave-eligible"
+    }
   ],
-  "status": "prepared"
+  "status": "delivered-evidence-debt",
+  "final_sha": "286b8f8",
+  "finished_at": null,
+  "notes": "All 5 legs implemented, merged serially with solo-green full gates, pushed; exact-tip CI green. Rows held in_progress: no passing gitreins verdict exists (judge harness caps docs rows at needs_review; tier1 flake). New rows WAVE-JUDGE-CAP-1, WAVE-SCRATCHLEAK-INV-1. finished_at intentionally absent until verdicts land."
 }
