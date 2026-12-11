@@ -5,7 +5,7 @@
   "legs_planned": 1,
   "model": "gpt-6.2-astra",
   "provider": "commandcode",
-  "seat_note": "PROVIDER SUBSTITUTION (disclosed): the tick's authoritative worker pair gpt-6.2-astra@openai-codex does not serve new sessions — probe session local-a2d3152757d4c9ee (2026-12-11T15:19Z) recorded 0 completed API calls and repeated HTTP 404 Not Found from https://chatgpt.com/backend-api/codex (agent.log attempts 5-7/17). Same model id probed live on provider commandcode (https://api.commandcode.ai/provider/v1) and answered OK, and that is the provider that served every prior gpt-6.2-astra session on this host (session_model_usage billing_base_url=api.commandcode.ai). Only the provider slug changed; the authorized model id is unchanged.",
+  "seat_note": "PROVIDER SUBSTITUTION (disclosed): the tick's authoritative pair gpt-6.2-astra@openai-codex serves 0 tokens for new sessions (probe local-a2d3152757d4c9ee, HTTP 404 from chatgpt.com/backend-api/codex, 0 completed API calls). The same model id on provider commandcode probed OK and served every prior astra session on this host. WORKER SEAT VIOLATION: the only dispatched worker (cwd-bound, since `--in <worktree>` is refused with 'Gateway connection failed' and `hermes chat` refuses session.create) committed d5c2ef2 but its session_model_usage showed the served model was the unauthorized fallback gpt-6.1-terra@openai-codex; that commit was preserved as evidence and NOT merged. All landed code was re-implemented foreman-direct in /home/kara/worktrees/mischief-RELEASE-019-fd.",
   "base_ref": "origin/main",
   "base_sha": "5b2182491aa1e71d6733911aa3b0ad346dbc93d4",
   "integration_root": "/home/kara/worktrees/mischief-control-20261211-1517",
@@ -18,27 +18,44 @@
       "base_sha": "5b2182491aa1e71d6733911aa3b0ad346dbc93d4",
       "brief": "/home/kara/.hermes/cache/scratch/mischief-foreman-2026-11-04-04-06-10-nudge2/attempt-resume1/RELEASE-019-brief.md",
       "gitreins": "started",
-      "status": "prepared",
-      "worker_commit": null,
-      "final_tip": null
+      "status": "seat-violation-preserved-undispatched-work",
+      "worker_commit": "d5c2ef2",
+      "served_seat": "gpt-6.1-terra@openai-codex (UNAUTHORIZED fallback)",
+      "merged": false
     }
   ],
+  "foreman_direct": {
+    "worktree": "/home/kara/worktrees/mischief-RELEASE-019-fd",
+    "branch": "wt/RELEASE-019-fd",
+    "commits": [
+      "c14e17d - release-019: bump pinned Go toolchain to go1.26.12 (3 reachable net/http advisories)",
+      "2764484 - RELEASE-019: retain the govulncheck red/green receipts beside the release doc",
+      "fda7896 - RELEASE-019: sync the README toolchain requirement to go1.26.12"
+    ]
+  },
+  "verdicts": {
+    "2d73afe8": "passed=true pass_class=degraded (evaluator glm-5.3-flash@z.ai 429 until 2026-12-13), graded c14e17d",
+    "4ebd93e4": "FAIL - subject case 'release-019' vs RELEASE-019 at that tip (fixed by follow-ups)",
+    "f3821898": "FAIL - tier2 COMPLETE, all legs band:pass, capped by fix_verification 'go.mod:5 region unchanged'",
+    "6a5a6b4d": "FAIL - same cap after command-shaped criteria re-mint (2 findings)",
+    "task_complete": "refused: board row non-terminal (documented mischief deadlock; standalone judge is the escape)"
+  },
   "excluded": [
     {
       "rows": [
         "RELEASE-013"
       ],
-      "reason": "owner-gated NO-CUT release sweep row (deferred: no owner cut authorization); not dispatchable"
+      "reason": "owner-gated NO-CUT release sweep row (no owner cut authorization); not dispatchable"
     },
     {
       "rows": [
         "QA-MISCHIEF-002-R4"
       ],
-      "reason": "QA-MISCHIEF-002-R4 already in_progress and owned by the QA lane; README-16..19 excluded as P4/P5 single-file doc rows below the P1 pick"
+      "reason": "already in_progress under the QA lane; README-16..19 are P4/P5 doc rows below the P1 pick"
     }
   ],
-  "status": "dispatched",
-  "final_sha": null,
-  "finished_at": null,
-  "notes": "Single-leg serial tick inside a 12-worker budget: one P1 row chosen because it is the only unblocked P1 product defect on the canonical board (v0.2.0 security gate RED, filed 2026-12-11T09:03Z by the releng sweep)."
+  "status": "delivered-evidence-debt",
+  "final_sha": "fda7896ef5887d0b64853cab261d3f9390599917",
+  "finished_at": "2026-12-11T16:30:00Z",
+  "notes": "Product work landed on main in three commits, CI green at each tip (48818349434, 48820490460, 48821472691). Row held in_progress: five judge runs all capped by the tier-2 fix-verification resolver (engine debt tracked on WAVE-JUDGE-CAP-1), so no passing verdict can be bound to the landed tip."
 }

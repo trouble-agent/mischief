@@ -836,3 +836,4 @@
 {"id": 751, "actor": "foreman", "created_at": null, "detail": "{\"status\":\"complete\",\"evidence_run_id\":\"6d96aaec\"}", "event_type": "task_completed", "marker": null, "task_id": "DOC-053", "tick": null, "timestamp": "2026-12-11T06:05:31Z"}
 {"id": 752, "actor": "foreman", "created_at": null, "detail": "{\"id\":\"RELEASE-019\",\"status\":\"pending\"}", "event_type": "task_created", "marker": null, "task_id": "RELEASE-019", "tick": null, "timestamp": "2026-12-11T09:03:31Z"}
 {"id": 753, "actor": "foreman", "created_at": null, "detail": "{\"id\":\"README-3-R2-R2\",\"status\":\"pending\"}", "event_type": "task_created", "marker": null, "task_id": "README-3-R2-R2", "tick": null, "timestamp": "2026-12-11T11:40:22Z"}
+{"id": 754, "actor": "foreman", "created_at": null, "detail": "{\"status\":\"in_progress\"}", "event_type": "task_updated", "marker": null, "task_id": "RELEASE-019", "tick": null, "timestamp": "2026-12-11T15:30:45Z"}
