@@ -1,0 +1,47 @@
+=== Symbol Results ===
+
+Vulnerability #1: GO-2026-7052
+    Excessive CPU usage in ReverseProxy when forwarding many trailers in
+    net/http/httputil
+  More info: https://pkg.go.dev/vuln/GO-2026-7052
+  Standard library
+    Found in: net/http@go1.26.11
+    Fixed in: net/http@go1.26.12
+    Example traces found:
+      #1: internal/selftest/proxy.go:132:14: selftest.proxyLandable.cleanup calls httptest.Server.Close, which eventually calls http.http2responseWriterState.declareTrailer
+      #2: internal/selftest/proxy.go:132:14: selftest.proxyLandable.cleanup calls httptest.Server.Close, which eventually calls http.http2responseWriterState.declareTrailer
+      #3: internal/battery/runner.go:718:14: battery.RunResultRunID calls fmt.Fprintf, which eventually calls http.http2responseWriterState.writeChunk
+      #4: internal/battery/runner.go:718:14: battery.RunResultRunID calls fmt.Fprintf, which eventually calls http.http2responseWriterState.writeChunk
+
+Vulnerability #2: GO-2026-7051
+    Excessive CPU consumption in IDNA processing in net/http
+  More info: https://pkg.go.dev/vuln/GO-2026-7051
+  Standard library
+    Found in: net/http@go1.26.11
+    Fixed in: net/http@go1.26.12
+    Example traces found:
+      #1: internal/selftest/proxy.go:132:14: selftest.proxyLandable.cleanup calls httptest.Server.Close, which eventually calls http.Request.write
+      #2: internal/selftest/proxy.go:132:14: selftest.proxyLandable.cleanup calls httptest.Server.Close, which eventually calls http.Request.write
+      #3: internal/backend_sim/sim.go:745:24: backend_sim.Simulator.selfCallMethod calls http.Client.Do, which eventually calls http.http2authorityAddr
+      #4: internal/backend_sim/sim.go:745:24: backend_sim.Simulator.selfCallMethod calls http.Client.Do, which eventually calls http.http2authorityAddr
+      #5: internal/backend_sim/sim.go:745:24: backend_sim.Simulator.selfCallMethod calls http.Client.Do, which eventually calls http.idnaASCII
+      #6: internal/backend_sim/sim.go:745:24: backend_sim.Simulator.selfCallMethod calls http.Client.Do, which eventually calls http.idnaASCII
+      #7: internal/backend_sim/sim.go:745:24: backend_sim.Simulator.selfCallMethod calls http.Client.Do, which eventually calls httpcommon.EncodeHeaders
+      #8: internal/backend_sim/sim.go:745:24: backend_sim.Simulator.selfCallMethod calls http.Client.Do, which eventually calls httpcommon.EncodeHeaders
+
+Vulnerability #3: GO-2026-7049
+    HTTPS proxy HTTP/2 connection pooled under target authority in net/http
+  More info: https://pkg.go.dev/vuln/GO-2026-7049
+  Standard library
+    Found in: net/http@go1.26.11
+    Fixed in: net/http@go1.26.12
+    Example traces found:
+      #1: internal/backend_sim/sim.go:745:24: backend_sim.Simulator.selfCallMethod calls http.Client.Do
+      #2: internal/selftest/proxy.go:139:25: selftest.proxyLandable.get calls http.Client.Get
+      #3: internal/selftest/proxy.go:132:14: selftest.proxyLandable.cleanup calls httptest.Server.Close, which calls http.Transport.CloseIdleConnections
+
+Your code is affected by 3 vulnerabilities from the Go standard library.
+This scan also found 2 vulnerabilities in packages you import and 2
+vulnerabilities in modules you require, but your code doesn't appear to call
+these vulnerabilities.
+Use '-show verbose' for more details.

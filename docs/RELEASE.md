@@ -41,7 +41,10 @@ Before releasing, run `make vulncheck` on the tagged commit with
 `govulncheck` on PATH. It runs
 `GOTOOLCHAIN=go1.26.12 govulncheck ./...` and reports known vulnerabilities
 reachable from the source packages; exit 0 means none were found. This is a
-manual release check, not an automated CI or release-workflow gate.
+manual release check, not an automated CI or release-workflow gate. The
+RELEASE-019 receipts for the current pin are retained in
+`.coding-hermes/audits/release/RELEASE-019/` (go1.26.11 → exit 3 naming
+GO-2026-7052/7051/7049; go1.26.12 → exit 0, 0 reachable).
 
 The already-published v0.1.0 archives were built with Go 1.24.13 and scan
 with 43 standard-library findings. Rebuilding or retracting that published
