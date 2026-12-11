@@ -87,11 +87,12 @@ proves nothing beyond the bytes it hashes (see NOT-LIST).
 
 ## The repair pre-pass (read this before "fixing" the YAML)
 
-All 11 `catalog/faults/*.yaml` inputs are syntactically INVALID YAML (strict
-yaml.v3 refuses every file). The corpus was authored with prose continuations
-inside plain scalars. The loader carries a small, named repair pre-pass that
-runs BEFORE strict parsing and rewrites exactly four mechanical classes —
-nothing else, and everything left is still parsed strictly:
+Of the 19 `catalog/faults/*.yaml` descriptors, 11 are syntactically invalid
+when parsed directly by yaml.v3; the other 8 parse without the pre-pass. Some
+inputs contain prose continuations inside plain scalars. The loader carries a
+small, named repair pre-pass that runs BEFORE parsing and rewrites three
+mechanical classes — nothing else, and everything left is still parsed by
+yaml.v3:
 
 | rule | shape | repair |
 |---|---|---|
@@ -100,10 +101,10 @@ nothing else, and everything left is still parsed strictly:
 | `flow-scalar-reserved-char` | flow value with a bare `:` (`ip:port?`) or trailing `?` (`dur?`) | the whole value quoted |
 | — | `landed_proof:` children (`kind:`, `check:`) | never touched (block opener, not a scalar) |
 
-Every applied repair lands in `Catalog.Warnings` (`"rule: file"`). The
-upstream fix is a one-line edit per file (indent `breaks` flush, quote the
-prose/flow values) — at which point the pre-pass fires nowhere and the
-warnings list goes empty. Until then the repairs are load-bearing.
+Every applied repair lands in `Catalog.Warnings` (`"rule: file"`). Correcting
+the affected inputs (indent `breaks` flush, quote the prose/flow values) would
+make the pre-pass unnecessary for those inputs. Until then the repairs are
+load-bearing.
 
 ## NOT-LIST (what SPEC-01 does not promise)
 
