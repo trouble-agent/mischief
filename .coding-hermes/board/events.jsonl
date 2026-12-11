@@ -829,3 +829,4 @@
 {"id": 744, "actor": "foreman", "created_at": null, "detail": "{\"status\":\"in_progress\"}", "event_type": "task_updated", "marker": null, "task_id": "DOC-053", "tick": null, "timestamp": "2026-12-11T04:21:23Z"}
 {"id": 745, "actor": "foreman", "created_at": null, "detail": "{\"id\":\"WAVE-JUDGE-CAP-1\",\"status\":\"pending\"}", "event_type": "task_created", "marker": null, "task_id": "WAVE-JUDGE-CAP-1", "tick": null, "timestamp": "2026-12-11T05:49:04Z"}
 {"id": 746, "actor": "foreman", "created_at": null, "detail": "{\"id\":\"WAVE-SCRATCHLEAK-INV-1\",\"status\":\"pending\"}", "event_type": "task_created", "marker": null, "task_id": "WAVE-SCRATCHLEAK-INV-1", "tick": null, "timestamp": "2026-12-11T05:49:04Z"}
+{"id": 747, "actor": "foreman", "created_at": null, "detail": "{\"status\":\"complete\",\"evidence_run_id\":\"fd864de0\"}", "event_type": "task_completed", "marker": null, "task_id": "README-15", "tick": null, "timestamp": "2026-12-11T05:59:53Z"}
